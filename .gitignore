@@ -57,6 +57,10 @@ dkms.conf
 
 # ADDITIONAL FILES TO IGNORE, PLEASE ADD HERE AS NEEDED #####################
 
+# Emulator executables 
+emulator
+tests/test_emulator
+
 # Random OS Stuff
 .DS_Store
 Thumbs.db
