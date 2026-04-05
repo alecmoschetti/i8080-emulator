@@ -1,0 +1,31 @@
+# .clang-format uses a YAML file syntax
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never # For consistent rendering across machines https://watchandcode.com/blog/never-use-tabs/
+ColumnLimit: 80
+BreakBeforeBraces: Allman # braces go on new line
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+AlignConsecutiveBitFields:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+AlignConsecutiveDeclarations:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+AlignConsecutiveMacros:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None # <-- Silly that sometimes the options are `Never`, `true/false`, and sometimes it's `None`
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+SortIncludes:
+  Enabled: false # In cases where the include order might break dependencies
+
