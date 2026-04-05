@@ -1,3 +1,4 @@
+# PRE-CONFIGURED .GITIGNORE FILE FOR C PROJECTS VIA GITHUB ##################
 # Prerequisites
 *.d
 
@@ -53,3 +54,18 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# ADDITIONAL FILES TO IGNORE, PLEASE ADD HERE AS NEEDED #####################
+
+# Random OS Stuff
+.DS_Store
+Thumbs.db
+
+# IDEs and Related Editor Files 
+.vscode
+.idea
+*.swp
+*.swo
+*~
+Session.vim
+
