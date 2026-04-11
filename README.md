@@ -4,7 +4,9 @@ Hi team, just setting up a bare-bones git repository to share so we can start ou
 
 ## Building
 
-Currently, we'll stick with GNU make. 
+**TODO: Switch to CMake for build system**
+
+~~Currently, we'll stick with GNU make.~~ 
 A simple [Makefile](./Makefile) is found in the root of the directory.
 
 To build the final executable, simply run `make`.
