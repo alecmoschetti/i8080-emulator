@@ -4,6 +4,12 @@ Hi team, just setting up a bare-bones git repository to share so we can start ou
 
 ## Building
 
+Before building, initialize git sub modules by running the following command after cloning the repo:
+
+```
+git submodule update --init
+```
+
 We are using `cmake` as our build system generator.
 Make sure you have `cmake` installed and a build system that it can invoke installed.
 E.g., `Make`, `Ninja`.
@@ -11,7 +17,7 @@ E.g., `Make`, `Ninja`.
 You'll also need a compiler that your native build system will use installed.
 E.g., `Clang`, `GCC`.
 
-In this repo root, there is a [`CMakePresets.json`](./CMakePresets.json) file 
+In this repo root, there is a [`CMakePresets.json`](./CMakePresets.json) file
 that populates some cached variables that `cmake` will automatically invoke for you.
 So instead of typing:
 
@@ -33,26 +39,33 @@ we have to edit those presets ( ꈍ◡ꈍ)
 You only need to run that previous command when the presets have been edited
 or the `CMakeLists.txt` file has been edited.
 
-This should make a `build` directory in the root repo, 
+This should make a `build` directory in the root repo,
 which in turn contains a directory where the target executables will be output.
 So for that above example, you get the directory:
 
 `./build/mac-debug/`
 
-Then when you want your build system to create the executable(s) 
+Then when you want your build system to create the executable(s)
 you would pass the `--build` flag to `cmake`.
 In my case, I would use the following command:
 
 `cmake --build build/mac-debug`
 
-I would then run that created executable like running any executable 
+I would then run that created executable like running any executable
 by typing in the path:
 
 ```
 $ ./build/mac-debug/emulator
 ```
 
-### Cleaning 
+### Testing
+After building the project, run the following command to automatically run all tests:
+
+```
+ctest --test-dir build/mac-debug
+```
+
+### Cleaning
 
 You can just delete the target preset build directory if you want a clean build again.
 E.g.,
@@ -61,27 +74,27 @@ E.g.,
 $ rm -rf build/mac-debug
 ```
 
-### Overriding Presets 
+### Overriding Presets
 
-If you want to override one of the shared presets 
+If you want to override one of the shared presets
 to work better for your local machine,
-like if you have a weird path for a tool 
+like if you have a weird path for a tool
 or you just want to change the name of a preset locally,
-you can do that by making and configuring a local 
+you can do that by making and configuring a local
 `.CMakeUserPresets.json`.
 
-It's in the `.gitignore` already so feel free to 
+It's in the `.gitignore` already so feel free to
 make one and configure to your heart's content ❤︎
 
 ## Formatting
 
-There is a very simple `.clang-format` document at the root that is 
-***loosely*** based on some of formatting rules 
+There is a very simple `.clang-format` document at the root that is
+***loosely*** based on some of formatting rules
 suggested by the [NASA C style guide](https://gandrille.github.io/tech-notes/Languages/C/NASA%20C%20Style%20Guide.pdf).
 
 You can run it directly via the `clang-format` command on the command line.
-OR you can integrate it with your editor. 
-I think Visual Studio and VS Code have nice extensions that can read it 
+OR you can integrate it with your editor.
+I think Visual Studio and VS Code have nice extensions that can read it
 in their settings.
 
 ## Linting
@@ -91,7 +104,7 @@ Install it (⸝⸝> ᴗ•⸝⸝)
 
 A shared config file for it will come in a future commit •ᴗ•
 
-It will slow down our builds, probably. 
+It will slow down our builds, probably.
 [Insert relevent XKCD comic here]
 
 
