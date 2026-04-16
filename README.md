@@ -59,6 +59,7 @@ $ ./build/mac-debug/emulator
 ```
 
 ### Testing
+
 After building the project, run the following command to automatically run all tests:
 
 ```
@@ -96,6 +97,13 @@ You can run it directly via the `clang-format` command on the command line.
 OR you can integrate it with your editor.
 I think Visual Studio and VS Code have nice extensions that can read it
 in their settings.
+
+Either way: ***clang-format is integrated via cmake.***
+Before pushing changes to the repo, run the following command to apply the formatting rules:
+
+```
+cmake --build build/mac-debug --target format
+```
 
 ## Linting
 
