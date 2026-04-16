@@ -26,6 +26,5 @@ AllowShortCaseLabelsOnASingleLine: false
 AllowShortFunctionsOnASingleLine: None # <-- Silly that sometimes the options are `Never`, `true/false`, and sometimes it's `None`
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
-SortIncludes:
-  Enabled: false # In cases where the include order might break dependencies
+SortIncludes: Never # In cases where the include order might break dependencies
 
