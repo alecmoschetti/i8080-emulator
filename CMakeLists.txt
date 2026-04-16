@@ -50,20 +50,48 @@ function(add_correct_compile_flags target)
   endif()
 endfunction()
 
+# Create emulator library
+# Creating a library for our emulator code allows both our main driver and the
+# unit test application access to the emulator code
+add_library(emulator_lib STATIC
+    src/lib.c
+)
+
+# Set the include directory as a public interface for dependencies
+# Dependencies that link to emulator_lib will automatically get the include directory
+target_include_directories(emulator_lib PUBLIC include)
+
 # Main build executable
 # Add source files to this as needed!
 # Modern CMake guide said we shouldn't GLOB files but instead
 # explicitly list the source files.
 add_executable(emulator src/main.c)
-target_include_directories(emulator PRIVATE include) # Same as -Iinclude
+target_link_libraries(emulator emulator_lib)
 add_correct_compile_flags(emulator)
 
-# Test target
-# Add/edit source files to this as needed!
+# Enable ctest
 enable_testing()
-add_executable(test_emulator tests/test_cpu.c)
 
-# Unity source files will be placed in `third_party` directory at some point
-# thus need to add it to the `target_include_directories` command.
-target_include_directories(test_emulator PRIVATE include)
-add_correct_compile_flags(test_emulator)
+# Add Unity library
+add_library(Unity STATIC
+    third_party/Unity/src/unity.c
+)
+
+target_include_directories(Unity PUBLIC
+    third_party/Unity/src
+)
+
+# Test target
+# For other tests in the future, add separate executable as shown below
+# Should have one exectuable per test source file because each will have its own main function
+add_executable(test_cpu tests/test_cpu.c)
+
+target_link_libraries(test_cpu
+    Unity
+    emulator_lib
+)
+
+add_correct_compile_flags(test_cpu)
+
+# Register tests with ctest
+add_test(NAME test_cpu COMMAND test_cpu)

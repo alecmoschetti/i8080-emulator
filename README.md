@@ -4,6 +4,12 @@ Hi team, just setting up a bare-bones git repository to share so we can start ou
 
 ## Building
 
+Before building, initialize git sub modules by running the following command after cloning the repo:
+
+```
+git submodule update --init
+```
+
 We are using `cmake` as our build system generator.
 Make sure you have `cmake` installed and a build system that it can invoke installed.
 E.g., `Make`, `Ninja`.
@@ -52,6 +58,14 @@ by typing in the path:
 $ ./build/mac-debug/emulator
 ```
 
+### Testing
+
+After building the project, run the following command to automatically run all tests:
+
+```
+ctest --test-dir build/mac-debug
+```
+
 ### Cleaning
 
 You can just delete the target preset build directory if you want a clean build again.
@@ -79,7 +93,13 @@ There is a very simple `.clang-format` document at the root that is
 ***loosely*** based on some of formatting rules
 suggested by the [NASA C style guide](https://gandrille.github.io/tech-notes/Languages/C/NASA%20C%20Style%20Guide.pdf).
 
-clang-format is integrated via cmake. Before pushing changes to the repo, run the following command to apply the formatting rules:
+You can run it directly via the `clang-format` command on the command line.
+OR you can integrate it with your editor.
+I think Visual Studio and VS Code have nice extensions that can read it
+in their settings.
+
+Either way: ***clang-format is integrated via cmake.***
+Before pushing changes to the repo, run the following command to apply the formatting rules:
 
 ```
 cmake --build build/mac-debug --target format
