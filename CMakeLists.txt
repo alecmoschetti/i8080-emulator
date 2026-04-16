@@ -14,12 +14,25 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+# Integrate clang-tidy
 find_program(CLANG_TIDY clang-tidy)
 
 if(CLANG_TIDY)
   set(CMAKE_C_CLANG_TIDY clang-tidy)
 else()
   message(WARNING "clang-tidy not found!")
+endif()
+
+# Integrate clang-format
+find_program(CLANG_FORMAT clang-format)
+
+if(CLANG_FORMAT)
+    file(GLOB_RECURSE SOURCE_FILES
+        "src/*.c" "src/*.h" "include/*.h" "tests/*.c")
+    add_custom_target(format
+        COMMAND ${CLANG_FORMAT} -i ${SOURCE_FILES})
+else()
+    message(WARNING "clang-format not found!")
 endif()
 
 # Windows Visual Studio invokes clang-cl which links to Microsoft's
