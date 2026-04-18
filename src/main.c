@@ -39,7 +39,7 @@ int main(int argc, char *argv[])
 
     int pc = 0;
     // Printing out first 30 instructions for now
-    while (pc < 30) // file_size)
+    while (pc < 100) // file_size)
     {
         pc += disassemble_opcode(buffer, pc);
     }
