@@ -20,7 +20,8 @@ int main(int argc, char *argv[])
 
     // Open rom file
     FILE *f = fopen(argv[1], "rb");
-    if (f==NULL) {
+    if (f == NULL)
+    {
         printf("Error: Could not open %s\n", argv[1]);
         exit(1);
     }
@@ -38,7 +39,7 @@ int main(int argc, char *argv[])
 
     int pc = 0;
     // Printing out first 10 instructions for now
-    while (pc < 50)//file_size)
+    while (pc < 50) // file_size)
     {
         pc += disassemble_opcode(buffer, pc);
     }
