@@ -3,12 +3,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(int argc, char**argv)
+int main(int argc, char *argv[])
 {
     printf("8080 emulator main driver!\n");
 
     // Test calling an emulator_lib function from main
     print_confirmation();
+
+    // Check proper command line argument
+    if (argc < 2)
+    {
+        printf("Error: Too few arguments.\n");
+        printf("Usage: program_name file_path_to_rom\n");
+        exit(1);
+    }
 
     // Open rom file
     FILE *f = fopen(argv[1], "rb");
