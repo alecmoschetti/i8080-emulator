@@ -32,6 +32,12 @@ int main(int argc, char *argv[])
     fseek(f, 0L, SEEK_END);
     // Using long to store the results of ftell
     long file_size = ftell(f);
+
+    if (file_size < 0) {
+        perror("ftell");
+        fclose(f);
+        return 1;
+    }
     fseek(f, 0L, SEEK_SET);
 
     unsigned char *buffer = malloc(file_size);
