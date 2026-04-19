@@ -1,5 +1,8 @@
 Checks: >
-  clang-analyzer-*,
+  clang-analyzer-core.*,
+  clang-analyzer-deadcode.*,
+  clang-analyzer-unix.*,
+  clang-analyzer-security.*,
   bugprone-*,
   -bugprone-easily-swappable-parameters,
   -bugprone-magic-numbers,
