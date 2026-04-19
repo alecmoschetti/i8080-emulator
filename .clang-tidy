@@ -1,19 +1,42 @@
----
-Checks: 'bugprone-*,cert-*,clang-analyzer-*,performance-*,readability-*'
-# Turn off specific checks that are too noisy for an emulator
+Checks: >
+  clang-analyzer-*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-magic-numbers,
+  performance-*,
+  -performance-avoid-endl,
+  -performance-unnecessary-value-param,
+  readability-*,
+  -readability-function-size,
+  -readability-magic-numbers,
+  -readability-else-after-return,
+  -readability-implicit-bool-conversion,
+  -readability-uppercase-literal-suffix,
+  -readability-convert-member-functions-to-static,
+  -readability-named-parameter
+
 WarningsAsErrors: ''
-HeaderFilterRegex: 'src/.*|include/.*'
+HeaderFilterRegex: '^(src|include)/'
+
 CheckOptions:
-  # This tells the linter to ignore any number written in Hex (0x...)
-  - key:             readability-magic-numbers.IgnoreBitFieldsWidths
-    value:           true
-  - key:             readability-magic-numbers.IgnorePowersOf2IntegerValues
-    value:           true
-  - key:             readability-magic-numbers.IgnoredIntegerValues
-    value:           '0;1;2;3;4;5;6;7;8;9;10;127;128;255'
-  # Specifically ignore 'pc' for length checks
-  - key:             readability-identifier-length.IgnoredParameterNames
-    value:           'pc'
-  - key:             readability-identifier-length.IgnoredVariableNames
-    value:           'pc;i;j;k'
----
+  - key: readability-magic-numbers.IgnoreBitFieldsWidths
+    value: true
+  - key: readability-magic-numbers.IgnorePowersOf2IntegerValues
+    value: true
+  - key: readability-magic-numbers.IgnoreHexIntegers
+    value: true
+  - key: readability-magic-numbers.IgnoredIntegerValues
+    value: '0;1;2;3;4;5;6;7;8;9;10;16;32;64;127;128;255'
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: 'pc;sp;i;j;k;f;af;bc;de;hl'
+
+
+  # Large switch-based decoders
+  - key: readability-function-size.LineThreshold
+    value: '500'
+  - key: readability-function-size.StatementThreshold
+    value: '400'
+  - key: readability-identifier-length.MinimumParameterNameLength
+    value: '2'
+  - key: readability-identifier-length.MinimumVariableNameLength
+    value: '2'
