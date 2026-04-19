@@ -7,8 +7,6 @@ Checks: >
   -performance-avoid-endl,
   -performance-unnecessary-value-param,
   readability-*,
-  -readability-function-size,
-  -readability-magic-numbers,
   -readability-else-after-return,
   -readability-implicit-bool-conversion,
   -readability-uppercase-literal-suffix,
