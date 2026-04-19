@@ -2,6 +2,8 @@
 // Will likely need to be renamed, example "cpu.c"
 // Added as dummy file to test library linking
 
+// NOLINTBEGIN(readability-function-size, readability-magic-numbers)
+
 #include "cpu.h"
 
 #include <stdio.h>
@@ -152,3 +154,4 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
 
     return opbytes;
 }
+// NOLINTEND(readability-function-size, readability-magic-numbers)

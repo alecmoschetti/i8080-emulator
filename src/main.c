@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define DISASSY_LIMIT 100. // Defines how many instructions to print out
+
 int main(int argc, char *argv[])
 {
     printf("8080 emulator main driver!\n");
@@ -19,7 +21,7 @@ int main(int argc, char *argv[])
     }
 
     // Open rom file
-    FILE *f = fopen(argv[1], "rb");
+    FILE *f = fopen(argv[1], "rb"); // NOLINT(readability-identifier-length)
     if (f == NULL)
     {
         printf("Error: Could not open %s\n", argv[1]);
@@ -28,7 +30,14 @@ int main(int argc, char *argv[])
 
     // Get file size
     fseek(f, 0L, SEEK_END);
-    int file_size = ftell(f);
+    // Using long to store the results of ftell
+    long file_size = ftell(f);
+
+    if (file_size < 0) {
+        perror("ftell");
+        fclose(f);
+        return 1;
+    }
     fseek(f, 0L, SEEK_SET);
 
     unsigned char *buffer = malloc(file_size);
@@ -39,7 +48,7 @@ int main(int argc, char *argv[])
 
     int pc = 0;
     // Printing out first 100 instructions for now
-    while (pc < 100) // file_size)
+    while (pc < DISASSY_LIMIT) // file_size)
     {
         pc += disassemble_opcode(buffer, pc);
     }
