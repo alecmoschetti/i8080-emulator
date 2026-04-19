@@ -52,10 +52,10 @@ In my case, I would use the following command:
 `cmake --build build/mac-debug`
 
 I would then run that created executable like running any executable
-by typing in the path:
+by typing in the path. (Note that you will have to supply the file path to the ROM as an argument.)
 
 ```
-$ ./build/mac-debug/emulator
+$ ./build/mac-debug/emulator roms/invaders/invaders.rom
 ```
 
 ### Testing
