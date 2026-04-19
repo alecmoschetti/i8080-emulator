@@ -77,6 +77,12 @@ add_library(Unity STATIC
     third_party/Unity/src/unity.c
 )
 
+# Disable clang-tidy from looking at Unity code
+set_target_properties(Unity PROPERTIES
+    C_CLANG_TIDY ""
+)
+
+
 target_include_directories(Unity PUBLIC
     third_party/Unity/src
 )
