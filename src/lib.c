@@ -18,7 +18,7 @@ void print_confirmation()
 int disassemble_opcode(unsigned char *opcode_addr, int pc)
 {
     // Fetch current opcode
-    unsigned char *opcode  = &opcode_addr[pc];
+    unsigned char *opcode = &opcode_addr[pc];
     // Keep track of how many bytes the current instruction takes
     int opbytes = 1;
     printf("0x%04x: ", pc);
@@ -146,6 +146,54 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0x33: printf("%02x\tINX\tSP", opcode[0]); break;
     case 0x39: printf("%02x\tDAD\tSP", opcode[0]); break;
     case 0x3B: printf("%02x\tDCX\tSP", opcode[0]); break;
+    // Jumps/Calls
+    case 0xC0: printf("%02x\tRNZ", opcode[0]); break;
+    case 0xD0: printf("%02x\tRNC", opcode[0]); break;
+    case 0xE0: printf("%02x\tRPO", opcode[0]); break;
+    case 0xF0: printf("%02x\tRP", opcode[0]); break;
+    case 0xC8: printf("%02x\tRZ", opcode[0]); break;
+    case 0xD8: printf("%02x\tRC", opcode[0]); break;
+    case 0xE8: printf("%02x\tRPE", opcode[0]); break;
+    case 0xF8: printf("%02x\tRM", opcode[0]); break;
+    case 0xC9: printf("%02x\tRET", opcode[0]); break;
+    //C9 and D9 are repeats
+    case 0xD9: printf("%02x\tRET", opcode[0]); break;
+    case 0xE9: printf("%02x\tPCHL", opcode[0]); break;
+    //----------------------------------------------------
+    case 0xC2: printf("%02x %02x %02x\tJNZ\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xD2: printf("%02x %02x %02x\tJNC\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xE2: printf("%02x %02x %02x\tJPO\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xF2: printf("%02x %02x %02x\tJP\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xC3: printf("%02x %02x %02x\tJMP\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;    
+    case 0xCA: printf("%02x %02x %02x\tJZ\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xDA: printf("%02x %02x %02x\tJC\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xEA: printf("%02x %02x %02x\tJPE\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xFA: printf("%02x %02x %02x\tJM\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xCB: printf("%02x %02x %02x\tJMP\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    //----------------------------------------------------
+    case 0xC4: printf("%02x %02x %02x\tCNZ\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xD4: printf("%02x %02x %02x\tCNC\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xE4: printf("%02x %02x %02x\tCPO\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xF4: printf("%02x %02x %02x\tCP\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xCC: printf("%02x %02x %02x\tCZ\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xDC: printf("%02x %02x %02x\tCC\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xEC: printf("%02x %02x %02x\tCPE\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xFC: printf("%02x %02x %02x\tCM\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    //----------------------------------------------------
+    //CD-FD are repeats
+    case 0xCD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xDD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xED: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xFD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    //----------------------------------------------------
+    case 0xC7: printf("%02x\tRST\t0", opcode[0]); break;
+    case 0xCF: printf("%02x\tRST\t1", opcode[0]); break;
+    case 0xD7: printf("%02x\tRST\t2", opcode[0]); break;
+    case 0xDF: printf("%02x\tRST\t3", opcode[0]); break;
+    case 0xE7: printf("%02x\tRST\t4", opcode[0]); break;
+    case 0xEF: printf("%02x\tRST\t5", opcode[0]); break;
+    case 0xF7: printf("%02x\tRST\t6", opcode[0]); break;
+    case 0xFF: printf("%02x\tRST\t7", opcode[0]); break;
     default: printf("Unknown instruction: 0x%02x", *opcode);
     }
     // clang-format on

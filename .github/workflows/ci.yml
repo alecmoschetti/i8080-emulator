@@ -12,6 +12,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
         # Need to ensure the needed tools are actually installed on this runner instance.
         # Otherwise the build will fail!
@@ -24,7 +26,7 @@ jobs:
 
       - name: Build
         # Our `cmake` file will lint using clang-tidy
-        run: cmake --build --preset linux-debug
+        run: cmake --build ${{github.workspace}}/build/linux-debug
 
         # This simply checks that a dry-run of formatting doesn't return errors.
         # The find command will return every .c and .h file inside src to pass
