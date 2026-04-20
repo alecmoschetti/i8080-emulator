@@ -156,6 +156,7 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xE8: printf("%02x\tRPE", opcode[0]); break;
     case 0xF8: printf("%02x\tRM", opcode[0]); break;
     case 0xC9: printf("%02x\tRET", opcode[0]); break;
+    //C9 and D9 are repeats
     case 0xD9: printf("%02x\tRET", opcode[0]); break;
     case 0xE9: printf("%02x\tPCHL", opcode[0]); break;
     //----------------------------------------------------
@@ -179,6 +180,7 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xEC: printf("%02x %02x %02x\tCPE\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     case 0xFC: printf("%02x %02x %02x\tCM\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     //----------------------------------------------------
+    //CD-FD are repeats
     case 0xCD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     case 0xDD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     case 0xED: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
