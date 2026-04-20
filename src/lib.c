@@ -18,7 +18,7 @@ void print_confirmation()
 int disassemble_opcode(unsigned char *opcode_addr, int pc)
 {
     // Fetch current opcode
-    unsigned char *opcode  = &opcode_addr[pc];
+    unsigned char *opcode = &opcode_addr[pc];
     // Keep track of how many bytes the current instruction takes
     int opbytes = 1;
     printf("0x%04x: ", pc);
