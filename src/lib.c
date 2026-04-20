@@ -26,7 +26,21 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     // clang-format off
     switch (*opcode)
     {
+    // Misc and control group opcodes
     case 0x00: printf("%02x\tNOP", opcode[0]); break;
+    case 0x10: printf("%02x\tNOP", opcode[0]); break;
+    case 0x20: printf("%02x\tNOP", opcode[0]); break;
+    case 0x30: printf("%02x\tNOP", opcode[0]); break;
+    case 0xD3: printf("%02x %02x\tOUT\td8", opcode[0], opcode[1]); opbytes = 2; break;
+    case 0xF3: printf("%02x\tDI", opcode[0]); break;
+    case 0x76: printf("%02x\tHLT", opcode[0]); break;
+    case 0x08: printf("%02x\t*NOP", opcode[0]); break;
+    case 0x18: printf("%02x\t*NOP", opcode[0]); break;
+    case 0x28: printf("%02x\t*NOP", opcode[0]); break;
+    case 0x38: printf("%02x\t*NOP", opcode[0]); break;
+    case 0xDB: printf("%02x %02x\tIN\td8", opcode[0], opcode[1]); opbytes = 2; break;
+    case 0xFB: printf("%02x\tEI", opcode[0]); break;
+
     // Arithmetic group opcodes
     // 8-bit arithmetic instructions
     case 0x04: printf("%02x\tINR\tB", opcode[0]); break;
