@@ -12,6 +12,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
         # Need to ensure the needed tools are actually installed on this runner instance.
         # Otherwise the build will fail!
