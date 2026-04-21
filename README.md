@@ -108,11 +108,16 @@ cmake --build build/mac-debug --target format
 ## Linting
 
 We're using [`clang-tidy`](https://clang.llvm.org/extra/clang-tidy/) as our static linter.
-Install it (⸝⸝> ᴗ•⸝⸝)
+Make sure it's installed (⸝⸝> ᴗ•⸝⸝)
 
-A shared config file for it will come in a future commit •ᴗ•
+A shared [.clang-tidy](./clang-tidy) config file lives at the root of this repo
+that defines what should be analyzed.
+
+The `cmake` build process will find your `clang-tidy`
+and automatically run it since the we set the `CMAKE_C_CLANG_TIDY` variable
+in the [`CMakeLists.txt`](./CMakeLists.txt) document.
 
 It will slow down our builds, probably.
-[Insert relevent XKCD comic here]
+[Insert relevent XKCD comic here](https://xkcd.com/303/)
 
 
