@@ -27,16 +27,16 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     switch (*opcode)
     {
     // Misc and control group opcodes
-    case 0x00: printf("%02x\tNOP", opcode[0]); break;
-    case 0x10: printf("%02x\tNOP", opcode[0]); break;
-    case 0x20: printf("%02x\tNOP", opcode[0]); break;
+    case 0x00:  // Fall-through to 0x30
+    case 0x10:
+    case 0x20:
     case 0x30: printf("%02x\tNOP", opcode[0]); break;
     case 0xD3: printf("%02x %02x\tOUT\td8", opcode[0], opcode[1]); opbytes = 2; break;
     case 0xF3: printf("%02x\tDI", opcode[0]); break;
     case 0x76: printf("%02x\tHLT", opcode[0]); break;
-    case 0x08: printf("%02x\t*NOP", opcode[0]); break;
-    case 0x18: printf("%02x\t*NOP", opcode[0]); break;
-    case 0x28: printf("%02x\t*NOP", opcode[0]); break;
+    case 0x08:  // Fall-through to 0x38
+    case 0x18:
+    case 0x28:
     case 0x38: printf("%02x\t*NOP", opcode[0]); break;
     case 0xDB: printf("%02x %02x\tIN\td8", opcode[0], opcode[1]); opbytes = 2; break;
     case 0xFB: printf("%02x\tEI", opcode[0]); break;
@@ -47,9 +47,15 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0x02: printf("%02x\tSTAX\tB", opcode[0]); break;
     case 0x12: printf("%02x\tSTAX\tD", opcode[0]); break;
 
-    // 8-bit load instructions (loads register A with register pair (BC, or DE))
+    // 8-bit store reigster A into immediate address
+    case 0x32: printf("%02x %02x %02x\tSTA\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+
+    // 8-bit load register A with register pair (BC, or DE))
     case 0x0A: printf("%02x\tLDAX\tB", opcode[0]); break;
     case 0x1A: printf("%02x\tLDAX\tD", opcode[0]); break;
+
+    // 8-bit load register A with contents from immediate address
+    case 0x3A: printf("%02x %02x %02x\tLDA\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break; 
 
     // 8-bit move immediate into register
     case 0x06: printf("%02x %02x\tMVI\tB,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
@@ -273,8 +279,7 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xD8: printf("%02x\tRC", opcode[0]); break;
     case 0xE8: printf("%02x\tRPE", opcode[0]); break;
     case 0xF8: printf("%02x\tRM", opcode[0]); break;
-    case 0xC9: printf("%02x\tRET", opcode[0]); break;
-    //C9 and D9 are repeats
+    case 0xC9: // Fall-through to 0xD9
     case 0xD9: printf("%02x\tRET", opcode[0]); break;
     case 0xE9: printf("%02x\tPCHL", opcode[0]); break;
     //----------------------------------------------------
@@ -298,10 +303,9 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xEC: printf("%02x %02x %02x\tCPE\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     case 0xFC: printf("%02x %02x %02x\tCM\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     //----------------------------------------------------
-    //CD-FD are repeats
-    case 0xCD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0xDD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0xED: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xCD:  // Fall-through to 0xFD
+    case 0xDD:
+    case 0xED:
     case 0xFD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     //----------------------------------------------------
     case 0xC7: printf("%02x\tRST\t0", opcode[0]); break;
