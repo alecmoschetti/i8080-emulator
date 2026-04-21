@@ -3,17 +3,9 @@
 // Added as dummy file to test library linking
 
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
-
-#include "cpu.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-
-void print_confirmation()
-{
-    printf("Linking of emulator library successful!\n");
-}
 
 int disassemble_opcode(unsigned char *opcode_addr, int pc)
 {
