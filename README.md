@@ -58,6 +58,16 @@ by typing in the path. (Note that you will have to supply the file path to the R
 $ ./build/mac-debug/emulator roms/invaders/invaders.rom
 ```
 
+To run the disassembler:
+
+```
+$ ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_line> <stop_line>
+```
+...where "start_line" and "stop_line" are optional and will tell the disassembler what line to
+start and stop on (inclusive).  If "start_line" and "stop_line" are not included, the disassembler
+will print the first 100 lines by default.
+
+
 ### Testing
 
 After building the project, run the following command to automatically run all tests:

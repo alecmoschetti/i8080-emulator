@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define DISASSY_LIMIT 100. // Defines how many instructions to print out
 
@@ -16,7 +17,9 @@ int main(int argc, char *argv[])
     if (argc < 2)
     {
         printf("Error: Too few arguments.\n");
-        printf("Usage: program_name file_path_to_rom\n");
+        printf("Usage: program_name file_path_to_rom (optional: -d to run "
+               "disassembler) (optional: disassembler start pos) (optional: "
+               "disassembler stop pos)\n");
         exit(1);
     }
 
@@ -47,13 +50,39 @@ int main(int argc, char *argv[])
     // Close file
     fclose(f);
 
-    int pc = 0;
-    // Printing out first 100 instructions for now
-    while (pc < DISASSY_LIMIT) // file_size)
-    {
-        pc += disassemble_opcode(buffer, pc);
-    }
+    char *e1;
+    char *e2;
+    int start;
+    int stop;
 
-    free(buffer);
-    return 0;
+    if (argc > 2 && strcmp(argv[2], "-d") == 0)
+    {
+        if (argc > 4)
+        {
+            start = (int)strtol(argv[3], &e1, 10);
+            stop = (int)strtol(argv[4], &e2, 10);
+
+            if (*e1 == '\0' && *e2 == '\0' && start <= stop && start >= 0 &&
+                stop < file_size)
+            {
+                int pc = start;
+                while (pc <= stop)
+                {
+                    pc += disassemble_opcode(buffer, pc);
+                }
+            }
+            else
+            {
+                int pc = 0;
+                // Printing out first 100 instructions for now
+                while (pc < DISASSY_LIMIT) // file_size)
+                {
+                    pc += disassemble_opcode(buffer, pc);
+                }
+            }
+        }
+
+        free(buffer);
+        return 0;
+    }
 }
