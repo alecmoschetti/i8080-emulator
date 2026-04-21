@@ -41,6 +41,26 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xDB: printf("%02x %02x\tIN\td8", opcode[0], opcode[1]); opbytes = 2; break;
     case 0xFB: printf("%02x\tEI", opcode[0]); break;
 
+    // Load/Store/Move group opcodes
+    // 16-bit load/store/move instructions
+    case 0x01: printf("%02x %02x %02x\tLXI\tB,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x11: printf("%02x %02x %02x\tLXI\tD,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x21: printf("%02x %02x %02x\tLXI\tH,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x31: printf("%02x %02x %02x\tLXI\tSP,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xC1: printf("%02x\tPOP\tB", opcode[0]); break;
+    case 0xD1: printf("%02x\tPOP\tD", opcode[0]); break;
+    case 0xE1: printf("%02x\tPOP\tH", opcode[0]); break;
+    case 0xF1: printf("%02x\tPOP\tPSW", opcode[0]); break;
+    case 0x22: printf("%02x %02x %02x\tSHLD\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xE3: printf("%02x\tXTHL", opcode[0]); break;
+    case 0xC5: printf("%02x\tPUSH\tB", opcode[0]); break;
+    case 0xD5: printf("%02x\tPUSH\tD", opcode[0]); break;
+    case 0xE5: printf("%02x\tPUSH\tH", opcode[0]); break;
+    case 0xF5: printf("%02x\tPUSH\tPSW", opcode[0]); break;
+    case 0xF9: printf("%02x\tSPHL", opcode[0]); break;
+    case 0x2A: printf("%02x %02x %02x\tLHLD\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xEB: printf("%02x\tXCHG", opcode[0]); break;
+
     // Arithmetic group opcodes
     // 8-bit arithmetic instructions
     case 0x04: printf("%02x\tINR\tB", opcode[0]); break;
