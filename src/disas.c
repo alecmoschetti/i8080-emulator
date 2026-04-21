@@ -50,14 +50,14 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0x3A: printf("%02x %02x %02x\tLDA\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break; 
 
     // 8-bit move immediate into register
-    case 0x06: printf("%02x %02x\tMVI\tB,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x0E: printf("%02x %02x\tMVI\tC,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x16: printf("%02x %02x\tMVI\tD,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x1E: printf("%02x %02x\tMVI\tE,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x26: printf("%02x %02x\tMVI\tH,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x2E: printf("%02x %02x\tMVI\tL,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x36: printf("%02x %02x\tMVI\tM,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
-    case 0x3E: printf("%02x %02x\tMVI\tA,$%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x06: printf("%02x %02x\tMVI\tB,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x0E: printf("%02x %02x\tMVI\tC,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x16: printf("%02x %02x\tMVI\tD,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x1E: printf("%02x %02x\tMVI\tE,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x26: printf("%02x %02x\tMVI\tH,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x2E: printf("%02x %02x\tMVI\tL,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x36: printf("%02x %02x\tMVI\tM,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x3E: printf("%02x %02x\tMVI\tA,$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
 
     // 8-bit move register into register
     case 0x40: printf("%02x\tMOV\tB\tB", opcode[0]); break; // Effective NOP
