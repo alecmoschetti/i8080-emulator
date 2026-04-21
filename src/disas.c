@@ -3,17 +3,9 @@
 // Added as dummy file to test library linking
 
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
-
-#include "cpu.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-
-void print_confirmation()
-{
-    printf("Linking of emulator library successful!\n");
-}
 
 int disassemble_opcode(unsigned char *opcode_addr, int pc)
 {
@@ -27,26 +19,116 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     switch (*opcode)
     {
     // Misc and control group opcodes
-    case 0x00: printf("%02x\tNOP", opcode[0]); break;
-    case 0x10: printf("%02x\tNOP", opcode[0]); break;
-    case 0x20: printf("%02x\tNOP", opcode[0]); break;
+    case 0x00:  // Fall-through to 0x30
+    case 0x10:
+    case 0x20:
     case 0x30: printf("%02x\tNOP", opcode[0]); break;
     case 0xD3: printf("%02x %02x\tOUT\td8", opcode[0], opcode[1]); opbytes = 2; break;
     case 0xF3: printf("%02x\tDI", opcode[0]); break;
     case 0x76: printf("%02x\tHLT", opcode[0]); break;
-    case 0x08: printf("%02x\t*NOP", opcode[0]); break;
-    case 0x18: printf("%02x\t*NOP", opcode[0]); break;
-    case 0x28: printf("%02x\t*NOP", opcode[0]); break;
+    case 0x08:  // Fall-through to 0x38
+    case 0x18:
+    case 0x28:
     case 0x38: printf("%02x\t*NOP", opcode[0]); break;
     case 0xDB: printf("%02x %02x\tIN\td8", opcode[0], opcode[1]); opbytes = 2; break;
     case 0xFB: printf("%02x\tEI", opcode[0]); break;
 
     // Load/Store/Move group opcodes
+    // 8-bit variants
+    // 8-bit store instructions (moves register A -> register pair (BC, or DE))
+    case 0x02: printf("%02x\tSTAX\tB", opcode[0]); break;
+    case 0x12: printf("%02x\tSTAX\tD", opcode[0]); break;
+
+    // 8-bit store reigster A into immediate address
+    case 0x32: printf("%02x %02x %02x\tSTA\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+
+    // 8-bit load register A with register pair (BC, or DE))
+    case 0x0A: printf("%02x\tLDAX\tB", opcode[0]); break;
+    case 0x1A: printf("%02x\tLDAX\tD", opcode[0]); break;
+
+    // 8-bit load register A with contents from immediate address
+    case 0x3A: printf("%02x %02x %02x\tLDA\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break; 
+
+    // 8-bit move immediate into register
+    case 0x06: printf("%02x %02x\tMVI\tB\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x0E: printf("%02x %02x\tMVI\tC\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x16: printf("%02x %02x\tMVI\tD\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x1E: printf("%02x %02x\tMVI\tE\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x26: printf("%02x %02x\tMVI\tH\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x2E: printf("%02x %02x\tMVI\tL\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x36: printf("%02x %02x\tMVI\tM\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+    case 0x3E: printf("%02x %02x\tMVI\tA\t$00%02x", opcode[0], opcode[1], opcode[1]); opbytes = 2; break;
+
+    // 8-bit move register into register
+    case 0x40: printf("%02x\tMOV\tB\tB", opcode[0]); break; // Effective NOP
+    case 0x41: printf("%02x\tMOV\tB\tC", opcode[0]); break;
+    case 0x42: printf("%02x\tMOV\tB\tD", opcode[0]); break;
+    case 0x43: printf("%02x\tMOV\tB\tE", opcode[0]); break;
+    case 0x44: printf("%02x\tMOV\tB\tH", opcode[0]); break;
+    case 0x45: printf("%02x\tMOV\tB\tL", opcode[0]); break;
+    case 0x46: printf("%02x\tMOV\tB\tM", opcode[0]); break;
+    case 0x47: printf("%02x\tMOV\tB\tA", opcode[0]); break;
+    case 0x48: printf("%02x\tMOV\tC\tB", opcode[0]); break;
+    case 0x49: printf("%02x\tMOV\tC\tC", opcode[0]); break; // Effective NOP
+    case 0x4A: printf("%02x\tMOV\tC\tD", opcode[0]); break;
+    case 0x4B: printf("%02x\tMOV\tC\tE", opcode[0]); break;
+    case 0x4C: printf("%02x\tMOV\tC\tH", opcode[0]); break;
+    case 0x4D: printf("%02x\tMOV\tC\tL", opcode[0]); break;
+    case 0x4E: printf("%02x\tMOV\tC\tM", opcode[0]); break;
+    case 0x4F: printf("%02x\tMOV\tC\tA", opcode[0]); break;
+    case 0x50: printf("%02x\tMOV\tD\tB", opcode[0]); break;
+    case 0x51: printf("%02x\tMOV\tD\tC", opcode[0]); break;
+    case 0x52: printf("%02x\tMOV\tD\tD", opcode[0]); break;  // Effective NOP
+    case 0x53: printf("%02x\tMOV\tD\tE", opcode[0]); break;
+    case 0x54: printf("%02x\tMOV\tD\tH", opcode[0]); break;
+    case 0x55: printf("%02x\tMOV\tD\tL", opcode[0]); break;
+    case 0x56: printf("%02x\tMOV\tD\tM", opcode[0]); break;
+    case 0x57: printf("%02x\tMOV\tD\tA", opcode[0]); break;
+    case 0x58: printf("%02x\tMOV\tE\tB", opcode[0]); break;
+    case 0x59: printf("%02x\tMOV\tE\tC", opcode[0]); break;
+    case 0x5A: printf("%02x\tMOV\tE\tD", opcode[0]); break;
+    case 0x5B: printf("%02x\tMOV\tE\tE", opcode[0]); break;  // Effective NOP
+    case 0x5C: printf("%02x\tMOV\tE\tH", opcode[0]); break;
+    case 0x5D: printf("%02x\tMOV\tE\tL", opcode[0]); break;
+    case 0x5E: printf("%02x\tMOV\tE\tM", opcode[0]); break;
+    case 0x5F: printf("%02x\tMOV\tE\tA", opcode[0]); break;
+    case 0x60: printf("%02x\tMOV\tH\tB", opcode[0]); break;
+    case 0x61: printf("%02x\tMOV\tH\tC", opcode[0]); break;
+    case 0x62: printf("%02x\tMOV\tH\tD", opcode[0]); break;
+    case 0x63: printf("%02x\tMOV\tH\tE", opcode[0]); break;
+    case 0x64: printf("%02x\tMOV\tH\tH", opcode[0]); break;  // Effective NOP
+    case 0x65: printf("%02x\tMOV\tH\tL", opcode[0]); break;
+    case 0x66: printf("%02x\tMOV\tH\tM", opcode[0]); break;
+    case 0x67: printf("%02x\tMOV\tH\tA", opcode[0]); break;
+    case 0x68: printf("%02x\tMOV\tL\tB", opcode[0]); break;
+    case 0x69: printf("%02x\tMOV\tL\tC", opcode[0]); break;
+    case 0x6A: printf("%02x\tMOV\tL\tD", opcode[0]); break;
+    case 0x6B: printf("%02x\tMOV\tL\tE", opcode[0]); break;
+    case 0x6C: printf("%02x\tMOV\tL\tH", opcode[0]); break;
+    case 0x6D: printf("%02x\tMOV\tL\tL", opcode[0]); break;  // Effective NOP
+    case 0x6E: printf("%02x\tMOV\tL\tM", opcode[0]); break;
+    case 0x6F: printf("%02x\tMOV\tL\tA", opcode[0]); break;
+    case 0x70: printf("%02x\tMOV\tM\tB", opcode[0]); break;
+    case 0x71: printf("%02x\tMOV\tM\tC", opcode[0]); break;
+    case 0x72: printf("%02x\tMOV\tM\tD", opcode[0]); break;
+    case 0x73: printf("%02x\tMOV\tM\tE", opcode[0]); break;
+    case 0x74: printf("%02x\tMOV\tM\tH", opcode[0]); break;
+    case 0x75: printf("%02x\tMOV\tM\tL", opcode[0]); break;
+    case 0x77: printf("%02x\tMOV\tM\tA", opcode[0]); break;
+    case 0x78: printf("%02x\tMOV\tA\tB", opcode[0]); break;
+    case 0x79: printf("%02x\tMOV\tA\tC", opcode[0]); break;
+    case 0x7A: printf("%02x\tMOV\tA\tD", opcode[0]); break;
+    case 0x7B: printf("%02x\tMOV\tA\tE", opcode[0]); break;
+    case 0x7C: printf("%02x\tMOV\tA\tH", opcode[0]); break;
+    case 0x7D: printf("%02x\tMOV\tA\tL", opcode[0]); break;
+    case 0x7E: printf("%02x\tMOV\tA\tM", opcode[0]); break;
+    case 0x7F: printf("%02x\tMOV\tA\tA", opcode[0]); break;  // Effective NOP
+
     // 16-bit load/store/move instructions
-    case 0x01: printf("%02x %02x %02x\tLXI\tB,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0x11: printf("%02x %02x %02x\tLXI\tD,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0x21: printf("%02x %02x %02x\tLXI\tH,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0x31: printf("%02x %02x %02x\tLXI\tSP,$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x01: printf("%02x %02x %02x\tLXI\tB\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x11: printf("%02x %02x %02x\tLXI\tD\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x21: printf("%02x %02x %02x\tLXI\tH\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0x31: printf("%02x %02x %02x\tLXI\tSP\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     case 0xC1: printf("%02x\tPOP\tB", opcode[0]); break;
     case 0xD1: printf("%02x\tPOP\tD", opcode[0]); break;
     case 0xE1: printf("%02x\tPOP\tH", opcode[0]); break;
@@ -189,8 +271,7 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xD8: printf("%02x\tRC", opcode[0]); break;
     case 0xE8: printf("%02x\tRPE", opcode[0]); break;
     case 0xF8: printf("%02x\tRM", opcode[0]); break;
-    case 0xC9: printf("%02x\tRET", opcode[0]); break;
-    //C9 and D9 are repeats
+    case 0xC9: // Fall-through to 0xD9
     case 0xD9: printf("%02x\tRET", opcode[0]); break;
     case 0xE9: printf("%02x\tPCHL", opcode[0]); break;
     //----------------------------------------------------
@@ -214,10 +295,9 @@ int disassemble_opcode(unsigned char *opcode_addr, int pc)
     case 0xEC: printf("%02x %02x %02x\tCPE\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     case 0xFC: printf("%02x %02x %02x\tCM\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     //----------------------------------------------------
-    //CD-FD are repeats
-    case 0xCD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0xDD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
-    case 0xED: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
+    case 0xCD:  // Fall-through to 0xFD
+    case 0xDD:
+    case 0xED:
     case 0xFD: printf("%02x %02x %02x\tCALL\t$%02x%02x", opcode[0], opcode[1], opcode[2], opcode[2], opcode[1]); opbytes = 3; break;
     //----------------------------------------------------
     case 0xC7: printf("%02x\tRST\t0", opcode[0]); break;
