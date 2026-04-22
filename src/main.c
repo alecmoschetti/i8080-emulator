@@ -68,7 +68,9 @@ int main(int argc, char *argv[])
                     pc += disassemble_opcode(buffer, pc);
                 }
             }
-        } else{
+        }
+        else
+        {
             int pc = 0;
             // Printing out first 100 instructions for now
             while (pc < DISASSY_LIMIT) // file_size)
@@ -76,7 +78,6 @@ int main(int argc, char *argv[])
                 pc += disassemble_opcode(buffer, pc);
             }
         }
-        
 
         free(buffer);
         return 0;
