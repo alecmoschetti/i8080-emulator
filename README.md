@@ -61,15 +61,15 @@ $ ./build/mac-debug/emulator roms/invaders/invaders.rom
 To run the disassembler:
 
 ```
-$ ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_line> <stop_line>
+$ ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
 ```
-`start_line` and `stop_line`: optional decimal integer values, indicating starting line
-and stopping line, inclusive. `0` is the first line.
+`start_opbyte` and `stop_opbyte`: optional decimal integer values, indicating starting opbyte
+and stopping opbyte, inclusive. `0` is the first opbyte.
 
 NOTE:
-* If your `start_line` value is in the middle of an instruction, the disassembler will not account for this (it will start translating at the start line, which could result in a frameshift). Use the map [here](https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html) to find exact starting points, if needed.
-* If your `stop_line` is in the middle of an instruction, it will finish that instruction and then stop.
-* Using the `-d` flag while leaving off the `start_line` and `stop_line` values will print the first 100 lines of the ROM, by default.
+* If your `start_opbyte` value is in the middle of an instruction, the disassembler will not account for this (it will start translating at the start opbyte, which could result in a frameshift). Use the map [here](https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html) to find exact starting points, if needed.
+* If your `stop_opbyte` is in the middle of an instruction, it will finish that instruction and then stop.
+* Using the `-d` flag while leaving off the `start_opbyte` and `stop_opbyte` values will print the first 100 opbytes of the ROM, by default.
 
 
 ### Testing
