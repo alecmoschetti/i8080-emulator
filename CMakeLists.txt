@@ -92,14 +92,14 @@ target_include_directories(Unity PUBLIC
 # For other tests in the future, add separate executable as shown below
 # Should have one executable per test source file
 # because each will have its own main function
-add_executable(test_cpu tests/test_cpu.c)
+add_executable(test_disas tests/test_disas.c)
 
-target_link_libraries(test_cpu
+target_link_libraries(test_disas
     Unity
     emulator_lib
 )
 
-add_correct_compile_flags(test_cpu)
+add_correct_compile_flags(test_disas)
 
 # Register tests with ctest
-add_test(NAME test_cpu COMMAND test_cpu)
+add_test(NAME test_disas COMMAND test_disas)

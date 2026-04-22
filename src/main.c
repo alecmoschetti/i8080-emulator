@@ -1,10 +1,10 @@
-#include "cpu.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define DISASSY_LIMIT 100. // Defines how many instructions to print out
+#include "disas.h"
+
+#define DISASSY_LIMIT 100 // Defines how many instructions to print out
 
 int main(int argc, char *argv[])
 {
@@ -42,32 +42,38 @@ int main(int argc, char *argv[])
     fseek(f, 0L, SEEK_SET);
 
     unsigned char *buffer = malloc(file_size);
-    fread(buffer, file_size, 1, f);
+    if (buffer == NULL)
+    {
+        perror("malloc");
+        fclose(f);
+        exit(1);
+    }
+
+    if ((fread(buffer, file_size, 1, f)) != 1)
+    {
+        perror("fread");
+        fclose(f);
+        exit(1);
+    }
 
     // Close file
     fclose(f);
 
-    char *e1;
-    char *e2;
-
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
+        unsigned pc = 0;
         if (argc > 4)
         {
-            // assign start and stop as temp long representations in
-            // case the user enters a neg number
-            long start_tmp = strtol(argv[3], &e1, 10);
-            long stop_tmp = strtol(argv[4], &e2, 10);
+            char *e1;
+            char *e2;
+            unsigned long start = strtoul(argv[3], &e1, 10);
+            unsigned long stop = strtoul(argv[4], &e2, 10);
 
-            if (*e1 == '\0' && *e2 == '\0' && start_tmp <= stop_tmp &&
-                start_tmp >= 0 && stop_tmp < file_size)
+            if (*e1 == '\0' && *e2 == '\0' && start <= stop && start >= 0 &&
+                stop < (unsigned long)file_size)
             {
-                // redefine as unsigned type
-                size_t start = (size_t)start_tmp;
-                size_t stop = (size_t)stop_tmp;
-
                 // start translating directly at start (even if mid-instruction)
-                size_t pc = start;
+                pc = start;
                 while (pc <= stop)
                 {
                     pc += disassemble_opcode(buffer, pc);
@@ -76,7 +82,7 @@ int main(int argc, char *argv[])
         }
         else
         {
-            size_t pc = 0;
+            pc = 0;
             // Printing out first 100 instructions for now
             while (pc < DISASSY_LIMIT) // file_size)
             {
