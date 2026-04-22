@@ -118,11 +118,122 @@ cmake --build build/mac-debug --target format
 ## Linting
 
 We're using [`clang-tidy`](https://clang.llvm.org/extra/clang-tidy/) as our static linter.
-Install it (⸝⸝> ᴗ•⸝⸝)
+Make sure it's installed (⸝⸝> ᴗ•⸝⸝)
 
-A shared config file for it will come in a future commit •ᴗ•
+A shared [.clang-tidy](./clang-tidy) config file lives at the root of this repo
+that defines what should be analyzed.
+
+The `cmake` build process will find your `clang-tidy`
+and automatically run it since the we set the `CMAKE_C_CLANG_TIDY` variable
+in the [`CMakeLists.txt`](./CMakeLists.txt) document.
 
 It will slow down our builds, probably.
-[Insert relevent XKCD comic here]
+[Insert relevent XKCD comic here](https://xkcd.com/303/)
 
+## Git Workflows
 
+Here are some common git commands that will come in handy to reference.
+
+### New Work
+
+#### Create New Feature Branch
+
+```bash
+git switch dev
+git pull origin dev  # This fetches and merges new work from origin
+git switch -c <feature/your-feature>  # The <> are not included.
+```
+
+The `feature/your-feature` is just a convention that I saw.
+Feel free to name your branch whatever you want.
+E.g., `hotfix` or `issue12` or whatever ¯\_(•_•)_/¯.
+
+#### Commit Your Work
+
+```bash
+git add <modified-file(s)>  # or [--all|-A] flag for adding all modified files
+git commit -m "your descriptive commit message here"
+git push  # If first time pushing branch, then add `-u origin <branch>`
+```
+
+##### If Changes Were Made to Dev Before Your Push
+
+You should get the latest changes to dev before your branch is merged back in.
+
+```bash
+git switch <your-feature-branch>  # Just to ensure you're on the right branch
+git pull origin dev  # Resolve any conflicts here if conflicts
+git push
+```
+
+### Merging New Work
+
+This is on the command line and not through GitHub UI itself.
+Thus this is optional if you opt to do it instead on the repo web dashboard.
+
+```bash
+git switch dev
+git pull origin dev  # Make sure you have latest changes as well
+git merge <the-feature-branch-name>  # Resolve conflicts if needed
+git push origin dev
+```
+
+#### Deleting the branch
+
+```bash
+git branch -d <the-feature-branch-name>  # Locally
+git push origin --delete <the-feature-branch-name>  # On the remote
+```
+
+### Reviewing and Adding Edits
+
+```bash
+git fetch origin  # Retrieve all remote branch updates
+git checkout -b <feature/branch-name> origin/<feature/branch-name>
+# This checks out the branch you're reviewing from the origin remote.
+```
+
+Review it, run it, build it, test it.
+Talk to to teammate(s) and make edits directly if OK.
+
+After your review and you decide to make edits to add to PR.
+
+```bash
+git add <edited-file(s)>
+git commit
+git push origin <feature/branch-name>
+# Pushes back to branch and automatically is added to the PR
+```
+
+Or you can just make edits locally and not push
+to discuss with teammate and test your ideas on improvement.
+
+### Merging Dev into Main
+
+Again, optional to do this on the command line
+but if we want to (sometimes merging is easiest in your IDE).
+
+```bash
+git switch main
+git pull origin main
+git merge dev
+git push origin main
+git tag -a <Major.Minor.Patch> -m "Your version description here"
+```
+
+Our minor versions to main can match our milestones.
+I.e.,
+
+```
+v0.1.0 <- tooling
+v0.2.0 <- disassembly
+v0.3.0 <- cpu-core
+v0.4.0 <- hardware
+v0.5.0 <- platform
+```
+
+Then we're ready for our final deliverable, we can use major version 1.
+
+```
+v1.0.0 <- final-deliverable
+```
