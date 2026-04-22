@@ -90,7 +90,7 @@ target_include_directories(Unity PUBLIC
 
 # Test target
 # For other tests in the future, add separate executable as shown below
-# Should have one exectuable per test source file
+# Should have one executable per test source file
 # because each will have its own main function
 add_executable(test_cpu tests/test_cpu.c)
 

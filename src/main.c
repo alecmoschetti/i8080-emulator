@@ -49,20 +49,25 @@ int main(int argc, char *argv[])
 
     char *e1;
     char *e2;
-    int start;
-    int stop;
 
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
         if (argc > 4)
         {
-            start = (int)strtol(argv[3], &e1, 10);
-            stop = (int)strtol(argv[4], &e2, 10);
+            // assign start and stop as temp long representations in
+            // case the user enters a neg number
+            long start_tmp = strtol(argv[3], &e1, 10);
+            long stop_tmp = strtol(argv[4], &e2, 10);
 
-            if (*e1 == '\0' && *e2 == '\0' && start <= stop && start >= 0 &&
-                stop < file_size)
+            if (*e1 == '\0' && *e2 == '\0' && start_tmp <= stop_tmp &&
+                start_tmp >= 0 && stop_tmp < file_size)
             {
-                int pc = start;
+                // redefine as unsigned type
+                size_t start = (size_t)start_tmp;
+                size_t stop = (size_t)stop_tmp;
+
+                // start translating directly at start (even if mid-instruction)
+                size_t pc = start;
                 while (pc <= stop)
                 {
                     pc += disassemble_opcode(buffer, pc);
@@ -71,15 +76,14 @@ int main(int argc, char *argv[])
         }
         else
         {
-            int pc = 0;
+            size_t pc = 0;
             // Printing out first 100 instructions for now
             while (pc < DISASSY_LIMIT) // file_size)
             {
                 pc += disassemble_opcode(buffer, pc);
             }
         }
-
-        free(buffer);
-        return 0;
     }
+    free(buffer);
+    return 0;
 }
