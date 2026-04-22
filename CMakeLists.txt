@@ -27,12 +27,12 @@ endif()
 find_program(CLANG_FORMAT clang-format)
 
 if(CLANG_FORMAT)
-    file(GLOB_RECURSE SOURCE_FILES
-        "src/*.c" "src/*.h" "include/*.h" "tests/*.c")
-    add_custom_target(format
-        COMMAND ${CLANG_FORMAT} -i ${SOURCE_FILES})
+  file(GLOB_RECURSE SOURCE_FILES
+      "src/*.c" "src/*.h" "include/*.h" "tests/*.c")
+  add_custom_target(format
+      COMMAND ${CLANG_FORMAT} -i ${SOURCE_FILES})
 else()
-    message(WARNING "clang-format not found!")
+  message(WARNING "clang-format not found!")
 endif()
 
 # Windows Visual Studio invokes clang-cl which links to Microsoft's
@@ -54,11 +54,12 @@ endfunction()
 # Creating a library for our emulator code allows both our main driver and the
 # unit test application access to the emulator code
 add_library(emulator_lib STATIC
-    src/lib.c
+    src/disas.c
 )
 
 # Set the include directory as a public interface for dependencies
-# Dependencies that link to emulator_lib will automatically get the include directory
+# Dependencies that link to emulator_lib
+# will automatically get the include directory
 target_include_directories(emulator_lib PUBLIC include)
 
 # Main build executable
@@ -89,7 +90,8 @@ target_include_directories(Unity PUBLIC
 
 # Test target
 # For other tests in the future, add separate executable as shown below
-# Should have one exectuable per test source file because each will have its own main function
+# Should have one exectuable per test source file
+# because each will have its own main function
 add_executable(test_cpu tests/test_cpu.c)
 
 target_link_libraries(test_cpu

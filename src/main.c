@@ -10,9 +10,6 @@ int main(int argc, char *argv[])
 {
     printf("8080 emulator main driver!\n");
 
-    // Test calling an emulator_lib function from main
-    print_confirmation();
-
     // Check proper command line argument
     if (argc < 2)
     {
