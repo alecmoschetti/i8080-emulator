@@ -58,6 +58,20 @@ by typing in the path. (Note that you will have to supply the file path to the R
 $ ./build/mac-debug/emulator roms/invaders/invaders.rom
 ```
 
+To run the disassembler:
+
+```
+$ ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
+```
+`start_opbyte` and `stop_opbyte`: optional decimal integer values, indicating starting opbyte
+and stopping opbyte, inclusive. `0` is the first opbyte.
+
+NOTE:
+* If your `start_opbyte` value is in the middle of an instruction, the disassembler will not account for this (it will start translating at the start opbyte, which could result in a frameshift). Use the map [here](https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html) to find exact starting points, if needed.
+* If your `stop_opbyte` is in the middle of an instruction, it will finish that instruction and then stop.
+* Using the `-d` flag while leaving off the `start_opbyte` and `stop_opbyte` values will print the first 100 opbytes of the ROM, by default.
+
+
 ### Testing
 
 After building the project, run the following command to automatically run all tests:
