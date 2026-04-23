@@ -1,5 +1,5 @@
 // Include project specific header files to make sure they are self-contained
-#include "cpu.h"
+#include "disas.h"
 
 // Include third party or own project libraries
 #include "unity.h"
@@ -7,9 +7,8 @@
 // Include standard library
 #include <stdio.h>
 
-// Compile time check
-#ifndef CPU_H
-#error "ERROR! cpu.h was not included!"
+#ifndef DISAS_H
+#error "ERROR! disas.h was not included!"
 #endif
 
 // Include anything you'd like to run before each test

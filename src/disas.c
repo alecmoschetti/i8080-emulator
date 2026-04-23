@@ -1,18 +1,16 @@
-// Placeholder file to hold future function implementations
-// Will likely need to be renamed, example "cpu.c"
-// Added as dummy file to test library linking
-
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 
-int disassemble_opcode(unsigned char *opcode_addr, int pc)
+#include "disas.h"
+
+unsigned disassemble_opcode(unsigned char *opcode_addr, unsigned pc)
 {
     // Fetch current opcode
     unsigned char *opcode = &opcode_addr[pc];
     // Keep track of how many bytes the current instruction takes
-    int opbytes = 1;
+    unsigned opbytes = 1;
     printf("0x%04x: ", pc);
 
     // clang-format off
