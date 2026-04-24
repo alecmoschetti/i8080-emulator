@@ -57,14 +57,6 @@ int main(int argc, char *argv[])
     }
     fseek(f, 0L, SEEK_SET);
 
-    // unsigned char *buffer = malloc(file_size);
-    // if (buffer == NULL)
-    //{
-    //     perror("malloc");
-    //     fclose(f);
-    //     exit(1);
-    // }
-
     // Store ROM at the start of the machine's memory
     if ((fread(state.memory, file_size, 1, f)) != 1)
     {
@@ -110,7 +102,6 @@ int main(int argc, char *argv[])
     }
 
     // Free any dynamically allocated memory
-    // free(buffer);
     free(state.memory);
     return 0;
 }
