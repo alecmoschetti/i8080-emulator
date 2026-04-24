@@ -55,6 +55,7 @@ endfunction()
 # unit test application access to the emulator code
 add_library(emulator_lib STATIC
     src/disas.c
+    src/cpu.c
 )
 
 # Set the include directory as a public interface for dependencies
