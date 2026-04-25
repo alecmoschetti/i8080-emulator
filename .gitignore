@@ -57,7 +57,8 @@ dkms.conf
 
 # ADDITIONAL FILES TO IGNORE, PLEASE ADD HERE AS NEEDED #####################
 
-# Emulator executables 
+# Emulator executables
+build
 emulator
 tests/test_emulator
 
@@ -65,7 +66,7 @@ tests/test_emulator
 .DS_Store
 Thumbs.db
 
-# IDEs and Related Editor Files 
+# IDEs and Related Editor Files
 .vscode
 .idea
 *.swp
@@ -73,3 +74,7 @@ Thumbs.db
 *~
 Session.vim
 
+# CMake files
+CMakeUserPresets.json
+compile_commands.json
+.cache/

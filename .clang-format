@@ -7,17 +7,17 @@ UseTab: Never # For consistent rendering across machines https://watchandcode.co
 ColumnLimit: 80
 BreakBeforeBraces: Allman # braces go on new line
 AlignConsecutiveAssignments:
-  Enabled: true
+  Enabled: false
   AcrossEmptyLines: true
   AcrossComments: true
 AlignConsecutiveBitFields:
   Enabled: true
   AcrossEmptyLines: true
   AcrossComments: true
-AlignConsecutiveDeclarations:
-  Enabled: true
-  AcrossEmptyLines: true
-  AcrossComments: true
+#AlignConsecutiveDeclarations:
+#  Enabled: true
+#  AcrossEmptyLines: true
+#  AcrossComments: true
 AlignConsecutiveMacros:
   Enabled: true
   AcrossEmptyLines: true
@@ -26,6 +26,5 @@ AllowShortCaseLabelsOnASingleLine: false
 AllowShortFunctionsOnASingleLine: None # <-- Silly that sometimes the options are `Never`, `true/false`, and sometimes it's `None`
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
-SortIncludes:
-  Enabled: false # In cases where the include order might break dependencies
+SortIncludes: Never # In cases where the include order might break dependencies
 
