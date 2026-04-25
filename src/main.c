@@ -5,8 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DISASSY_LIMIT 100   // Defines how many instructions to print out
-#define MAX_MEM       64000 // The i8080 has a maximum memory of 64KB
+#define DISASSY_LIMIT    100   // Defines how many instructions to print out
+#define MAX_MEM          64000 // The i8080 has a maximum memory of 64KB
+#define WORK_RAM_START   0x2000
+#define VIDEO_RAM_START  0x2400
+#define RAM_MIRROR_START 0x4000
 
 int main(int argc, char *argv[])
 {
