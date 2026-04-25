@@ -27,7 +27,11 @@ int main(int argc, char *argv[])
 
     // Initialize machine state
     printf("Initializing machine state...\n");
-    CPUState_t state;
+    struct CPUState state;
+    state.program_ctr = 0;
+    state.flags.pad_5 = 0;
+    state.flags.pad_3 = 0;
+    state.flags.pad_1 = 1;
     // Need to create enough space to hold up to 64KB of total memory
     state.memory = (uint8_t *)malloc(MAX_MEM * sizeof(uint8_t));
     if (state.memory == NULL)
@@ -36,6 +40,8 @@ int main(int argc, char *argv[])
         free(state.memory);
         exit(1);
     }
+    printf("Machine state successfully initialized. Ready to fetch "
+           "instructions!\n\n");
 
     // Open rom file
     FILE *f = fopen(argv[1], "rb"); // NOLINT(readability-identifier-length)
@@ -72,6 +78,8 @@ int main(int argc, char *argv[])
     // Close file
     fclose(f);
 
+    // Run the disassembler if user requested
+    printf("Running disassembler...\n\n");
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
         unsigned pc = 0;
@@ -102,6 +110,15 @@ int main(int argc, char *argv[])
                 pc += disassemble_opcode(state.memory, pc);
             }
         }
+    }
+
+    // Emulate space invaders instructions from ROM memory
+    // Testing first 10 instructions to see if it works
+    // TODO: Refactor into a while loop later
+    printf("\nEntering emulation...\n\n");
+    for (int i = 0; i < 10; i++)
+    {
+        emulate(&state);
     }
 
     // Free any dynamically allocated memory

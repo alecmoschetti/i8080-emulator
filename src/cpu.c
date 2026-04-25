@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void unimplemented_instruction(CPUState_t *state)
+void unimplemented_instruction(struct CPUState *state)
 {
     // Decrement the program counter
     state->program_ctr--;
@@ -11,9 +11,10 @@ void unimplemented_instruction(CPUState_t *state)
     exit(1);
 }
 
-void emulate(CPUState_t *state)
+void emulate(struct CPUState *state)
 {
     unsigned char *opcode = &state->memory[state->program_ctr];
+    printf("Fetched opcode: %02x\n", opcode[0]);
 
     // Fetching the opcode increments the program counter
     state->program_ctr++;
