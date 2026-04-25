@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
             unsigned long start = strtoul(argv[3], &e1, 10);
             unsigned long stop = strtoul(argv[4], &e2, 10);
 
-            if (*e1 == '\0' && *e2 == '\0' && start <= stop && start >= 0 &&
+            if (*e1 == '\0' && *e2 == '\0' && start <= stop &&
                 stop < (unsigned long)file_size)
             {
                 // start translating directly at start (even if mid-instruction)
