@@ -5,11 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DISASSY_LIMIT    100   // Defines how many instructions to print out
-#define MAX_MEM          64000 // The i8080 has a maximum memory of 64KB
-#define WORK_RAM_START   0x2000
-#define VIDEO_RAM_START  0x2400
-#define RAM_MIRROR_START 0x4000
+#define DISASSY_LIMIT 100 // Defines how many instructions to print out
 
 int main(int argc, char *argv[])
 {
@@ -34,7 +30,7 @@ int main(int argc, char *argv[])
     state.flags.pad_3 = 0;
     state.flags.pad_1 = 1;
     // Need to create enough space to hold up to 64KB of total memory
-    state.memory = (uint8_t *)malloc(MAX_MEM * sizeof(uint8_t));
+    state.memory = (uint8_t *)malloc(0x10000 * sizeof(uint8_t));
     if (state.memory == NULL)
     {
         perror("malloc");
