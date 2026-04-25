@@ -10,7 +10,7 @@
 // ----------------------------------
 // Using bit fields to pack the values into one bit each
 // Pads are named based on their bit position from the above chart
-typedef struct StatusRegister
+struct StatusRegister
 {
     // sign - set if result is negative
     uint8_t s     : 1;
@@ -25,7 +25,7 @@ typedef struct StatusRegister
     uint8_t ac    : 1;
 
     // 1 bit of padding, always 0
-    uint8_t pad_0 : 1;
+    uint8_t pad_3 : 1;
 
     // parity - set if number of 1 bits in the result is even
     uint8_t p     : 1;
@@ -36,9 +36,9 @@ typedef struct StatusRegister
     // carry - set if last addition resulted in a carry or
     // if the last subtraction required a borrow
     uint8_t c     : 1;
-} StatusRegister_t;
+};
 
-typedef struct CPUState
+struct CPUState
 {
     // ----- 8-bit registers -----
     // Primary accumulator
@@ -71,13 +71,13 @@ typedef struct CPUState
     // ----- Flags -----
     // Note: Accumulator register A and flags together are called PSW (Program
     // Status Word), can be pushed to or popped from the stack
-    StatusRegister_t flags;
+    struct StatusRegister flags;
 
     // ----- Interrupt Handler -----
     uint8_t enable_interrupt;
-} CPUState_t;
+};
 
-void unimplemented_instruction(CPUState_t *state);
-void emulate(CPUState_t *state);
+void unimplemented_instruction(struct CPUState *state);
+void emulate(struct CPUState *state);
 
 #endif
