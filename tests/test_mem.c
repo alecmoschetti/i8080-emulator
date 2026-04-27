@@ -111,9 +111,10 @@ void test_mem_load_spaceinv_rom_size(void)
     long bytes_loaded = mem_load(&cpu, TMP_ROM);
 
 	TEST_ASSERT_EQUAL(RAM_START, bytes_loaded);
-	TEST_ASSERT_EQUAL_HEX8(0xFF, cpu.memory[0]);
-	TEST_ASSERT_EQUAL_HEX8(0xFF, cpu.memory[RAM_START-1]);
+	TEST_ASSERT_EQUAL_HEX8(0xFF, cpu.memory[ROM_START]);
+	TEST_ASSERT_EQUAL_HEX8(0xFF, cpu.memory[ROM_END]);
 	TEST_ASSERT_EQUAL_HEX8(0x00, cpu.memory[RAM_START]);
+	TEST_ASSERT_EQUAL_HEX8(0x00, cpu.memory[RAM_END]);
 
 	remove(TMP_ROM);
 }
