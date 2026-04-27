@@ -30,14 +30,12 @@ int main(int argc, char *argv[])
     state.flags.pad_5 = 0;
     state.flags.pad_3 = 0;
     state.flags.pad_1 = 1;
-    // Need to create enough space to hold up to 64KB of total memory
-    state.memory = (uint8_t *)malloc(0x10000 * sizeof(uint8_t));
-    if (state.memory == NULL)
+
+    if (!mem_init(&state))
     {
-        perror("malloc");
-        free(state.memory);
         exit(1);
     }
+
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
 
@@ -93,6 +91,6 @@ int main(int argc, char *argv[])
     }
 
     // Free any dynamically allocated memory
-    free(state.memory);
+    mem_free(&state);
     return 0;
 }
