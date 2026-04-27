@@ -5,6 +5,31 @@
 
 #include "disas.h"
 
+typedef unsigned (*opcode_router)(
+    const unsigned char *opcode,
+    unsigned pc
+);
+
+static opcode_router opcode_table[256];
+
+build_opcode_table()
+{
+    // Initial population of the table
+    for (i = 0; i < 256; i++){
+        opcode_table[i] = op_unknown;
+    }
+    // NOP Functions
+    opcode_table[0x00] = op_nop;
+    opcode_table[0x10] = op_nop;
+    opcode_table[0x20] = op_nop;
+    opcode_table[0x30] = op_nop;
+    opcode_table[0x08] = op_nop;
+    opcode_table[0x18] = op_nop;
+    opcode_table[0x28] = op_nop;
+    opcode_table[0x38] = op_nop;
+
+}
+
 unsigned disassemble_opcode(unsigned char *opcode_addr, unsigned pc)
 {
     // Fetch current opcode
