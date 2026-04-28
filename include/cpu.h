@@ -77,6 +77,7 @@ struct CPUState
     uint8_t enable_interrupt;
 };
 
+void print_CPUState(struct CPUState *state);
 void unimplemented_instruction(struct CPUState *state);
 void emulate(struct CPUState *state);
 
