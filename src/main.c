@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
     // Initialize machine state
     printf("Initializing machine state...\n");
     struct CPUState state;
-    state.program_ctr = 0;
+    state.pc = 0;
     // Initialize the padding bits that do not change
     state.flags.pad_5 = 0;
     state.flags.pad_3 = 0;

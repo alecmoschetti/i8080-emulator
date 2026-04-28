@@ -5,7 +5,7 @@
 
 #include "disas.h"
 
-unsigned disassemble_opcode(unsigned char *opcode_addr, unsigned pc)
+unsigned disassemble_opcode(uint8_t *opcode_addr, unsigned pc)
 {
     // Fetch current opcode
     unsigned char *opcode = &opcode_addr[pc];

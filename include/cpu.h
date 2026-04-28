@@ -53,8 +53,8 @@ struct CPUState
     uint8_t l;
 
     // ----- 16-bit Stack Pointer and Program Counter -----
-    uint16_t stack_ptr;
-    uint16_t program_ctr;
+    uint16_t sp;
+    uint16_t pc;
 
     // ----- 64KB of memory -----
     // ROM
