@@ -48,9 +48,9 @@ int main(int argc, char *argv[])
     }
 
     // Run the disassembler if user requested
-    printf("Running disassembler...\n\n");
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
+        printf("Running disassembler...\n\n");
         unsigned pc = 0;
         if (argc > 4)
         {
