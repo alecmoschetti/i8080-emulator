@@ -28,6 +28,52 @@ build_opcode_table()
     opcode_table[0x28] = op_nop;
     opcode_table[0x38] = op_nop;
 
+    // LXI Functions
+    opcode_table[0x01] = op_lxi;
+    opcode_table[0x11] = op_lxi;
+    opcode_table[0x21] = op_lxi;
+    opcode_table[0x31] = op_lxi;
+
+    // MOV Functions
+    for (i = 0x40; i < 0x76; i++){
+        opcode_table[i] = op_mov;
+    }
+    // 0x76 is an HLT instruction
+    for (i = 0x77; i <= 0x7F; i++){
+        opcode_table[i] = op_mov;
+    }
+    // ADD Functions
+    for (i = 0x80; i <= 0x87; i++){
+        opcode_table[i] = op_add;
+    }
+    // ADC Functions
+    for (i = 0x88; i <= 0x8F; i++){
+        opcode_table[i] = op_adc;
+    }
+    // SUB Functions
+    for (i = 0x90; i <= 0x97; i++){
+        opcode_table[i] = op_sub;
+    }
+    // SBB Functions
+    for (i = 0x98; i <= 0x9F; i++){
+        opcode_table[i] = op_sbb;
+    }
+    // ANA Functions
+    for (i = 0xA0; i <= 0xA7; i++){
+        opcode_table[i] = op_ana;
+    }
+    // XRA Functions
+    for (i = 0xA8; i <= 0xAF; i++){
+        opcode_table[i] = op_xra;
+    }
+    // ORA Functions
+    for (i = 0xB0; i <= 0xB7; i++){
+        opcode_table[i] = op_ora;
+    }
+    // CMP Functions
+    for (i = 0xB8; i <= 0xBF; i++){
+        opcode_table[i] = op_cmp;
+    }
 }
 
 unsigned disassemble_opcode(unsigned char *opcode_addr, unsigned pc)
