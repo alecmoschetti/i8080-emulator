@@ -1,5 +1,6 @@
 #include "disas.h"
 #include "cpu.h"
+#include "mem.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,51 +30,22 @@ int main(int argc, char *argv[])
     state.flags.pad_5 = 0;
     state.flags.pad_3 = 0;
     state.flags.pad_1 = 1;
-    // Need to create enough space to hold up to 64KB of total memory
-    state.memory = (uint8_t *)malloc(0x10000 * sizeof(uint8_t));
-    if (state.memory == NULL)
+
+    if (!mem_init(&state))
     {
-        perror("malloc");
-        free(state.memory);
         exit(1);
     }
+
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
 
-    // Open rom file
-    FILE *f = fopen(argv[1], "rb"); // NOLINT(readability-identifier-length)
-    if (f == NULL)
+    long file_size = mem_load(&state, argv[1]);
+    if (file_size == -ERR_ROM_LOAD)
     {
-        printf("Error: Could not open %s\n", argv[1]);
+        fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
         free(state.memory);
         exit(1);
     }
-
-    // Get file size
-    fseek(f, 0L, SEEK_END);
-    // Using long to store the results of ftell
-    long file_size = ftell(f);
-
-    if (file_size < 0)
-    {
-        perror("ftell");
-        fclose(f);
-        free(state.memory);
-        return 1;
-    }
-    fseek(f, 0L, SEEK_SET);
-
-    // Store ROM at the start of the machine's memory
-    if ((fread(state.memory, file_size, 1, f)) != 1)
-    {
-        perror("fread");
-        fclose(f);
-        free(state.memory);
-        exit(1);
-    }
-
-    // Close file
-    fclose(f);
 
     // Run the disassembler if user requested
     printf("Running disassembler...\n\n");
@@ -119,6 +91,6 @@ int main(int argc, char *argv[])
     }
 
     // Free any dynamically allocated memory
-    free(state.memory);
+    mem_free(&state);
     return 0;
 }

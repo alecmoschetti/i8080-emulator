@@ -22,11 +22,11 @@ that populates some cached variables that `cmake` will automatically invoke for 
 So instead of typing:
 
 ```
-$ cmake -S . -B build/mac-debug \
-              -G "Unix Makefiles" \
-              -DCMAKE_C_COMPILER=clang \
-              -DCMAKE_BUILD_TYPE=Debug \
-              -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake -S . -B build/mac-debug \
+           -G "Unix Makefiles" \
+           -DCMAKE_C_COMPILER=clang \
+           -DCMAKE_BUILD_TYPE=Debug \
+           -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 ```
 
 You would just type at the command line:
@@ -55,13 +55,13 @@ I would then run that created executable like running any executable
 by typing in the path. (Note that you will have to supply the file path to the ROM as an argument.)
 
 ```
-$ ./build/mac-debug/emulator roms/invaders/invaders.rom
+./build/mac-debug/emulator roms/invaders/invaders.rom
 ```
 
 To run the disassembler:
 
 ```
-$ ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
+./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
 ```
 `start_opbyte` and `stop_opbyte`: optional decimal integer values, indicating starting opbyte
 and stopping opbyte, inclusive. `0` is the first opbyte.
@@ -77,8 +77,11 @@ NOTE:
 After building the project, run the following command to automatically run all tests:
 
 ```
-ctest --test-dir build/mac-debug
+ctest --test-dir build/mac-debug -V
 ```
+
+The `-V` flag (verbose) will output all tests ran by `RUN_TEST()`
+not just how many files were ran.
 
 ### Cleaning
 
@@ -86,7 +89,7 @@ You can just delete the target preset build directory if you want a clean build 
 E.g.,
 
 ```
-$ rm -rf build/mac-debug
+rm -rf build/mac-debug
 ```
 
 ### Overriding Presets
