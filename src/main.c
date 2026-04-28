@@ -38,6 +38,8 @@ int main(int argc, char *argv[])
 
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
+    printf("Initial machine state:\n\n");
+    print_CPUState(&state);
 
     long file_size = mem_load(&state, argv[1]);
     if (file_size == -ERR_ROM_LOAD)
