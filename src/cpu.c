@@ -19,10 +19,10 @@ static void op_unknown(struct CPUState *state)
     unimplemented_instruction(state);
 }
 
-#define OP_STUB(name) \
-    static void name(struct CPUState *state) \
-    { \
-        unimplemented_instruction(state); \
+#define OP_STUB(name)                                                          \
+    static void name(struct CPUState *state)                                   \
+    {                                                                          \
+        unimplemented_instruction(state);                                      \
     }
 // Here are the actual stubs needed for build_opcode_table
 
