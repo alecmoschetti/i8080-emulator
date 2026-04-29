@@ -85,4 +85,7 @@ bool parity(uint16_t result);
 void unimplemented_instruction(struct CPUState *state);
 void emulate(struct CPUState *state);
 
+typedef void (*opcode_router)(struct CPUState *state);
+void build_opcode_table(void);
+
 #endif
