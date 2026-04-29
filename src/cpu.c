@@ -62,6 +62,21 @@ bool parity(uint16_t result)
     return (count % 2 == 0);
 }
 
+// This helper function sets the status flags for a calculated result
+void set_flags(struct CPUState *state, uint16_t result)
+{
+    // Check if bit 7 is set, if so, the result is negative and we set the sign
+    // flag
+    state->flags.s = ((result & 0x80) != 0);
+    // Checks if the result is 0, if so, the zero flag is set
+    state->flags.z = ((result & 0xFF) == 0);
+    // Checks if result overflowed 1 bytes, if so, there was a carry
+    state->flags.c = (result > 0xFF);
+    // TODO: Set aux carry flag
+    // Checks parity, if parity is even(true) set the flag bit
+    state->flags.p = parity(result);
+}
+
 void unimplemented_instruction(struct CPUState *state)
 {
     // Decrement the program counter
@@ -70,6 +85,7 @@ void unimplemented_instruction(struct CPUState *state)
     exit(1);
 }
 
+// NOLINTBEGIN(readability-magic-numbers)
 void emulate(struct CPUState *state)
 {
     unsigned char *opcode = &state->memory[state->pc];
@@ -80,10 +96,61 @@ void emulate(struct CPUState *state)
 
     // clang-format off
     // TODO: Will be refactored into a dispatch table
+    uint16_t result = 0;
+    uint16_t hl_reg = 0;
+    uint16_t m_pseudo_reg = 0;
     switch(*opcode)
     {
         case 0x00: break;        // NOP
+        // ----- Arithmetic group -----
+        // ADD REG - Add REG to accumulator A
+        // Use 16 bits to capture any carry
+        case 0x80:               // ADD B
+            result = (uint16_t) state->a + (uint16_t) state->b;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x81:               // ADD C
+            result = (uint16_t) state->a + (uint16_t) state->c;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x82:               // ADD D
+            result = (uint16_t) state->a + (uint16_t) state->d;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x83:               // ADD E
+            result = (uint16_t) state->a + (uint16_t) state->e;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x84:               // ADD H
+            result = (uint16_t) state->a + (uint16_t) state->h;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x85:               // ADD L
+            result = (uint16_t) state->a + (uint16_t) state->l;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x86:               // ADD M (dereferenced HL)
+            // H contains most significant 8 bits (must bit shift to the left)
+            // L contains the least significant 8 bits
+            hl_reg = (uint16_t) state->h << 8 | (uint16_t) state->l;
+            m_pseudo_reg = state->memory[hl_reg];
+            result = (uint16_t) state->a + m_pseudo_reg;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
+        case 0x87:               // ADD A (double the accum)
+            result = (uint16_t) state->a + (uint16_t) state->a;
+            set_flags(state, result);
+            state->a = result & 0xFF;
+            break;
         default: unimplemented_instruction(state);
     }
     // clang-format on
+    // NOLINTEND(readability-magic-numbers)
 }
