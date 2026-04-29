@@ -3,12 +3,95 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// One of the biggest errors right now is the opcode_table calling a bunch of functions that
+// do not yet exist.  This next section of code is going to build temporary stubs using a macro.
+// Stubs should be removed as functions are implemented.
+static void op_nop(struct CPUState *state){
+    (void)state;
+    // NOP//
+}
+
+static void op_unknown(struct CPUState *state){
+    unimplemented_instruction(state);
+}
+
+#define OP_STUB(name) \
+    static void name(struct CPUState *state) \
+    { \
+    unimplemented_instruction(state); \
+    }
+// Here are the actual stubs needed for build_opcode_table
+
+OP_STUB(op_lxi)
+OP_STUB(op_stax)
+OP_STUB(op_inx)
+OP_STUB(op_inr)
+OP_STUB(op_dcr)
+OP_STUB(op_mvi)
+OP_STUB(op_dad)
+OP_STUB(op_ldax)
+OP_STUB(op_dcx)
+
+OP_STUB(op_mov)
+OP_STUB(op_add)
+OP_STUB(op_adc)
+OP_STUB(op_sub)
+OP_STUB(op_sbb)
+OP_STUB(op_ana)
+OP_STUB(op_xra)
+OP_STUB(op_ora)
+OP_STUB(op_cmp)
+
+OP_STUB(op_pop)
+OP_STUB(op_push)
+OP_STUB(op_rst)
+
+OP_STUB(op_call)
+OP_STUB(op_jump)
+OP_STUB(op_return)
+
+OP_STUB(op_adi)
+OP_STUB(op_aci)
+OP_STUB(op_sui)
+OP_STUB(op_sbi)
+OP_STUB(op_ani)
+OP_STUB(op_xri)
+OP_STUB(op_ori)
+OP_STUB(op_cpi)
+
+OP_STUB(op_hlt)
+OP_STUB(op_out)
+OP_STUB(op_in)
+OP_STUB(op_di)
+OP_STUB(op_ei)
+
+OP_STUB(op_rlc)
+OP_STUB(op_rrc)
+OP_STUB(op_ral)
+OP_STUB(op_rar)
+OP_STUB(op_daa)
+OP_STUB(op_cma)
+OP_STUB(op_stc)
+OP_STUB(op_cmc)
+
+OP_STUB(op_shld)
+OP_STUB(op_lhld)
+OP_STUB(op_sta)
+OP_STUB(op_lda)
+
+OP_STUB(op_xthl)
+OP_STUB(op_xchg)
+OP_STUB(op_sphl)
+OP_STUB(op_pchl)
+// End of stubbing and resumption of real code again
+
 static opcode_router opcode_table[256];
 
-build_opcode_table()
+// NOLINTBEGIN(readability-function-size, readability-magic-numbers)
+void build_opcode_table(void)
 {
     // Initial population of the table
-    for (i = 0; i < 256; i++){
+    for (unsigned i = 0; i < 256; i++){
         opcode_table[i] = op_unknown;
     }
     // NOP Functions
@@ -74,43 +157,43 @@ build_opcode_table()
     opcode_table[0x2B] = op_dcx;
     opcode_table[0x3B] = op_dcx;
     // MOV Functions
-    for (i = 0x40; i < 0x76; i++){
+    for (unsigned i = 0x40; i < 0x76; i++){
         opcode_table[i] = op_mov;
     }
     // 0x76 is an HLT instruction
-    for (i = 0x77; i <= 0x7F; i++){
+    for (unsigned i = 0x77; i <= 0x7F; i++){
         opcode_table[i] = op_mov;
     }
     // ADD Functions
-    for (i = 0x80; i <= 0x87; i++){
+    for (unsigned i = 0x80; i <= 0x87; i++){
         opcode_table[i] = op_add;
     }
     // ADC Functions
-    for (i = 0x88; i <= 0x8F; i++){
+    for (unsigned i = 0x88; i <= 0x8F; i++){
         opcode_table[i] = op_adc;
     }
     // SUB Functions
-    for (i = 0x90; i <= 0x97; i++){
+    for (unsigned i = 0x90; i <= 0x97; i++){
         opcode_table[i] = op_sub;
     }
     // SBB Functions
-    for (i = 0x98; i <= 0x9F; i++){
+    for (unsigned i = 0x98; i <= 0x9F; i++){
         opcode_table[i] = op_sbb;
     }
     // ANA Functions
-    for (i = 0xA0; i <= 0xA7; i++){
+    for (unsigned i = 0xA0; i <= 0xA7; i++){
         opcode_table[i] = op_ana;
     }
     // XRA Functions
-    for (i = 0xA8; i <= 0xAF; i++){
+    for (unsigned i = 0xA8; i <= 0xAF; i++){
         opcode_table[i] = op_xra;
     }
     // ORA Functions
-    for (i = 0xB0; i <= 0xB7; i++){
+    for (unsigned i = 0xB0; i <= 0xB7; i++){
         opcode_table[i] = op_ora;
     }
     // CMP Functions
-    for (i = 0xB8; i <= 0xBF; i++){
+    for (unsigned i = 0xB8; i <= 0xBF; i++){
         opcode_table[i] = op_cmp;
     }
     // POP Functions
@@ -196,7 +279,7 @@ build_opcode_table()
     opcode_table[0xF9] = op_sphl;
     opcode_table[0xE9] = op_pchl;
 }
-
+// NOLINTEND(readability-function-size, readability-magic-numbers)
 void unimplemented_instruction(struct CPUState *state)
 {
     // Decrement the program counter
@@ -216,7 +299,7 @@ void emulate(struct CPUState *state)
 
     // clang-format off
     // Dispatch Table to route op-codes to execution functions.
-    opcode_table[opcode](state);
+    opcode_table[opcode[0]](state);
     // clang-format on
     // NOLINTEND(readability-magic-numbers)
 }
