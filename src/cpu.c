@@ -3,6 +3,200 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static opcode_router opcode_table[256];
+
+build_opcode_table()
+{
+    // Initial population of the table
+    for (i = 0; i < 256; i++){
+        opcode_table[i] = op_unknown;
+    }
+    // NOP Functions
+    opcode_table[0x00] = op_nop;
+    opcode_table[0x10] = op_nop;
+    opcode_table[0x20] = op_nop;
+    opcode_table[0x30] = op_nop;
+    opcode_table[0x08] = op_nop;
+    opcode_table[0x18] = op_nop;
+    opcode_table[0x28] = op_nop;
+    opcode_table[0x38] = op_nop;
+    // LXI Functions
+    opcode_table[0x01] = op_lxi;
+    opcode_table[0x11] = op_lxi;
+    opcode_table[0x21] = op_lxi;
+    opcode_table[0x31] = op_lxi;
+    // STAX Functions
+    opcode_table[0x02] = op_stax;
+    opcode_table[0x12] = op_stax;
+    // INX Functions
+    opcode_table[0x03] = op_inx;
+    opcode_table[0x13] = op_inx;
+    opcode_table[0x23] = op_inx;
+    opcode_table[0x33] = op_inx;
+    // INR Functions
+    opcode_table[0x04] = op_inr;
+    opcode_table[0x14] = op_inr;
+    opcode_table[0x24] = op_inr;
+    opcode_table[0x34] = op_inr;
+    opcode_table[0x0C] = op_inr;
+    opcode_table[0x1C] = op_inr;
+    opcode_table[0x2C] = op_inr;
+    opcode_table[0x3C] = op_inr;
+    // DCR Functions
+    opcode_table[0x05] = op_dcr;
+    opcode_table[0x15] = op_dcr;
+    opcode_table[0x25] = op_dcr;
+    opcode_table[0x35] = op_dcr;
+    opcode_table[0x0D] = op_dcr;
+    opcode_table[0x1D] = op_dcr;
+    opcode_table[0x2D] = op_dcr;
+    opcode_table[0x3D] = op_dcr;
+    // MVI Functions
+    opcode_table[0x06] = op_mvi;
+    opcode_table[0x16] = op_mvi;
+    opcode_table[0x26] = op_mvi;
+    opcode_table[0x36] = op_mvi;
+    opcode_table[0x0E] = op_mvi;
+    opcode_table[0x1E] = op_mvi;
+    opcode_table[0x2E] = op_mvi;
+    opcode_table[0x3E] = op_mvi;
+    // DAD Functions
+    opcode_table[0x09] = op_dad;
+    opcode_table[0x19] = op_dad;
+    opcode_table[0x29] = op_dad;
+    opcode_table[0x39] = op_dad;
+    // LDAX Functions
+    opcode_table[0x0A] = op_ldax;
+    opcode_table[0x1A] = op_ldax;
+    // DCX Functions
+    opcode_table[0x0B] = op_dcx;
+    opcode_table[0x1B] = op_dcx;
+    opcode_table[0x2B] = op_dcx;
+    opcode_table[0x3B] = op_dcx;
+    // MOV Functions
+    for (i = 0x40; i < 0x76; i++){
+        opcode_table[i] = op_mov;
+    }
+    // 0x76 is an HLT instruction
+    for (i = 0x77; i <= 0x7F; i++){
+        opcode_table[i] = op_mov;
+    }
+    // ADD Functions
+    for (i = 0x80; i <= 0x87; i++){
+        opcode_table[i] = op_add;
+    }
+    // ADC Functions
+    for (i = 0x88; i <= 0x8F; i++){
+        opcode_table[i] = op_adc;
+    }
+    // SUB Functions
+    for (i = 0x90; i <= 0x97; i++){
+        opcode_table[i] = op_sub;
+    }
+    // SBB Functions
+    for (i = 0x98; i <= 0x9F; i++){
+        opcode_table[i] = op_sbb;
+    }
+    // ANA Functions
+    for (i = 0xA0; i <= 0xA7; i++){
+        opcode_table[i] = op_ana;
+    }
+    // XRA Functions
+    for (i = 0xA8; i <= 0xAF; i++){
+        opcode_table[i] = op_xra;
+    }
+    // ORA Functions
+    for (i = 0xB0; i <= 0xB7; i++){
+        opcode_table[i] = op_ora;
+    }
+    // CMP Functions
+    for (i = 0xB8; i <= 0xBF; i++){
+        opcode_table[i] = op_cmp;
+    }
+    // POP Functions
+    opcode_table[0xC1] = op_pop;
+    opcode_table[0xD1] = op_pop;
+    opcode_table[0xE1] = op_pop;
+    opcode_table[0xF1] = op_pop;
+    // PUSH Functions
+    opcode_table[0xC5] = op_push;
+    opcode_table[0xD5] = op_push;
+    opcode_table[0xE5] = op_push;
+    opcode_table[0xF5] = op_push;
+    // RST Functions
+    opcode_table[0xC7] = op_rst;
+    opcode_table[0xD7] = op_rst;
+    opcode_table[0xE7] = op_rst;
+    opcode_table[0xF7] = op_rst;
+    opcode_table[0xCF] = op_rst;
+    opcode_table[0xDF] = op_rst;
+    opcode_table[0xEF] = op_rst;
+    opcode_table[0xFF] = op_rst;
+    // CALL Functions
+    opcode_table[0xCD] = op_call;
+    opcode_table[0xDD] = op_call;
+    opcode_table[0xED] = op_call;
+    opcode_table[0xFD] = op_call;
+    opcode_table[0xC4] = op_call;
+    opcode_table[0xCC] = op_call;
+    // Immedidate Arithmitic and Logic Functions
+    opcode_table[0xC6] = op_adi;
+    opcode_table[0xD6] = op_sui;
+    opcode_table[0xE6] = op_ani;
+    opcode_table[0xF6] = op_ori;
+    opcode_table[0xCE] = op_aci;
+    opcode_table[0xDE] = op_sbi;
+    opcode_table[0xEE] = op_xri;
+    opcode_table[0xFE] = op_cpi;
+    // Jump Functions
+    opcode_table[0xC2] = op_jump;
+    opcode_table[0xD2] = op_jump;
+    opcode_table[0xE2] = op_jump;
+    opcode_table[0xF2] = op_jump;
+    opcode_table[0xC3] = op_jump;
+    opcode_table[0xCA] = op_jump;
+    opcode_table[0xDA] = op_jump;
+    opcode_table[0xEA] = op_jump;
+    opcode_table[0xFA] = op_jump;
+    opcode_table[0xCB] = op_jump;
+    // Return Functions
+    opcode_table[0xC0] = op_return;
+    opcode_table[0xD0] = op_return;
+    opcode_table[0xE0] = op_return;
+    opcode_table[0xF0] = op_return;
+    opcode_table[0xC8] = op_return;
+    opcode_table[0xD8] = op_return;
+    opcode_table[0xE8] = op_return;
+    opcode_table[0xF8] = op_return;
+    opcode_table[0xC9] = op_return;
+    opcode_table[0xD9] = op_return;
+    // I/O and Interrupt Control Functions
+    opcode_table[0x76] = op_hlt;
+    opcode_table[0xD3] = op_out;
+    opcode_table[0xDB] = op_in;
+    opcode_table[0xF3] = op_di;
+    opcode_table[0xFB] = op_ei;
+    // Rotate Functions
+    opcode_table[0x07] = op_rlc;
+    opcode_table[0x17] = op_ral;
+    opcode_table[0x27] = op_daa;
+    opcode_table[0x37] = op_stc;
+    opcode_table[0x0F] = op_rrc;
+    opcode_table[0x1F] = op_rar;
+    opcode_table[0x2F] = op_cma;
+    opcode_table[0x3F] = op_cmc;
+    // Load and Store Functions
+    opcode_table[0x22] = op_shld;
+    opcode_table[0x32] = op_sta;
+    opcode_table[0x2A] = op_lhld;
+    opcode_table[0x3A] = op_lda;
+    // Onesey Twosey Functions
+    opcode_table[0xE3] = op_xthl;
+    opcode_table[0xEB] = op_xchg;
+    opcode_table[0xF9] = op_sphl;
+    opcode_table[0xE9] = op_pchl;
+}
+
 void unimplemented_instruction(struct CPUState *state)
 {
     // Decrement the program counter
@@ -20,11 +214,7 @@ void emulate(struct CPUState *state)
     state->program_ctr++;
 
     // clang-format off
-    // TODO: Will be refactored into a dispatch table
-    switch(*opcode)
-    {
-        case 0x00: break;        // NOP
-        default: unimplemented_instruction(state);
-    }
+    // Dispatch Table to route op-codes to execution functions.
+    opcode_table[opcode](state);
     // clang-format on
 }
