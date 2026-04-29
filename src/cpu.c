@@ -3,78 +3,198 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void print_CPUState(struct CPUState *state)
-{
-    // Helper function to print all current members of a given CPUState instance
-    printf("----------------------------------------\n");
-    printf("Printing current CPU state...\n\n");
-    printf("---------- 8-bit Registers ----------\n");
-    printf("Reg A:\t\t\t%02x\n", state->a);
-    printf("Reg B:\t\t\t%02x\n", state->b);
-    printf("Reg C:\t\t\t%02x\n", state->c);
-    printf("Reg D:\t\t\t%02x\n", state->d);
-    printf("Reg E:\t\t\t%02x\n", state->e);
-    printf("Reg H:\t\t\t%02x\n", state->h);
-    printf("Reg L:\t\t\t%02x\n", state->l);
-    printf("\n---------- 16-bit PC & SP ----------\n");
-    printf("Program Counter:\t%04x\n", state->pc);
-    printf("Stack Pointer:\t\t%04x\n", state->sp);
-    printf("\n---------- Memory at PC ----------\n");
-    printf("memory[pc]:\t\t%02x\n", state->memory[state->pc]);
-    printf("\n---------- Status Register ----------\n\n");
-    printf("  7   6   5   4    3   2   1   0\n");
-    printf("----------------------------------\n");
-    printf("| S | Z | 0 | AC | 0 | P | 1 | C |\n");
-    printf("----------------------------------\n");
-    printf("| %u | %u | %u | %u  | %u | %u | %u | %u |\n", state->flags.s,
-           state->flags.z, state->flags.pad_5, state->flags.ac,
-           state->flags.pad_3, state->flags.p, state->flags.pad_1,
-           state->flags.c);
-    printf("\n---------- Interrupt Enable ----------\n");
-    if (state->enable_interrupt)
-    {
-        printf("Interrupt:\t\tON\n");
-    }
-    else
-    {
-        printf("Interrupt:\t\tOFF\n");
-    }
-    printf("----------------------------------------\n");
-}
+static opcode_router opcode_table[256];
 
-// This function counts the set bits in result
-// If that count is even, returns True
-// Otherwise, returns False
-bool parity(uint16_t result)
+build_opcode_table()
 {
-    unsigned count = 0;
-    // Get bits from result
-    result = result & 0xFF;
-    while (result)
-    {
-        // Removes least significant set bit from result
-        // Each time this happens, we increment count since one set
-        // bit has been counted and removed
-        result &= (result - 1);
-        count++;
+    // Initial population of the table
+    for (i = 0; i < 256; i++){
+        opcode_table[i] = op_unknown;
     }
-
-    return (count % 2 == 0);
-}
-
-// This helper function sets the status flags for a calculated result
-void set_flags(struct CPUState *state, uint16_t result)
-{
-    // Check if bit 7 is set, if so, the result is negative and we set the sign
-    // flag
-    state->flags.s = ((result & 0x80) != 0);
-    // Checks if the result is 0, if so, the zero flag is set
-    state->flags.z = ((result & 0xFF) == 0);
-    // Checks if result overflowed 1 bytes, if so, there was a carry
-    state->flags.c = (result > 0xFF);
-    // TODO: Set aux carry flag
-    // Checks parity, if parity is even(true) set the flag bit
-    state->flags.p = parity(result);
+    // NOP Functions
+    opcode_table[0x00] = op_nop;
+    opcode_table[0x10] = op_nop;
+    opcode_table[0x20] = op_nop;
+    opcode_table[0x30] = op_nop;
+    opcode_table[0x08] = op_nop;
+    opcode_table[0x18] = op_nop;
+    opcode_table[0x28] = op_nop;
+    opcode_table[0x38] = op_nop;
+    // LXI Functions
+    opcode_table[0x01] = op_lxi;
+    opcode_table[0x11] = op_lxi;
+    opcode_table[0x21] = op_lxi;
+    opcode_table[0x31] = op_lxi;
+    // STAX Functions
+    opcode_table[0x02] = op_stax;
+    opcode_table[0x12] = op_stax;
+    // INX Functions
+    opcode_table[0x03] = op_inx;
+    opcode_table[0x13] = op_inx;
+    opcode_table[0x23] = op_inx;
+    opcode_table[0x33] = op_inx;
+    // INR Functions
+    opcode_table[0x04] = op_inr;
+    opcode_table[0x14] = op_inr;
+    opcode_table[0x24] = op_inr;
+    opcode_table[0x34] = op_inr;
+    opcode_table[0x0C] = op_inr;
+    opcode_table[0x1C] = op_inr;
+    opcode_table[0x2C] = op_inr;
+    opcode_table[0x3C] = op_inr;
+    // DCR Functions
+    opcode_table[0x05] = op_dcr;
+    opcode_table[0x15] = op_dcr;
+    opcode_table[0x25] = op_dcr;
+    opcode_table[0x35] = op_dcr;
+    opcode_table[0x0D] = op_dcr;
+    opcode_table[0x1D] = op_dcr;
+    opcode_table[0x2D] = op_dcr;
+    opcode_table[0x3D] = op_dcr;
+    // MVI Functions
+    opcode_table[0x06] = op_mvi;
+    opcode_table[0x16] = op_mvi;
+    opcode_table[0x26] = op_mvi;
+    opcode_table[0x36] = op_mvi;
+    opcode_table[0x0E] = op_mvi;
+    opcode_table[0x1E] = op_mvi;
+    opcode_table[0x2E] = op_mvi;
+    opcode_table[0x3E] = op_mvi;
+    // DAD Functions
+    opcode_table[0x09] = op_dad;
+    opcode_table[0x19] = op_dad;
+    opcode_table[0x29] = op_dad;
+    opcode_table[0x39] = op_dad;
+    // LDAX Functions
+    opcode_table[0x0A] = op_ldax;
+    opcode_table[0x1A] = op_ldax;
+    // DCX Functions
+    opcode_table[0x0B] = op_dcx;
+    opcode_table[0x1B] = op_dcx;
+    opcode_table[0x2B] = op_dcx;
+    opcode_table[0x3B] = op_dcx;
+    // MOV Functions
+    for (i = 0x40; i < 0x76; i++){
+        opcode_table[i] = op_mov;
+    }
+    // 0x76 is an HLT instruction
+    for (i = 0x77; i <= 0x7F; i++){
+        opcode_table[i] = op_mov;
+    }
+    // ADD Functions
+    for (i = 0x80; i <= 0x87; i++){
+        opcode_table[i] = op_add;
+    }
+    // ADC Functions
+    for (i = 0x88; i <= 0x8F; i++){
+        opcode_table[i] = op_adc;
+    }
+    // SUB Functions
+    for (i = 0x90; i <= 0x97; i++){
+        opcode_table[i] = op_sub;
+    }
+    // SBB Functions
+    for (i = 0x98; i <= 0x9F; i++){
+        opcode_table[i] = op_sbb;
+    }
+    // ANA Functions
+    for (i = 0xA0; i <= 0xA7; i++){
+        opcode_table[i] = op_ana;
+    }
+    // XRA Functions
+    for (i = 0xA8; i <= 0xAF; i++){
+        opcode_table[i] = op_xra;
+    }
+    // ORA Functions
+    for (i = 0xB0; i <= 0xB7; i++){
+        opcode_table[i] = op_ora;
+    }
+    // CMP Functions
+    for (i = 0xB8; i <= 0xBF; i++){
+        opcode_table[i] = op_cmp;
+    }
+    // POP Functions
+    opcode_table[0xC1] = op_pop;
+    opcode_table[0xD1] = op_pop;
+    opcode_table[0xE1] = op_pop;
+    opcode_table[0xF1] = op_pop;
+    // PUSH Functions
+    opcode_table[0xC5] = op_push;
+    opcode_table[0xD5] = op_push;
+    opcode_table[0xE5] = op_push;
+    opcode_table[0xF5] = op_push;
+    // RST Functions
+    opcode_table[0xC7] = op_rst;
+    opcode_table[0xD7] = op_rst;
+    opcode_table[0xE7] = op_rst;
+    opcode_table[0xF7] = op_rst;
+    opcode_table[0xCF] = op_rst;
+    opcode_table[0xDF] = op_rst;
+    opcode_table[0xEF] = op_rst;
+    opcode_table[0xFF] = op_rst;
+    // CALL Functions
+    opcode_table[0xCD] = op_call;
+    opcode_table[0xDD] = op_call;
+    opcode_table[0xED] = op_call;
+    opcode_table[0xFD] = op_call;
+    opcode_table[0xC4] = op_call;
+    opcode_table[0xCC] = op_call;
+    // Immedidate Arithmitic and Logic Functions
+    opcode_table[0xC6] = op_adi;
+    opcode_table[0xD6] = op_sui;
+    opcode_table[0xE6] = op_ani;
+    opcode_table[0xF6] = op_ori;
+    opcode_table[0xCE] = op_aci;
+    opcode_table[0xDE] = op_sbi;
+    opcode_table[0xEE] = op_xri;
+    opcode_table[0xFE] = op_cpi;
+    // Jump Functions
+    opcode_table[0xC2] = op_jump;
+    opcode_table[0xD2] = op_jump;
+    opcode_table[0xE2] = op_jump;
+    opcode_table[0xF2] = op_jump;
+    opcode_table[0xC3] = op_jump;
+    opcode_table[0xCA] = op_jump;
+    opcode_table[0xDA] = op_jump;
+    opcode_table[0xEA] = op_jump;
+    opcode_table[0xFA] = op_jump;
+    opcode_table[0xCB] = op_jump;
+    // Return Functions
+    opcode_table[0xC0] = op_return;
+    opcode_table[0xD0] = op_return;
+    opcode_table[0xE0] = op_return;
+    opcode_table[0xF0] = op_return;
+    opcode_table[0xC8] = op_return;
+    opcode_table[0xD8] = op_return;
+    opcode_table[0xE8] = op_return;
+    opcode_table[0xF8] = op_return;
+    opcode_table[0xC9] = op_return;
+    opcode_table[0xD9] = op_return;
+    // I/O and Interrupt Control Functions
+    opcode_table[0x76] = op_hlt;
+    opcode_table[0xD3] = op_out;
+    opcode_table[0xDB] = op_in;
+    opcode_table[0xF3] = op_di;
+    opcode_table[0xFB] = op_ei;
+    // Rotate Functions
+    opcode_table[0x07] = op_rlc;
+    opcode_table[0x17] = op_ral;
+    opcode_table[0x27] = op_daa;
+    opcode_table[0x37] = op_stc;
+    opcode_table[0x0F] = op_rrc;
+    opcode_table[0x1F] = op_rar;
+    opcode_table[0x2F] = op_cma;
+    opcode_table[0x3F] = op_cmc;
+    // Load and Store Functions
+    opcode_table[0x22] = op_shld;
+    opcode_table[0x32] = op_sta;
+    opcode_table[0x2A] = op_lhld;
+    opcode_table[0x3A] = op_lda;
+    // Onesey Twosey Functions
+    opcode_table[0xE3] = op_xthl;
+    opcode_table[0xEB] = op_xchg;
+    opcode_table[0xF9] = op_sphl;
+    opcode_table[0xE9] = op_pchl;
 }
 
 void unimplemented_instruction(struct CPUState *state)
@@ -95,62 +215,8 @@ void emulate(struct CPUState *state)
     state->pc++;
 
     // clang-format off
-    // TODO: Will be refactored into a dispatch table
-    uint16_t result = 0;
-    uint16_t hl_reg = 0;
-    uint16_t m_pseudo_reg = 0;
-    switch(*opcode)
-    {
-        case 0x00: break;        // NOP
-        // ----- Arithmetic group -----
-        // ADD REG - Add REG to accumulator A
-        // Use 16 bits to capture any carry
-        case 0x80:               // ADD B
-            result = (uint16_t) state->a + (uint16_t) state->b;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x81:               // ADD C
-            result = (uint16_t) state->a + (uint16_t) state->c;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x82:               // ADD D
-            result = (uint16_t) state->a + (uint16_t) state->d;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x83:               // ADD E
-            result = (uint16_t) state->a + (uint16_t) state->e;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x84:               // ADD H
-            result = (uint16_t) state->a + (uint16_t) state->h;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x85:               // ADD L
-            result = (uint16_t) state->a + (uint16_t) state->l;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x86:               // ADD M (dereferenced HL)
-            // H contains most significant 8 bits (must bit shift to the left)
-            // L contains the least significant 8 bits
-            hl_reg = (uint16_t) state->h << 8 | (uint16_t) state->l;
-            m_pseudo_reg = state->memory[hl_reg];
-            result = (uint16_t) state->a + m_pseudo_reg;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        case 0x87:               // ADD A (double the accum)
-            result = (uint16_t) state->a + (uint16_t) state->a;
-            set_flags(state, result);
-            state->a = result & 0xFF;
-            break;
-        default: unimplemented_instruction(state);
-    }
+    // Dispatch Table to route op-codes to execution functions.
+    opcode_table[opcode](state);
     // clang-format on
     // NOLINTEND(readability-magic-numbers)
 }
