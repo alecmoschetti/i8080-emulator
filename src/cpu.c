@@ -3,22 +3,26 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// One of the biggest errors right now is the opcode_table calling a bunch of functions that
-// do not yet exist.  This next section of code is going to build temporary stubs using a macro.
+// One of the biggest errors right now is the opcode_table
+// calling a bunch of functions that do not yet exist.
+// This next section of code is going to build
+// temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
-static void op_nop(struct CPUState *state){
+static void op_nop(struct CPUState *state)
+{
     (void)state;
     // NOP//
 }
 
-static void op_unknown(struct CPUState *state){
+static void op_unknown(struct CPUState *state)
+{
     unimplemented_instruction(state);
 }
 
 #define OP_STUB(name) \
     static void name(struct CPUState *state) \
     { \
-    unimplemented_instruction(state); \
+        unimplemented_instruction(state); \
     }
 // Here are the actual stubs needed for build_opcode_table
 
@@ -91,7 +95,8 @@ static opcode_router opcode_table[256];
 void build_opcode_table(void)
 {
     // Initial population of the table
-    for (unsigned i = 0; i < 256; i++){
+    for (unsigned i = 0; i < 256; i++)
+    {
         opcode_table[i] = op_unknown;
     }
     // NOP Functions
@@ -157,43 +162,53 @@ void build_opcode_table(void)
     opcode_table[0x2B] = op_dcx;
     opcode_table[0x3B] = op_dcx;
     // MOV Functions
-    for (unsigned i = 0x40; i < 0x76; i++){
+    for (unsigned i = 0x40; i < 0x76; i++)
+    {
         opcode_table[i] = op_mov;
     }
     // 0x76 is an HLT instruction
-    for (unsigned i = 0x77; i <= 0x7F; i++){
+    for (unsigned i = 0x77; i <= 0x7F; i++)
+    {
         opcode_table[i] = op_mov;
     }
     // ADD Functions
-    for (unsigned i = 0x80; i <= 0x87; i++){
+    for (unsigned i = 0x80; i <= 0x87; i++)
+    {
         opcode_table[i] = op_add;
     }
     // ADC Functions
-    for (unsigned i = 0x88; i <= 0x8F; i++){
+    for (unsigned i = 0x88; i <= 0x8F; i++)
+    {
         opcode_table[i] = op_adc;
     }
     // SUB Functions
-    for (unsigned i = 0x90; i <= 0x97; i++){
+    for (unsigned i = 0x90; i <= 0x97; i++)
+    {
         opcode_table[i] = op_sub;
     }
     // SBB Functions
-    for (unsigned i = 0x98; i <= 0x9F; i++){
+    for (unsigned i = 0x98; i <= 0x9F; i++)
+    {
         opcode_table[i] = op_sbb;
     }
     // ANA Functions
-    for (unsigned i = 0xA0; i <= 0xA7; i++){
+    for (unsigned i = 0xA0; i <= 0xA7; i++)
+    {
         opcode_table[i] = op_ana;
     }
     // XRA Functions
-    for (unsigned i = 0xA8; i <= 0xAF; i++){
+    for (unsigned i = 0xA8; i <= 0xAF; i++)
+    {
         opcode_table[i] = op_xra;
     }
     // ORA Functions
-    for (unsigned i = 0xB0; i <= 0xB7; i++){
+    for (unsigned i = 0xB0; i <= 0xB7; i++)
+    {
         opcode_table[i] = op_ora;
     }
     // CMP Functions
-    for (unsigned i = 0xB8; i <= 0xBF; i++){
+    for (unsigned i = 0xB8; i <= 0xBF; i++)
+    {
         opcode_table[i] = op_cmp;
     }
     // POP Functions
