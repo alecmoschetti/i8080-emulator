@@ -26,7 +26,7 @@ void print_CPUState(struct CPUState *state)
     printf("----------------------------------\n");
     printf("| S | Z | 0 | AC | 0 | P | 1 | C |\n");
     printf("----------------------------------\n");
-    printf("| %b | %b | %b | %b  | %b | %b | %b | %b |\n", state->flags.s,
+    printf("| %u | %u | %u | %u  | %u | %u | %u | %u |\n", state->flags.s,
            state->flags.z, state->flags.pad_5, state->flags.ac,
            state->flags.pad_3, state->flags.p, state->flags.pad_1,
            state->flags.c);
