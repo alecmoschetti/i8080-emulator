@@ -56,6 +56,7 @@ endfunction()
 add_library(emulator_lib STATIC
     src/disas.c
     src/cpu.c
+    src/mem.c
 )
 
 # Set the include directory as a public interface for dependencies
@@ -94,13 +95,21 @@ target_include_directories(Unity PUBLIC
 # Should have one executable per test source file
 # because each will have its own main function
 add_executable(test_disas tests/test_disas.c)
+add_executable(test_mem tests/test_mem.c)
 
 target_link_libraries(test_disas
     Unity
     emulator_lib
 )
 
+target_link_libraries(test_mem
+    Unity
+    emulator_lib
+)
+
 add_correct_compile_flags(test_disas)
+add_correct_compile_flags(test_mem)
 
 # Register tests with ctest
 add_test(NAME test_disas COMMAND test_disas)
+add_test(NAME test_mem COMMAND test_mem)
