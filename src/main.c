@@ -24,8 +24,8 @@ int main(int argc, char *argv[])
 
     // Initialize machine state
     printf("Initializing machine state...\n");
-    struct CPUState state;
-    state.program_ctr = 0;
+    struct CPUState state = {0};
+    state.pc = 0;
     // Initialize the padding bits that do not change
     state.flags.pad_5 = 0;
     state.flags.pad_3 = 0;
@@ -38,6 +38,8 @@ int main(int argc, char *argv[])
 
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
+    printf("Initial machine state:\n\n");
+    print_CPUState(&state);
 
     long file_size = mem_load(&state, argv[1]);
     if (file_size == -ERR_ROM_LOAD)
@@ -48,9 +50,9 @@ int main(int argc, char *argv[])
     }
 
     // Run the disassembler if user requested
-    printf("Running disassembler...\n\n");
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
+        printf("Running disassembler...\n\n");
         unsigned pc = 0;
         if (argc > 4)
         {
