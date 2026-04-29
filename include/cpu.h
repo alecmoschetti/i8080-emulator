@@ -1,6 +1,7 @@
 #ifndef CPU_H
 #define CPU_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 // Order of bits match the original format of the flags byte
@@ -78,6 +79,7 @@ struct CPUState
 };
 
 void print_CPUState(struct CPUState *state);
+bool parity(uint16_t result);
 void unimplemented_instruction(struct CPUState *state);
 void emulate(struct CPUState *state);
 

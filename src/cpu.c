@@ -350,6 +350,26 @@ void print_CPUState(struct CPUState *state)
     printf("----------------------------------------\n");
 }
 
+// This function counts the set bits in result
+// If that count is even, returns True
+// Otherwise, returns False
+bool parity(uint16_t result)
+{
+    unsigned count = 0;
+    // Get bits from result
+    result = result & 0xFF;
+    while (result)
+    {
+        // Removes least significant set bit from result
+        // Each time this happens, we increment count since one set
+        // bit has been counted and removed
+        result &= (result - 1);
+        count++;
+    }
+
+    return (count % 2 == 0);
+}
+
 void unimplemented_instruction(struct CPUState *state)
 {
     // Decrement the program counter
