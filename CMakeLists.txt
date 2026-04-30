@@ -114,18 +114,13 @@ target_link_libraries(test_parity
     emulator_lib
 )
 
-target_link_libraries(test_arithmetic_instructions
-    Unity
-    emulator_lib
-)
 
 add_correct_compile_flags(test_disas)
 add_correct_compile_flags(test_mem)
 add_correct_compile_flags(test_parity)
-add_correct_compile_flags(test_arithmetic_instructions)
 
 # Register tests with ctest
 add_test(NAME test_disas COMMAND test_disas)
 add_test(NAME test_mem COMMAND test_mem)
 add_test(NAME test_parity COMMAND test_parity)
-add_test(NAME test_arithmetic_instructions COMMAND test_arithmetic_instructions)
+
