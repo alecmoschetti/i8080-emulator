@@ -94,7 +94,7 @@ void op_rar(struct CPUState *state)
 
 // ANA: Logical AND Reg or Mem with Accumulator
 // The result is stored in the Accumulator.
-// The carry bit is reset to 0.
+// The carry bit is cleared, aux carry is set.
 void op_ana(struct CPUState *state)
 {
     uint8_t opcode = state->memory[state->pc - 1];
@@ -129,57 +129,120 @@ void op_ana(struct CPUState *state)
         state->a = value & state->a;
         break;
     }
-    case 7: // ANA A
-        state->a = state->a & state->a;
+    case 7: // ANA A: A & A = A; nothing changes.
         break;
     default:
         unimplemented_instruction(state);
     }
 
-    // Set flags, then reset Carry.
+    // Set flags, then clear Carry.
     // Currently setting AC  *** MAY NOT NEED TO IF THE ORIGINAL FUNCTION
     // EVENTUALLY DOES SO ***
-    set_flags(state, state->a);
+    set_flags(state, (uint16_t)state->a);
     state->flags.ac = 1;
     state->flags.c = 0;
 }
 
+// XRA: Logical Exclusive OR Reg or
+// Mem with Accumulator.
+// Result stored back in A. Carry and
+// Aux Carry are both cleared.
 void op_xra(struct CPUState *state)
 {
-    (void)state;
+    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
+
+    // Switch for the 8 cases of XRA:
+    switch (reg)
+    {
+    case 0: // XRA B
+        state->a = state->b ^ state->a;
+        break;
+    case 1: // XRA C
+        state->a = state->c ^ state->a;
+        break;
+    case 2: // XRA D
+        state->a = state->d ^ state->a;
+        break;
+    case 3: // XRA E
+        state->a = state->e ^ state->a;
+        break;
+    case 4: // XRA H
+        state->a = state->h ^ state->a;
+        break;
+    case 5: // XRA L
+        state->a = state->l ^ state->a;
+        break;
+    case 6: // XRA M
+    {
+        uint16_t addr =
+            (state->h << 8) | state->l; // access combined HL register
+        uint8_t value = mem_read(state, addr);
+        state->a = value ^ state->a;
+        break;
+    }
+    case 7: // XRA A: A^A = 0.
+        state->a = 0x00;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Set flags, then clear Carry.
+    // Currently clearing AC  *** MAY NOT NEED TO DEPENDING ON ORIGINAL
+    // FUNCTION***
+    set_flags(state, (uint16_t)state->a);
+    state->flags.ac = 0;
+    state->flags.c = 0;
 }
 
+// ORA: Logical OR Reg or Mem with Accumulator.
+// Standard OR, not XOR. Result stored in accumulator.
+// Carry and Aux Carry both cleared.
 void op_ora(struct CPUState *state)
 {
-    (void)state;
-}
+    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
 
-void op_cmp(struct CPUState *state)
-{
-    (void)state;
-}
+    // Switch for the 8 cases of ORA:
+    switch (reg)
+    {
+    case 0: // ORA B
+        state->a = state->b | state->a;
+        break;
+    case 1: // ORA C
+        state->a = state->c | state->a;
+        break;
+    case 2: // ORA D
+        state->a = state->d | state->a;
+        break;
+    case 3: // ORA E
+        state->a = state->e | state->a;
+        break;
+    case 4: // ORA H
+        state->a = state->h | state->a;
+        break;
+    case 5: // ORA L
+        state->a = state->l | state->a;
+        break;
+    case 6: // ORA M
+    {
+        uint16_t addr =
+            (state->h << 8) | state->l; // access combined HL register
+        uint8_t value = mem_read(state, addr);
+        state->a = value | state->a;
+        break;
+    }
+    case 7: // ORA A: A|A = A; no change.
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
 
-void op_ani(struct CPUState *state)
-{
-    (void)state;
-}
-
-void op_ori(struct CPUState *state)
-{
-    (void)state;
-}
-
-void op_xri(struct CPUState *state)
-{
-    (void)state;
-}
-
-void op_cpi(struct CPUState *state)
-{
-    (void)state;
-}
-
-void op_daa(struct CPUState *state)
-{
-    (void)state;
+    // Set flags, then clear Carry.
+    // Currently clearing AC  *** MAY NOT NEED TO DEPENDING ON ORIGINAL
+    // FUNCTION***
+    set_flags(state, (uint16_t)state->a);
+    state->flags.ac = 0;
+    state->flags.c = 0;
 }
