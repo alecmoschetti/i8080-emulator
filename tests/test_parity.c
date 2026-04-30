@@ -1,9 +1,13 @@
+#include <stdlib.h>
+
+#ifdef _WIN32
+#undef noreturn
+#endif
+
+#include <string.h>
 #include "cpu.h"
 #include "unity.h"
-
 #include <stdbool.h>
-#include <stdlib.h>
-#include <string.h>
 
 void setUp()
 {
