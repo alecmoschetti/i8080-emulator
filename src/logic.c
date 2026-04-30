@@ -124,7 +124,8 @@ void op_ana(struct CPUState *state)
     {
         uint16_t addr =
             (state->h << 8) | state->l; // access combined HL register
-        state->a = state->memory[addr] & state->a;
+        uint8_t value = mem_read(state, addr);
+        state->a = value & state->a;
         break;
     }
     case 7: // ANA A
