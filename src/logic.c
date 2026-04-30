@@ -1,4 +1,5 @@
 #include "logic.h"
+#include "mem.h"
 
 // STC: Set Carry
 // Sets the carry bit to 1
