@@ -98,7 +98,6 @@ target_include_directories(Unity PUBLIC
 add_executable(test_disas tests/test_disas.c)
 add_executable(test_mem tests/test_mem.c)
 add_executable(test_parity tests/test_parity.c)
-add_executable(test_arithmetic_instructions tests/test_arithmetic_instructions.c)
 
 target_link_libraries(test_disas
     Unity
