@@ -48,6 +48,8 @@ int main(int argc, char *argv[])
         free(state.memory);
         exit(1);
     }
+    // Do the initial build of the opcode dispatch table
+    build_opcode_table();
 
     // Run the disassembler if user requested
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
