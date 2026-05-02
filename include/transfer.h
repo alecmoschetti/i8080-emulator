@@ -1,6 +1,8 @@
 #ifndef TRANS_H
 #define TRANS_H
 
+#include "cpu.h"
+
 // OPCODE constants for data transfer group instructions
 #define STAXB 	0x02
 #define STAXD 	0x12
@@ -103,5 +105,17 @@
 #define LHLD	0x2A
 
 #define XCHG	0xEB
+
+// OPCODE handler functions
+void op_stax(struct CPUState *state);
+void op_sta(struct CPUState *state);
+void op_mvi(struct CPUState *state);
+void op_ldax(struct CPUState *state);
+void op_lda(struct CPUState *state);
+void op_mov(struct CPUState *state);
+void op_lxi(struct CPUState *state);
+void op_shld(struct CPUState *state);
+void op_lhld(struct CPUState *state);
+void op_xchg(struct CPUState *state);
 
 #endif
