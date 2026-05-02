@@ -1,11 +1,9 @@
 #ifndef MEM_H
 #define MEM_H
 
-#include "cpu.h"
+#include "types.h"
 
 #include <stdbool.h>
-#include <stdio.h>
-#include <stdlib.h>
 
 // Space Invaders specific
 #define ROM_START    0x0000

@@ -1,0 +1,74 @@
+#include "cpu.h"
+#include "mem.h"
+#include "transfer.h"
+
+// I used the static keyword since I don't intend for this function to be shared
+// https://www.gnu.org/software/gnu-c-manual/gnu-c-manual.html#Static-Functions
+static uint8_t *decode_mov_reg(struct CPUState *state, uint8_t opcode,
+                               unsigned shift)
+{
+    /*
+     * The binary fields of the machine opcode for MOV r1, r2
+     * as noted in the user manual is:
+     * [ 0 1 D D D S S S]
+     * This function will shift and bitwise AND
+     * to get the values at the corresponding registers.
+     *
+     * E.g., MOVCB OPCODE 0x48 which is 0100 1000
+     * that results with the dst register 001, and the src register 000.
+     * In the 8080 manual in chapter 4 The Instruction Set, on page 4-3
+     * they outline the 3-bit pattern designating one of the registers:
+     * | DDD or SSS | REGISTER NAME |
+     * | 111		| A				|
+     * | 000		| B				|
+     * | 001		| C				|
+     * | 010		| D				|
+     * | 011		| E				|
+     * | 100		| H				|
+     * | 101		| L				|
+     */
+
+    switch ((opcode >> shift) & MASK_3_BITS)
+    {
+    case REG_B:
+        return &(state->b);
+    case REG_C:
+        return &(state->c);
+    case REG_D:
+        return &(state->d);
+    case REG_E:
+        return &(state->e);
+    case REG_H:
+        return &(state->h);
+    case REG_L:
+        return &(state->l);
+    case REG_A:
+        return &(state->a);
+    default:
+        return NULL; // Pseudo-register M either MOV r, M op or MOV M, r op
+    }
+}
+
+// Does not advance the PC register since the operands are encoded
+// in the OPCODE itself. Thus this is a 1-byte instruction.
+void op_mov(struct CPUState *state)
+{
+    if (state)
+    {
+        uint8_t opcode = mem_read(state, state->pc - 1);
+        uint8_t *dst = decode_mov_reg(state, opcode, SHIFT_DST);
+        uint8_t *src = decode_mov_reg(state, opcode, SHIFT_SRC);
+		
+		// If no src, then it's a MOV r, M (Move from memory)
+        uint8_t val_to_move = src ? *src : get_pseudoreg_m_val(state); 
+
+        if (!dst) // MOV M, r (Move to memory)
+        {
+            set_pseudoreg_m_val(state, val_to_move);
+        }
+        else
+        {
+            *dst = val_to_move;
+        }
+    }
+}
