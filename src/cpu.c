@@ -1,10 +1,39 @@
 #include "cpu.h"
+#include "mem.h"
 
 // Include instruction group implementations
 #include "arithmetic.h"
 
 #include <stdio.h>
-#include <stdlib.h>
+
+uint16_t get_bc(struct CPUState *cpu)
+{
+    return ((uint16_t)cpu->b << SHIFT_BYTE) | cpu->c;
+}
+
+uint16_t get_de(struct CPUState *cpu)
+{
+    return ((uint16_t)cpu->d << SHIFT_BYTE) | cpu->e;
+}
+
+uint16_t get_hl(struct CPUState *cpu)
+{
+    return ((uint16_t)cpu->h << SHIFT_BYTE) | cpu->l;
+}
+
+// Gets the dereferenced value pointed at by pseudo-register M
+uint8_t get_pseudoreg_m_val(struct CPUState *cpu)
+{
+    uint16_t reg_hl = get_hl(cpu);
+    return mem_read(cpu, reg_hl);
+}
+
+// Sets a value in memory pointed at by register HL.
+void set_pseudoreg_m_val(struct CPUState *cpu, uint8_t val)
+{
+    uint16_t reg_hl = get_hl(cpu);
+    mem_write(cpu, reg_hl, val);
+}
 
 typedef void (*opcode_router)(struct CPUState *state);
 static opcode_router opcode_table[256];

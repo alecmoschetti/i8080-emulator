@@ -1,5 +1,7 @@
 #include "mem.h"
 
+#include <stdio.h>
+
 // Returns -ERR_ROM_LOAD(-1) on error and file_size on success.
 // This function assumes that cpu->memory is allocated already.
 long mem_load(struct CPUState *cpu, const char *fp)
