@@ -63,7 +63,7 @@
 #define MOVHC	0x61
 #define MOVHD	0x62
 #define MOVHE	0x63
-#define MOVHH	0x64
+#define MOVHH	0x64  // Effective NOP
 #define MOVHL	0x65
 #define MOVHM	0x66
 #define MOVHA	0x67
