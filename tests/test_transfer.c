@@ -1,0 +1,137 @@
+#include "types.h"
+#include "cpu.h"
+#include "mem.h"
+#include "transfer.h"
+#include "unity.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#ifndef TRANS_H
+#error "ERROR! transfer.h was not included!"
+#endif
+
+static struct CPUState cpu;
+
+// Set up, tear down, and helper functions for staging ////////////////////////
+// NOLINTBEGIN(readability-magic-numbers)
+
+void setUp()
+{
+    // set the cpu fields to zero
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.memory = (uint8_t *)malloc(TOTAL_MEM);
+    // allocates memory for cpu and zero's the state.
+    memset(cpu.memory, 0, TOTAL_MEM);
+}
+
+void tearDown()
+{
+    // Free the previous memory so we start with a fresh state on next setUp()
+    free(cpu.memory);
+}
+
+// End set up, tear down, and helper functions ////////////////////////////////
+
+// Unit test functions below here /////////////////////////////////////////////
+
+void test_mov_bc(void)
+{
+    uint8_t val_to_move = 0x66;
+    cpu.c = val_to_move;
+    TEST_ASSERT_NOT_EQUAL_HEX8(val_to_move, cpu.b);
+
+    cpu.memory[0] = MOVBC;
+    cpu.pc = 0x0001;
+    op_mov(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(val_to_move, cpu.b);
+}
+
+void test_mov_eb(void)
+{
+    uint8_t val_to_move = 0xFA;
+    cpu.b = val_to_move;
+    TEST_ASSERT_NOT_EQUAL_HEX8(val_to_move, cpu.e);
+
+    cpu.memory[0] = MOVEB;
+    cpu.pc = 0x0001;
+    op_mov(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(val_to_move, cpu.e);
+}
+
+void test_mov_mc(void)
+{
+    uint8_t val_to_move = 0x55;
+    cpu.c = val_to_move;
+    // HL -> RAM 0x2000
+    cpu.h = 0x20;
+    cpu.l = 0x00;
+    TEST_ASSERT_NOT_EQUAL_HEX8(val_to_move, get_pseudoreg_m_val(&cpu));
+
+    cpu.memory[0] = MOVMC;
+    cpu.pc = 0x0001;
+    op_mov(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(val_to_move, get_pseudoreg_m_val(&cpu));
+}
+
+void test_mov_dm(void)
+{
+    uint8_t val_to_move = 0x66;
+    // HL -> RAM 0x2000
+    cpu.h = 0x20;
+    cpu.l = 0x00;
+
+	set_pseudoreg_m_val(&cpu, val_to_move);
+    TEST_ASSERT_EQUAL_HEX8(val_to_move, get_pseudoreg_m_val(&cpu));
+
+    cpu.memory[0] = MOVDM;
+    cpu.pc = 0x0001;
+    op_mov(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(val_to_move, cpu.d);
+}
+
+void test_mov_no_flag_mod(void)
+{
+    // set flag-bits
+    cpu.flags.s = 1;
+    cpu.flags.z = 1;
+    cpu.flags.ac = 1;
+    cpu.flags.p = 1;
+    cpu.flags.c = 1;
+
+    uint8_t val_to_move = 0xBC;
+    cpu.l = val_to_move;
+    TEST_ASSERT_NOT_EQUAL_HEX8(val_to_move, cpu.h);
+
+    cpu.memory[0] = MOVHL;
+    cpu.pc = 0x0001;
+    op_mov(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(val_to_move, cpu.h);
+    TEST_ASSERT(cpu.flags.s && cpu.flags.z && cpu.flags.ac && cpu.flags.p &&
+                cpu.flags.c);
+}
+
+// NOLINTEND(readability-magic-numbers)
+// End unit test functions ////////////////////////////////////////////////////
+
+int main(void)
+{
+    UNITY_BEGIN();
+
+    // Fun wiki article on common magic number hex data
+    // https://en.wikipedia.org/wiki/Hexspeak
+
+    // MOV r, r TESTS /////////////////////////////////////////////////////////
+    RUN_TEST(test_mov_bc);
+    RUN_TEST(test_mov_eb);
+    RUN_TEST(test_mov_mc);
+    RUN_TEST(test_mov_dm);
+    RUN_TEST(test_mov_no_flag_mod);
+
+    return UNITY_END();
+}
