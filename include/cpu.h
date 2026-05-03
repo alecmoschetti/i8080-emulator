@@ -2,7 +2,7 @@
 #define CPU_H
 
 #include <stdbool.h>
-#include <types.h>
+#include "types.h"
 
 // Masking flags and bitwise shifting constants
 // Based on the 3-bit pattern for src and dst registers
