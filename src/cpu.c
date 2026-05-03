@@ -6,6 +6,7 @@
 #include "transfer.h"
 #include "logic.h"
 #include "stack.h"
+#include "branch.h"
 
 #include <stdio.h>
 
@@ -88,7 +89,7 @@ OP_STUB(op_dcx)
 OP_STUB(op_rst)
 OP_STUB(op_call)
 OP_STUB(op_jump)
-OP_STUB(op_return)
+// OP_STUB(op_return) No longer needed
 
 OP_STUB(op_adi)
 OP_STUB(op_aci)
