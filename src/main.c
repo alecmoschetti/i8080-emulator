@@ -86,8 +86,8 @@ int main(int argc, char *argv[])
             }
         }
 
-		mem_free(&state);
-		return 0;
+        mem_free(&state);
+        return 0;
     }
 
     // Emulate space invaders instructions from ROM memory
