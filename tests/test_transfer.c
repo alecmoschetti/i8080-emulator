@@ -159,6 +159,46 @@ void test_mvi_m(void)
     TEST_ASSERT_EQUAL(0x0002, cpu.pc);
 }
 
+void test_lxi_b(void)
+{
+    uint8_t higher = 0xCA;
+    uint8_t lower = 0xFE;
+    uint16_t result = ((uint16_t)higher << SHIFT_BYTE) | lower;
+
+    cpu.memory[0] = LXIB;
+    cpu.memory[1] = lower;
+    cpu.memory[2] = higher;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX16(result, get_bc(&cpu));
+
+    op_lxi(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(lower, cpu.c);
+    TEST_ASSERT_EQUAL_HEX8(higher, cpu.b);
+    TEST_ASSERT_EQUAL_HEX16(result, get_bc(&cpu));
+    TEST_ASSERT_EQUAL(0x0003, cpu.pc);
+}
+
+void test_lxi_sp(void)
+{
+    uint8_t higher = 0xD0;
+    uint8_t lower = 0x0D;
+    uint16_t result = ((uint16_t)higher << SHIFT_BYTE) | lower;
+
+    cpu.memory[0] = LXISP;
+    cpu.memory[1] = lower;
+    cpu.memory[2] = higher;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX16(result, cpu.sp);
+
+    op_lxi(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX16(result, cpu.sp);
+    TEST_ASSERT_EQUAL(0x0003, cpu.pc);
+}
+
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
@@ -180,6 +220,10 @@ int main(void)
     RUN_TEST(test_mvi_b);
     RUN_TEST(test_mvi_a);
     RUN_TEST(test_mvi_m);
+
+    // LXI TESTS //////////////////////////////////////////////////////////////
+    RUN_TEST(test_lxi_b);
+    RUN_TEST(test_lxi_sp);
 
     return UNITY_END();
 }

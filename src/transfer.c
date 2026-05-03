@@ -93,3 +93,55 @@ void op_mvi(struct CPUState *state)
         }
     }
 }
+
+// Advances the PC register by 2 since it reads 2 operands
+// for to pass to the specified register pair.
+// Byte 2 goes in the lower register, and byte 3 goes in the upper register.
+void op_lxi(struct CPUState *state)
+{
+    if (state)
+    {
+        uint8_t opcode = mem_read(state, state->pc - 1);
+        uint8_t lower = mem_read(state, state->pc++);
+        uint8_t higher = mem_read(state, state->pc++);
+
+        /*
+         * The binary fields of the machine opcode for LXI rp, data 16
+         * as noted in the user manual is:
+         * [ 0 0 R P 0 0 0 1]
+         * This function will shift and bitwise AND
+         * to get the corresponding register pair.
+         *
+         * E.g., LXIB OPCODE 0x01 which is 0000 0001
+         * that results with the register pair BC.
+         * In the 8080 manual in chapter 4 The Instruction Set, on page 4-3
+         * they outline the 2-bit pattern designating one of the registers:
+         * | RP 	| REGISTER PAIR |
+         * | 00		| B-C			|
+         * | 01		| D-E			|
+         * | 10		| H-L			|
+         * | 11		| SP			|
+         */
+
+        switch ((opcode >> SHIFT_RP) & MASK_2_BITS)
+        {
+        case REG_BC:
+            state->b = higher;
+            state->c = lower;
+            break;
+        case REG_DE:
+            state->d = higher;
+            state->e = lower;
+            break;
+        case REG_HL:
+            state->h = higher;
+            state->l = lower;
+            break;
+        case REG_SP:
+            state->sp = ((uint16_t)higher << SHIFT_BYTE) | (uint16_t)lower;
+            break;
+        default:
+            break;
+        }
+    }
+}
