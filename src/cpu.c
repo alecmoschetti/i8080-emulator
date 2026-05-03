@@ -361,13 +361,13 @@ void unimplemented_instruction(struct CPUState *state)
 void emulate(struct CPUState *state)
 {
     static int init = 0;
-    
+
     if (!init)
     {
         build_opcode_table();
         init = 1;
     }
-    
+
     unsigned char *opcode = &state->memory[state->pc];
     printf("Fetched opcode: %02x\n", opcode[0]);
 
