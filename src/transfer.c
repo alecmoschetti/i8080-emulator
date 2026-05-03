@@ -73,3 +73,23 @@ void op_mov(struct CPUState *state)
         }
     }
 }
+
+// MVI is a two-byte instruction thus it should increment pc once.
+void op_mvi(struct CPUState *state)
+{
+    if (state)
+    {
+        uint8_t opcode = mem_read(state, state->pc - 1);
+        uint8_t *dst = decode_mov_reg(state, opcode, SHIFT_DST);
+
+        // if no dst, then it's a MVI M, data (Move to memory)
+        if (!dst)
+        {
+            set_pseudoreg_m_val(state, mem_read(state, state->pc++));
+        }
+        else
+        {
+            *dst = mem_read(state, state->pc++);
+        }
+    }
+}
