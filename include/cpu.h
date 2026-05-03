@@ -7,11 +7,13 @@
 // Masking flags and bitwise shifting constants
 // Based on the 3-bit pattern for src and dst registers
 // in the 8080 manual chapter 4 page 4-3
+#define MASK_2_BITS 0x03
 #define MASK_3_BITS 0x07
 
 #define SHIFT_DST   0x03
 #define SHIFT_SRC   0x00
 #define SHIFT_BYTE  0x08
+#define SHIFT_RP    0x04
 
 #define REG_B       0x00
 #define REG_C       0x01
@@ -21,6 +23,10 @@
 #define REG_L       0x05
 #define REG_M       0x06
 #define REG_A       0x07
+#define REG_BC      0x00
+#define REG_DE      0x01
+#define REG_HL      0x02
+#define REG_SP      0x03
 
 uint16_t get_bc(struct CPUState *cpu);
 uint16_t get_de(struct CPUState *cpu);
