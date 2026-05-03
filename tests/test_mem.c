@@ -1,4 +1,4 @@
-#include "cpu.h" // Need this to set and check state
+#include "types.h"
 #include "mem.h"
 #include "unity.h"
 

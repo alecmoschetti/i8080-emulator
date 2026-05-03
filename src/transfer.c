@@ -51,6 +51,7 @@ static uint8_t *decode_mov_reg(struct CPUState *state, uint8_t opcode,
 
 // Does not advance the PC register since the operands are encoded
 // in the OPCODE itself. Thus this is a 1-byte instruction.
+// None of the data transfer instructions touch the flags register.
 void op_mov(struct CPUState *state)
 {
     if (state)
@@ -58,9 +59,9 @@ void op_mov(struct CPUState *state)
         uint8_t opcode = mem_read(state, state->pc - 1);
         uint8_t *dst = decode_mov_reg(state, opcode, SHIFT_DST);
         uint8_t *src = decode_mov_reg(state, opcode, SHIFT_SRC);
-		
-		// If no src, then it's a MOV r, M (Move from memory)
-        uint8_t val_to_move = src ? *src : get_pseudoreg_m_val(state); 
+
+        // If no src, then it's a MOV r, M (Move from memory)
+        uint8_t val_to_move = src ? *src : get_pseudoreg_m_val(state);
 
         if (!dst) // MOV M, r (Move to memory)
         {
