@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+typedef void (*opcode_router)(struct CPUState *state);
+static opcode_router opcode_table[256];
+
 // One of the biggest errors right now is the opcode_table
 // calling a bunch of functions that do not yet exist.
 // This next section of code is going to build
@@ -87,12 +90,18 @@ OP_STUB(op_xthl)
 OP_STUB(op_xchg)
 OP_STUB(op_sphl)
 OP_STUB(op_pchl)
+
+OP_STUB(op_cnc)
+OP_STUB(op_cpo)
+OP_STUB(op_cp)
+OP_STUB(op_cc)
+OP_STUB(op_cpe)
+OP_STUB(op_cm)
+
 // End of stubbing and resumption of real code again
 
-static opcode_router opcode_table[256];
-
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
-void build_opcode_table(void)
+static void build_opcode_table(void)
 {
     // Initial population of the table
     for (unsigned i = 0; i < 256; i++)
@@ -162,7 +171,7 @@ void build_opcode_table(void)
     opcode_table[0x2B] = op_dcx;
     opcode_table[0x3B] = op_dcx;
     // MOV Functions
-    for (unsigned i = 0x40; i < 0x76; i++)
+    for (unsigned i = 0x40; i <= 0x75; i++)
     {
         opcode_table[i] = op_mov;
     }
@@ -288,6 +297,13 @@ void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
+    // Unique Call Functions
+    opcode_table[0xD4] = op_cnc;
+    opcode_table[0xE4] = op_cpo;
+    opcode_table[0xF4] = op_cp;
+    opcode_table[0xDC] = op_cc;
+    opcode_table[0xEC] = op_cpe;
+    opcode_table[0xFC] = op_cm;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
@@ -344,6 +360,14 @@ void unimplemented_instruction(struct CPUState *state)
 
 void emulate(struct CPUState *state)
 {
+    static int init = 0;
+    
+    if (!init)
+    {
+        build_opcode_table();
+        init = 1;
+    }
+    
     unsigned char *opcode = &state->memory[state->pc];
     printf("Fetched opcode: %02x\n", opcode[0]);
 
