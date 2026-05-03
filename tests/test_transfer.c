@@ -84,7 +84,7 @@ void test_mov_dm(void)
     cpu.h = 0x20;
     cpu.l = 0x00;
 
-	set_pseudoreg_m_val(&cpu, val_to_move);
+    set_pseudoreg_m_val(&cpu, val_to_move);
     TEST_ASSERT_EQUAL_HEX8(val_to_move, get_pseudoreg_m_val(&cpu));
 
     cpu.memory[0] = MOVDM;
@@ -116,6 +116,49 @@ void test_mov_no_flag_mod(void)
                 cpu.flags.c);
 }
 
+void test_mvi_b(void)
+{
+    cpu.memory[0] = MVIB;
+    uint8_t imm = 0xAB;
+    cpu.memory[1] = imm;
+    cpu.pc = 0x0001;
+
+    op_mvi(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(imm, cpu.b);
+    TEST_ASSERT_EQUAL(0x0002, cpu.pc);
+}
+
+void test_mvi_a(void)
+{
+    cpu.memory[0] = MVIA;
+    uint8_t imm = 0xBB;
+    cpu.memory[1] = imm;
+    cpu.pc = 0x0001;
+
+    op_mvi(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(imm, cpu.a);
+    TEST_ASSERT_EQUAL(0x0002, cpu.pc);
+}
+
+void test_mvi_m(void)
+{
+    // HL = 0x2000 START OF RAM
+    cpu.h = 0x20;
+    cpu.l = 0x00;
+
+    cpu.memory[0] = MVIM;
+    uint8_t imm = 0xBC;
+    cpu.memory[1] = imm;
+    cpu.pc = 0x0001;
+
+    op_mvi(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(imm, mem_read(&cpu, RAM_START));
+    TEST_ASSERT_EQUAL(0x0002, cpu.pc);
+}
+
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
@@ -126,12 +169,17 @@ int main(void)
     // Fun wiki article on common magic number hex data
     // https://en.wikipedia.org/wiki/Hexspeak
 
-    // MOV r, r TESTS /////////////////////////////////////////////////////////
+    // MOV TESTS //////////////////////////////////////////////////////////////
     RUN_TEST(test_mov_bc);
     RUN_TEST(test_mov_eb);
     RUN_TEST(test_mov_mc);
     RUN_TEST(test_mov_dm);
     RUN_TEST(test_mov_no_flag_mod);
+
+    // MVI TESTS //////////////////////////////////////////////////////////////
+    RUN_TEST(test_mvi_b);
+    RUN_TEST(test_mvi_a);
+    RUN_TEST(test_mvi_m);
 
     return UNITY_END();
 }
