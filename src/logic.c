@@ -246,3 +246,12 @@ void op_ora(struct CPUState *state)
     state->flags.ac = 0;
     state->flags.c = 0;
 }
+
+// Scaffold for instructions that will be added for the next PR
+
+void op_cmp(struct CPUState *state) { unimplemented_instruction(state); }
+void op_ani(struct CPUState *state) { unimplemented_instruction(state); }
+void op_xri(struct CPUState *state) { unimplemented_instruction(state); }
+void op_ori(struct CPUState *state) { unimplemented_instruction(state); }
+void op_cpi(struct CPUState *state) { unimplemented_instruction(state); }
+void op_daa(struct CPUState *state) { unimplemented_instruction(state); }
