@@ -57,6 +57,7 @@ add_library(emulator_lib STATIC
     src/disas.c
     src/cpu.c
     src/mem.c
+    src/arithmetic.c
 )
 
 # Set the include directory as a public interface for dependencies
@@ -96,6 +97,8 @@ target_include_directories(Unity PUBLIC
 # because each will have its own main function
 add_executable(test_disas tests/test_disas.c)
 add_executable(test_mem tests/test_mem.c)
+add_executable(test_parity tests/test_parity.c)
+add_executable(test_arithmetic_instructions tests/test_arithmetic_instructions.c)
 
 target_link_libraries(test_disas
     Unity
@@ -107,9 +110,23 @@ target_link_libraries(test_mem
     emulator_lib
 )
 
+target_link_libraries(test_parity
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_arithmetic_instructions
+    Unity
+    emulator_lib
+)
+
 add_correct_compile_flags(test_disas)
 add_correct_compile_flags(test_mem)
+add_correct_compile_flags(test_parity)
+add_correct_compile_flags(test_arithmetic_instructions)
 
 # Register tests with ctest
 add_test(NAME test_disas COMMAND test_disas)
 add_test(NAME test_mem COMMAND test_mem)
+add_test(NAME test_parity COMMAND test_parity)
+add_test(NAME test_arithmetic_instructions COMMAND test_arithmetic_instructions)

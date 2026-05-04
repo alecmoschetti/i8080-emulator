@@ -1,6 +1,7 @@
 #ifndef CPU_H
 #define CPU_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 // Order of bits match the original format of the flags byte
@@ -51,6 +52,8 @@ struct CPUState
     uint8_t e;
     uint8_t h;
     uint8_t l;
+    // Pseudo-register M: The dereferenced memory location pointed to by HL
+    uint8_t m;
 
     // ----- 16-bit Stack Pointer and Program Counter -----
     uint16_t sp;
@@ -78,6 +81,8 @@ struct CPUState
 };
 
 void print_CPUState(struct CPUState *state);
+void set_flags(struct CPUState *state, uint16_t result);
+bool parity(uint16_t result);
 void unimplemented_instruction(struct CPUState *state);
 void emulate(struct CPUState *state);
 
