@@ -239,6 +239,46 @@ void test_ldax_d(void)
     TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
 }
 
+void test_stax_b(void)
+{
+    uint8_t higher = 0x24;
+    uint8_t lower = 0x00;
+    uint8_t result = 0xFF;
+
+    cpu.memory[0] = STAXB;
+    cpu.a = result;
+    cpu.b = higher;
+    cpu.c = lower;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
+
+    op_stax(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
+    TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
+}
+
+void test_stax_d(void)
+{
+    uint8_t higher = 0x24;
+    uint8_t lower = 0x00;
+    uint8_t result = 0xFF;
+
+    cpu.memory[0] = STAXD;
+    cpu.a = result;
+    cpu.d = higher;
+    cpu.e = lower;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
+
+    op_stax(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
+    TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
+}
+
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
@@ -268,6 +308,10 @@ int main(void)
     // LDAX TESTS /////////////////////////////////////////////////////////////
     RUN_TEST(test_ldax_b);
     RUN_TEST(test_ldax_d);
+
+    // STAX TESTS /////////////////////////////////////////////////////////////
+    RUN_TEST(test_stax_b);
+    RUN_TEST(test_stax_d);
 
     return UNITY_END();
 }
