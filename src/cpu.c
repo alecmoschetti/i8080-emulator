@@ -4,10 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Passing in the current opcode too
-// This will allow us to address opcode specifics, such as number of operands,
-// inside the specific function implementations
-typedef void (*opcode_router)(struct CPUState *state, uint8_t op);
+typedef void (*opcode_router)(struct CPUState *state);
 static opcode_router opcode_table[256];
 
 // One of the biggest errors right now is the opcode_table
@@ -17,19 +14,19 @@ static opcode_router opcode_table[256];
 // Stubs should be removed as functions are implemented.
 
 // NOLINTBEGIN(readability-magic-numbers)
-static void op_nop(struct CPUState *state, uint8_t op)
+static void op_nop(struct CPUState *state)
 {
     (void)state;
     // NOP//
 }
 
-static void op_unknown(struct CPUState *state, uint8_t op)
+static void op_unknown(struct CPUState *state)
 {
     unimplemented_instruction(state);
 }
 
 #define OP_STUB(name)                                                          \
-    static void name(struct CPUState *state, uint8_t op)                       \
+    static void name(struct CPUState *state)                                   \
     {                                                                          \
         unimplemented_instruction(state);                                      \
     }
@@ -50,11 +47,13 @@ OP_STUB(op_mov)
 
 // ADD REG
 // Adds REG to accumulator A
-static void op_add(struct CPUState *state, uint8_t op)
+static void op_add(struct CPUState *state)
 {
     // Uses 16 bits to capture any carry
     uint16_t result = 0;
     uint16_t addend = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
     // Extract lower 4 bits
     // TODO: Implement function that takes in the state and the lower 4 bytes
     // of op, and returns a pointer to the corresponding register inside of
@@ -481,5 +480,5 @@ void emulate(struct CPUState *state)
     state->pc++;
 
     // Dispatch Table to route op-codes to execution functions.
-    opcode_table[opcode[0]](state, opcode[0]);
+    opcode_table[opcode[0]](state);
 }
