@@ -369,6 +369,7 @@ static void build_opcode_table(void)
     opcode_table[0xE9] = op_pchl;
 }
 // NOLINTEND(readability-function-size, readability-magic-numbers)
+
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
@@ -431,16 +432,23 @@ bool parity(uint16_t result)
 // This helper function sets the status flags for a calculated result
 void set_flags(struct CPUState *state, uint16_t result)
 {
-    // Check if bit 7 is set, if so, the result is negative and we set the sign
-    // flag
-    state->flags.s = ((result & 0x80) != 0);
-    // Checks if the result is 0, if so, the zero flag is set
-    state->flags.z = ((result & 0xFF) == 0);
-    // Checks if result overflowed 1 bytes, if so, there was a carry
-    state->flags.c = (result > 0xFF);
-    // TODO: Set aux carry flag
-    // Checks parity, if parity is even(true) set the flag bit
-    state->flags.p = parity(result);
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        // Check if bit 7 is set, if so, the result is negative and we set the sign
+        // flag
+        state->flags.s = ((result & 0x80) != 0);
+        // Checks if the result is 0, if so, the zero flag is set
+        state->flags.z = ((result & 0xFF) == 0);
+        // Checks if result overflowed 1 bytes, if so, there was a carry
+        state->flags.c = (result > 0xFF);
+        // TODO: Set aux carry flag
+        // Checks parity, if parity is even(true) set the flag bit
+        state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_flags: Could not set flags. CPUState pointer is NULL.\n");
 }
 
 void unimplemented_instruction(struct CPUState *state)
