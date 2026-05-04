@@ -15,9 +15,9 @@
 // This helper function advances the state of PC by 2
 uint16_t get_addr_from_operands(struct CPUState *cpu)
 {
-	uint8_t lower = mem_read(cpu, cpu->pc++);
-	uint8_t higher = mem_read(cpu, cpu->pc++);
-	return ((uint16_t)higher << SHIFT_BYTE) | lower;
+    uint8_t lower = mem_read(cpu, cpu->pc++);
+    uint8_t higher = mem_read(cpu, cpu->pc++);
+    return ((uint16_t)higher << SHIFT_BYTE) | lower;
 }
 
 uint16_t get_bc(struct CPUState *cpu)
