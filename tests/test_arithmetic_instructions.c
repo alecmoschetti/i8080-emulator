@@ -80,13 +80,13 @@ void test_add_b(void)
         cpu.a = test_data_a[i];
         cpu.b = test_data_b[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
@@ -122,13 +122,13 @@ void test_add_c(void)
         cpu.a = test_data_a[i];
         cpu.c = test_data_c[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
