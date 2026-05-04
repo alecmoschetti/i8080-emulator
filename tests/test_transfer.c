@@ -219,6 +219,26 @@ void test_ldax_b(void)
     TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
 }
 
+void test_ldax_d(void)
+{
+    uint8_t higher = 0x24;
+    uint8_t lower = 0x00;
+    uint8_t result = 0xFF;
+
+    cpu.memory[0] = LDAXD;
+    mem_write(&cpu, VRAM_START, result);
+    cpu.d = higher;
+    cpu.e = lower;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX8(result, cpu.a);
+
+    op_ldax(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(result, cpu.a);
+    TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
+}
+
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
@@ -247,6 +267,7 @@ int main(void)
 
     // LDAX TESTS /////////////////////////////////////////////////////////////
     RUN_TEST(test_ldax_b);
+    RUN_TEST(test_ldax_d);
 
     return UNITY_END();
 }
