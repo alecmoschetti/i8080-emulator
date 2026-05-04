@@ -221,6 +221,7 @@ void op_stax(struct CPUState *state)
     }
 }
 
+// Stores the contents of HL reg pair in memory pointed to by the two operands.
 // Advances PC by 2 since it reads two operands
 void op_shld(struct CPUState *state)
 {
@@ -232,6 +233,7 @@ void op_shld(struct CPUState *state)
     }
 }
 
+// Loads registers H and L from the address pointed to by the two operands
 // Advances PC by 2 since it reads two operands
 void op_lhld(struct CPUState *state)
 {
@@ -243,8 +245,8 @@ void op_lhld(struct CPUState *state)
     }
 }
 
-// Does not advance PC
 // The contents of registers H and L are exchanged with registers D and E.
+// Does not advance PC
 void op_xchg(struct CPUState *state)
 {
     if (state)
