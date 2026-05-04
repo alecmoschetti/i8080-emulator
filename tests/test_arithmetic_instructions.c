@@ -164,13 +164,13 @@ void test_add_d(void)
         cpu.a = test_data_a[i];
         cpu.d = test_data_d[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
@@ -206,13 +206,13 @@ void test_add_e(void)
         cpu.a = test_data_a[i];
         cpu.e = test_data_e[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
@@ -248,13 +248,13 @@ void test_add_h(void)
         cpu.a = test_data_a[i];
         cpu.h = test_data_h[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
@@ -290,13 +290,13 @@ void test_add_l(void)
         cpu.a = test_data_a[i];
         cpu.l = test_data_l[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
@@ -332,13 +332,13 @@ void test_add_a(void)
         cpu.pc = 0;
         cpu.a = test_data_a[i];
         emulate(&cpu);
-        TEST_ASSERT_EQUAL_HEX(cpu.a, expected_result[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.s, expected_s_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.z, expected_z_flag[i]);
-        TEST_ASSERT_EQUAL(cpu.flags.c, expected_c_flag[i]);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
         // TODO: Test aux carry
         // TODO: Add more test cases
-        TEST_ASSERT_EQUAL(cpu.flags.p, expected_p_flag[i]);
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
     remove(TMP_ROM);
