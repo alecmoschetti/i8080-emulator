@@ -307,7 +307,7 @@ void test_lda(void)
     cpu.memory[0] = LDA;
     cpu.memory[1] = lower;
     cpu.memory[2] = higher;
-	cpu.memory[RAM_START] = expected;
+    cpu.memory[RAM_START] = expected;
     cpu.pc = 0x0001;
 
     TEST_ASSERT_NOT_EQUAL_HEX8(expected, cpu.a);
@@ -352,7 +352,13 @@ int main(void)
     RUN_TEST(test_sta);
 
     // LDA TESTS //////////////////////////////////////////////////////////////
-	RUN_TEST(test_lda);
+    RUN_TEST(test_lda);
+
+    // SHLD TESTS /////////////////////////////////////////////////////////////
+
+    // LHLD TESTS /////////////////////////////////////////////////////////////
+
+    // XCHG TESTS /////////////////////////////////////////////////////////////
 
     return UNITY_END();
 }
