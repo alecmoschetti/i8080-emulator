@@ -1,13 +1,20 @@
 #include "cpu.h"
 
+// Include instruction group implementations
+#include "arithmetic.h"
+
 #include <stdio.h>
 #include <stdlib.h>
+
+typedef void (*opcode_router)(struct CPUState *state);
+static opcode_router opcode_table[256];
 
 // One of the biggest errors right now is the opcode_table
 // calling a bunch of functions that do not yet exist.
 // This next section of code is going to build
 // temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
+
 static void op_nop(struct CPUState *state)
 {
     (void)state;
@@ -25,7 +32,7 @@ static void op_unknown(struct CPUState *state)
         unimplemented_instruction(state);                                      \
     }
 // Here are the actual stubs needed for build_opcode_table
-
+// Make sure to delete the STUB as you implement the corresponding function
 OP_STUB(op_lxi)
 OP_STUB(op_stax)
 OP_STUB(op_inx)
@@ -37,7 +44,6 @@ OP_STUB(op_ldax)
 OP_STUB(op_dcx)
 
 OP_STUB(op_mov)
-OP_STUB(op_add)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
@@ -87,12 +93,18 @@ OP_STUB(op_xthl)
 OP_STUB(op_xchg)
 OP_STUB(op_sphl)
 OP_STUB(op_pchl)
+
+OP_STUB(op_cnc)
+OP_STUB(op_cpo)
+OP_STUB(op_cp)
+OP_STUB(op_cc)
+OP_STUB(op_cpe)
+OP_STUB(op_cm)
+
 // End of stubbing and resumption of real code again
 
-static opcode_router opcode_table[256];
-
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
-void build_opcode_table(void)
+static void build_opcode_table(void)
 {
     // Initial population of the table
     for (unsigned i = 0; i < 256; i++)
@@ -162,7 +174,7 @@ void build_opcode_table(void)
     opcode_table[0x2B] = op_dcx;
     opcode_table[0x3B] = op_dcx;
     // MOV Functions
-    for (unsigned i = 0x40; i < 0x76; i++)
+    for (unsigned i = 0x40; i <= 0x75; i++)
     {
         opcode_table[i] = op_mov;
     }
@@ -288,6 +300,13 @@ void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
+    // Unique Call Functions
+    opcode_table[0xD4] = op_cnc;
+    opcode_table[0xE4] = op_cpo;
+    opcode_table[0xF4] = op_cp;
+    opcode_table[0xDC] = op_cc;
+    opcode_table[0xEC] = op_cpe;
+    opcode_table[0xFC] = op_cm;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
@@ -295,6 +314,7 @@ void build_opcode_table(void)
     opcode_table[0xE9] = op_pchl;
 }
 // NOLINTEND(readability-function-size, readability-magic-numbers)
+
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
@@ -332,6 +352,49 @@ void print_CPUState(struct CPUState *state)
         printf("Interrupt:\t\tOFF\n");
     }
     printf("----------------------------------------\n");
+}
+
+// This function counts the set bits in result
+// If that count is even, returns True
+// Otherwise, returns False
+bool parity(uint16_t result)
+{
+    unsigned count = 0;
+    // Get bits from result
+    result = result & 0xFF;
+    while (result)
+    {
+        // Removes least significant set bit from result
+        // Each time this happens, we increment count since one set
+        // bit has been counted and removed
+        result &= (result - 1);
+        count++;
+    }
+
+    return (count % 2 == 0);
+}
+
+// This helper function sets the status flags for a calculated result
+void set_flags(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        // Check if bit 7 is set, if so, the result is negative and we set the
+        // sign flag
+        state->flags.s = ((result & 0x80) != 0);
+        // Checks if the result is 0, if so, the zero flag is set
+        state->flags.z = ((result & 0xFF) == 0);
+        // Checks if result overflowed 1 bytes, if so, there was a carry
+        // TODO: Overflow check only works for ADD. Needs borrow check for SUB.
+        state->flags.c = (result > 0xFF);
+        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
+        // Checks parity, if parity is even(true) set the flag bit
+        state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_flags: Could not set flags. CPUState pointer is NULL.\n");
 }
 
 void unimplemented_instruction(struct CPUState *state)
@@ -380,15 +443,20 @@ void set_flags(struct CPUState *state, uint16_t result)
 // NOLINTBEGIN(readability-magic-numbers)
 void emulate(struct CPUState *state)
 {
+    static int init = 0;
+
+    if (!init)
+    {
+        build_opcode_table();
+        init = 1;
+    }
+
     unsigned char *opcode = &state->memory[state->pc];
     printf("Fetched opcode: %02x\n", opcode[0]);
 
     // Fetching the opcode increments the program counter
     state->pc++;
 
-    // clang-format off
     // Dispatch Table to route op-codes to execution functions.
     opcode_table[opcode[0]](state);
-    // clang-format on
-    // NOLINTEND(readability-magic-numbers)
 }
