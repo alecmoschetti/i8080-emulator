@@ -148,6 +148,7 @@ void op_lxi(struct CPUState *state)
 
 // Does not advance PC further since it gets its operands based on the opcode.
 // Follows same decode logic reading the RP from bits 4 and 5 in the opcode.
+// Only register pairs BC and DE are used.
 void op_ldax(struct CPUState *state)
 {
     if (state)
@@ -168,5 +169,28 @@ void op_ldax(struct CPUState *state)
         }
 
         state->a = mem_read(state, rp);
+    }
+}
+
+void op_stax(struct CPUState *state)
+{
+    if (state)
+    {
+        uint8_t opcode = mem_read(state, state->pc - 1);
+        uint16_t rp;
+
+        switch ((opcode >> SHIFT_RP) & MASK_2_BITS)
+        {
+        case REG_BC:
+            rp = get_bc(state);
+            break;
+        case REG_DE:
+            rp = get_de(state);
+            break;
+        default: // Only register pairs B and D may be specified
+            return;
+        }
+
+        mem_write(state, rp, state->a);
     }
 }
