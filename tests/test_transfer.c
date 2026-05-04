@@ -298,15 +298,31 @@ void test_sta(void)
     TEST_ASSERT_EQUAL_HEX8(expected, mem_read(&cpu, RAM_START));
 }
 
+void test_lda(void)
+{
+    uint8_t higher = 0x20;
+    uint8_t lower = 0x00;
+    uint8_t expected = 0xCC;
+
+    cpu.memory[0] = LDA;
+    cpu.memory[1] = lower;
+    cpu.memory[2] = higher;
+	cpu.memory[RAM_START] = expected;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX8(expected, cpu.a);
+
+    op_lda(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(expected, cpu.a);
+}
+
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
 int main(void)
 {
     UNITY_BEGIN();
-
-    // Fun wiki article on common magic number hex data
-    // https://en.wikipedia.org/wiki/Hexspeak
 
     // MOV TESTS //////////////////////////////////////////////////////////////
     RUN_TEST(test_mov_bc);
@@ -332,8 +348,11 @@ int main(void)
     RUN_TEST(test_stax_b);
     RUN_TEST(test_stax_d);
 
-    // STA TESTS /////////////////////////////////////////////////////////////
+    // STA TESTS //////////////////////////////////////////////////////////////
     RUN_TEST(test_sta);
+
+    // LDA TESTS //////////////////////////////////////////////////////////////
+	RUN_TEST(test_lda);
 
     return UNITY_END();
 }
