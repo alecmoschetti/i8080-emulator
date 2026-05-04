@@ -1,6 +1,12 @@
 #include "cpu.h"
 #include "unity.h"
 
+// needed to allow the build to work on windows.
+#ifdef noreturn
+#undef noreturn
+#endif
+
+
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
