@@ -2,6 +2,7 @@
 
 // Include instruction group implementations
 #include "arithmetic.h"
+#include "logic.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,9 +48,6 @@ OP_STUB(op_mov)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
-OP_STUB(op_ana)
-OP_STUB(op_xra)
-OP_STUB(op_ora)
 OP_STUB(op_cmp)
 
 OP_STUB(op_pop)
@@ -75,14 +73,7 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_rlc)
-OP_STUB(op_rrc)
-OP_STUB(op_ral)
-OP_STUB(op_rar)
 OP_STUB(op_daa)
-OP_STUB(op_cma)
-OP_STUB(op_stc)
-OP_STUB(op_cmc)
 
 OP_STUB(op_shld)
 OP_STUB(op_lhld)
@@ -405,42 +396,6 @@ void unimplemented_instruction(struct CPUState *state)
     exit(1);
 }
 
-// This function counts the set bits in result
-// If that count is even, returns True
-// Otherwise, returns False
-bool parity(uint16_t result)
-{
-    unsigned count = 0;
-    // Get bits from result
-    result = result & 0xFF;
-    while (result)
-    {
-        // Removes least significant set bit from result
-        // Each time this happens, we increment count since one set
-        // bit has been counted and removed
-        result &= (result - 1);
-        count++;
-    }
-
-    return (count % 2 == 0);
-}
-
-// This helper function sets the status flags for a calculated result
-void set_flags(struct CPUState *state, uint16_t result)
-{
-    // Check if bit 7 is set, if so, the result is negative and we set the sign
-    // flag
-    state->flags.s = ((result & 0x80) != 0);
-    // Checks if the result is 0, if so, the zero flag is set
-    state->flags.z = ((result & 0xFF) == 0);
-    // Checks if result overflowed 1 bytes, if so, there was a carry
-    state->flags.c = (result > 0xFF);
-    // TODO: Set aux carry flag
-    // Checks parity, if parity is even(true) set the flag bit
-    state->flags.p = parity(result);
-}
-
-// NOLINTBEGIN(readability-magic-numbers)
 void emulate(struct CPUState *state)
 {
     static int init = 0;
