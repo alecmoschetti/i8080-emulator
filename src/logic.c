@@ -97,7 +97,7 @@ void op_rar(struct CPUState *state)
 // The carry bit is cleared, aux carry is set.
 void op_ana(struct CPUState *state)
 {
-    uint8_t opcode = mem_read(state, state->pc-1);
+    uint8_t opcode = mem_read(state, state->pc - 1);
     uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
 
     // Switch for the 8 cases of ANA:
@@ -149,7 +149,7 @@ void op_ana(struct CPUState *state)
 // Aux Carry are both cleared.
 void op_xra(struct CPUState *state)
 {
-    uint8_t opcode = mem_read(state, state->pc-1);
+    uint8_t opcode = mem_read(state, state->pc - 1);
     uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
 
     // Switch for the 8 cases of XRA:
@@ -201,7 +201,7 @@ void op_xra(struct CPUState *state)
 // Carry and Aux Carry both cleared.
 void op_ora(struct CPUState *state)
 {
-    uint8_t opcode = mem_read(state, state->pc-1);
+    uint8_t opcode = mem_read(state, state->pc - 1);
     uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
 
     // Switch for the 8 cases of ORA:
