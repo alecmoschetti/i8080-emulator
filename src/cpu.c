@@ -3,6 +3,7 @@
 
 // Include instruction group implementations
 #include "arithmetic.h"
+#include "transfer.h"
 
 #include <stdio.h>
 
@@ -76,17 +77,12 @@ static void op_unknown(struct CPUState *state)
     }
 // Here are the actual stubs needed for build_opcode_table
 // Make sure to delete the STUB as you implement the corresponding function
-OP_STUB(op_lxi)
-OP_STUB(op_stax)
 OP_STUB(op_inx)
 OP_STUB(op_inr)
 OP_STUB(op_dcr)
-OP_STUB(op_mvi)
 OP_STUB(op_dad)
-OP_STUB(op_ldax)
 OP_STUB(op_dcx)
 
-OP_STUB(op_mov)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
@@ -127,13 +123,7 @@ OP_STUB(op_cma)
 OP_STUB(op_stc)
 OP_STUB(op_cmc)
 
-OP_STUB(op_shld)
-OP_STUB(op_lhld)
-OP_STUB(op_sta)
-OP_STUB(op_lda)
-
 OP_STUB(op_xthl)
-OP_STUB(op_xchg)
 OP_STUB(op_sphl)
 OP_STUB(op_pchl)
 
@@ -458,12 +448,10 @@ void emulate(struct CPUState *state)
         init = 1;
     }
 
-    unsigned char *opcode = &state->memory[state->pc];
-    printf("Fetched opcode: %02x\n", opcode[0]);
-
-    // Fetching the opcode increments the program counter
-    state->pc++;
+    // state->pc++ increments PC after it's value is passed in
+    uint8_t opcode = mem_read(state, state->pc++);
+    printf("Fetched opcode: %02x\n", opcode);
 
     // Dispatch Table to route op-codes to execution functions.
-    opcode_table[opcode[0]](state);
+    opcode_table[opcode](state);
 }
