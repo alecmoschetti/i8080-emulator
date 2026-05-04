@@ -48,7 +48,6 @@ OP_STUB(op_mov)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
-OP_STUB(op_cmp)
 
 OP_STUB(op_pop)
 OP_STUB(op_push)
