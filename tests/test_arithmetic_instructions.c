@@ -9,7 +9,6 @@
 static struct CPUState cpu;
 static const char *TMP_ROM =
     "./temp_rom.bin"; // created inside build/<target> dir
-static struct CPUState cpu;
 
 // Re-using helper function from test_mem to write some values to memory
 // This will allow these tests to use the mem.h functions
