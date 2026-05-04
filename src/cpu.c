@@ -1,5 +1,7 @@
 #include "cpu.h"
-#include "mem.h"
+
+// Include instruction group implementations
+#include "arithmetic.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,7 +15,6 @@ static opcode_router opcode_table[256];
 // temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
 
-// NOLINTBEGIN(readability-magic-numbers)
 static void op_nop(struct CPUState *state)
 {
     (void)state;
@@ -31,8 +32,7 @@ static void op_unknown(struct CPUState *state)
         unimplemented_instruction(state);                                      \
     }
 // Here are the actual stubs needed for build_opcode_table
-// Filling in the instruction implementation functions here to replace their
-// corresponding STUB
+// Make sure to delete the STUB as you implement the corresponding function
 OP_STUB(op_lxi)
 OP_STUB(op_stax)
 OP_STUB(op_inx)
@@ -44,63 +44,6 @@ OP_STUB(op_ldax)
 OP_STUB(op_dcx)
 
 OP_STUB(op_mov)
-
-// ADD REG
-// Adds REG to accumulator A
-static void op_add(struct CPUState *state)
-{
-    // Uses 16 bits to capture any carry
-    uint16_t result = 0;
-    uint16_t addend = 0;
-    // Get opcode to determine REG
-    uint8_t op = mem_read(state, state->pc - 1);
-    // Extract lower 4 bits
-    // TODO: Implement function that takes in the state and the lower 4 bytes
-    // of op, and returns a pointer to the corresponding register inside of
-    // CPUState
-    switch (op & 0x0F)
-    {
-    case 0: // ADD B
-        addend = state->b;
-        break;
-    case 1: // ADD C
-        addend = state->c;
-        break;
-    case 2: // ADD D
-        addend = state->d;
-        break;
-    case 3: // ADD E
-        addend = state->e;
-        break;
-    case 4: // ADD H
-        addend = state->h;
-        break;
-    case 5: // ADD L
-        addend = state->l;
-        break;
-    case 6: // ADD M
-    {
-        // TODO: Separate the "update M" functionality into a helper function
-        // H contains most significant 8 bits (must bit shift to the left)
-        // L contains the least significant 8 bits
-        uint16_t hl_reg = (uint16_t)state->h << 8 | (uint16_t)state->l;
-        // Update M
-        state->m = mem_read(state, hl_reg);
-        addend = state->m;
-        break;
-    }
-    case 7: // ADD A (double the accum)
-        addend = state->a;
-        break;
-    default:
-        unimplemented_instruction(state);
-    }
-
-    result = (uint16_t)state->a + addend;
-    set_flags(state, result);
-    state->a = result & 0xFF;
-}
-
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
@@ -157,7 +100,6 @@ OP_STUB(op_cp)
 OP_STUB(op_cc)
 OP_STUB(op_cpe)
 OP_STUB(op_cm)
-// NOLINTEND(readability-magic-numbers)
 
 // End of stubbing and resumption of real code again
 
