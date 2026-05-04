@@ -149,12 +149,12 @@ void op_lxi(struct CPUState *state)
 // Advances PC by 2 since it reads two operands
 void op_lda(struct CPUState *state)
 {
-	if (state)
-	{
-		uint16_t addr = get_addr_from_operands(state);
-		uint8_t val = mem_read(state, addr);
-		state->a = val;
-	}
+    if (state)
+    {
+        uint16_t addr = get_addr_from_operands(state);
+        uint8_t val = mem_read(state, addr);
+        state->a = val;
+    }
 }
 
 // Does not advance PC further since it gets its operands based on the opcode.
@@ -218,5 +218,45 @@ void op_stax(struct CPUState *state)
         }
 
         mem_write(state, rp, state->a);
+    }
+}
+
+// Advances PC by 2 since it reads two operands
+void op_shld(struct CPUState *state)
+{
+    if (state)
+    {
+        uint16_t addr = get_addr_from_operands(state);
+        mem_write(state, addr, state->l);
+        mem_write(state, addr + 1, state->h);
+    }
+}
+
+// Advances PC by 2 since it reads two operands
+void op_lhld(struct CPUState *state)
+{
+    if (state)
+    {
+        uint16_t addr = get_addr_from_operands(state);
+        state->l = mem_read(state, addr);
+        state->h = mem_read(state, addr + 1);
+    }
+}
+
+// Does not advance PC
+// The contents of registers H and L are exchanged with registers D and E.
+void op_xchg(struct CPUState *state)
+{
+    if (state)
+    {
+        uint8_t tmp = state->h;
+
+        state->h = state->d;
+        state->d = tmp;
+
+        tmp = state->l;
+
+        state->l = state->e;
+        state->e = tmp;
     }
 }
