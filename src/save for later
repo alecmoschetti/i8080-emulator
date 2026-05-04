@@ -1,0 +1,223 @@
+
+// CMP: Compare Reg or Mem with Accumulator.
+// Perform internal subtraction `A - (reg or mem)`.
+// Result is used to set appropriate flags, but
+// is not stored.
+void op_cmp(struct CPUState *state)
+{
+    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
+
+    uint8_t operand;
+
+    // Switch for the 8 cases of ORA:
+    switch (reg)
+    {
+    case 0: // CMP B
+        operand = state->b;
+        break;
+    case 1: // CMP C
+        operand = state->c;
+        break;
+    case 2: // CMP D
+        operand = state->d;
+        break;
+    case 3: // CMP E
+        operand = state->e;
+        break;
+    case 4: // CMP H
+        operand = state->h;
+        break;
+    case 5: // CMP L
+        operand = state->l;
+        break;
+    case 6: // CMP M
+    {
+        uint16_t addr =
+            (state->h << 8) | state->l; // access combined HL register
+        operand = mem_read(state, addr);
+        break;
+    }
+    case 7: // CMP A
+        operand = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Compute result
+    uint16_t result = (uint16_t)state->a - (uint16_t)operand;
+
+    // Set flags based on Result.
+    // Carry may not be correct after this, and Aux Carry not currently computed
+    // by set_flags function, so those are corrected after set_flags is run.
+    // Revisit if/when set_flags changes.
+    set_flags(state, result);
+
+    // maybe temporarily - compute Carry here.
+    // if A < operand, borrow needed (Carry is set)
+    state->flags.c = (state->a < operand);
+
+    // maybe temporarily - compute Aux Carry here.
+    // isolate lower 4 bits of A and operand
+    uint8_t low_a = state->a & 0x0F;
+    uint8_t low_operand = operand & 0x0F;
+
+    // set Aux Carry if low_a < low_operand
+    // i.e. if borrow was needed in low part of byte
+    state->flags.ac = (low_a < low_operand);
+}
+
+// ANI: AND Immediate With Accumulator
+// Result is stored back in Accumulator
+// Aux Carry is set; Carry is cleared.
+// Other flags based on new value in A.
+void op_ani(struct CPUState *state)
+{
+    // PC already incremented, so currently pointing
+    // at our immediate value.
+    uint8_t imm = state->memory[state->pc];
+    state->a = state->a & imm;
+
+    // Set flags (Carry and Aux Carry will be corrected
+    // after)
+    set_flags(state, (uint16_t)state->a);
+
+    // Adjust Carry and Aux Carry
+    state->flags.c = 0;
+    state->flags.ac = 1;
+
+    // ANI is a two byte instruction, so increment
+    // PC one more time.
+    state->pc += 1;
+}
+
+// XRI: XOR Imm with Accumulator.
+// Result stored back in A.
+// Carry and Aux Carry cleared.
+// Other flags based on new value in A.
+void op_xri(struct CPUState *state)
+{
+    // PC already incremented, so currently pointing
+    // at our immediate value.
+    uint8_t imm = state->memory[state->pc];
+    state->a = state->a ^ imm;
+
+    // Set flags (Carry and Aux Carry will be corrected
+    // after)
+    set_flags(state, (uint16_t)state->a);
+
+    // Adjust Carry and Aux Carry
+    state->flags.c = 0;
+    state->flags.ac = 0;
+
+    // XRI is a two byte instruction, so increment
+    // PC one more time.
+    state->pc += 1;
+}
+
+// ORI: OR Imm With Accumulator
+// Result stored back in A.
+// Carry and Aux Carry cleared.
+// Other flags based on new value in A.
+void op_ori(struct CPUState *state)
+{
+    // PC already incremented, so currently pointing
+    // at our immediate value.
+    uint8_t imm = state->memory[state->pc];
+    state->a = state->a | imm;
+
+    // Set flags (Carry and Aux Carry will be corrected
+    // after)
+    set_flags(state, (uint16_t)state->a);
+
+    // Adjust Carry and Aux Carry
+    state->flags.c = 0;
+    state->flags.ac = 0;
+
+    // ORI is a two byte instruction, so increment
+    // PC one more time.
+    state->pc += 1;
+}
+
+// CPI: Compare Imm With Accumulator
+// As with CMP: internal subtraction
+// performed; result used to set flags,
+// not stored anywhere.
+void op_cpi(struct CPUState *state)
+{
+    // PC already incremented, so currently pointing
+    // at our immediate value.
+    uint8_t imm = state->memory[state->pc];
+    uint16_t result = state->a - imm;
+
+    // Set flags based on Result.
+    // Carry may not be correct after this, and Aux Carry not currently computed
+    // by set_flags function, so those are corrected after set_flags is run.
+    // Revisit if/when set_flags changes.
+    set_flags(state, result);
+
+    // maybe temporarily - compute Carry here.
+    // if A < operand, borrow needed (Carry is set)
+    state->flags.c = (state->a < imm);
+
+    // maybe temporarily - compute Aux Carry here.
+    // isolate lower 4 bits of A and imm
+    uint8_t low_a = state->a & 0x0F;
+    uint8_t low_imm = imm & 0x0F;
+
+    // set Aux Carry if low_a < low_imm
+    // i.e. if borrow was needed in low part of byte
+    state->flags.ac = (low_a < low_imm);
+
+    // CPI is a two byte instruction, so increment
+    // PC one more time.
+    state->pc += 1;
+}
+
+// DAA: Decimal Adjust Accumulator
+// The eight-bit number in the accumulator is adjusted
+// to form two four-bit binary-coded-decimal digits vi
+// two-step process
+// 1. if least significant 4 bits > 9 or AC flag set, add 6 to
+//  lower 4 bits of accumulator
+// 2. if most significant 4 bits > 9 or if C flag is set,
+//  add 6 to higher 4 bits of accumulator
+// All flags affected.
+void op_daa(struct CPUState *state)
+{
+    uint8_t orig_a = state->a;
+    bool orig_carry = state->flags.c;
+
+    // Adjustment of lowest 4 bits.
+    // Boolean for tracking.
+    uint8_t low_four = orig_a & 0x0F;
+    bool ac_out = false;
+
+    if (low_four > 9 || state->flags.ac)
+    {
+        uint8_t low_sum = low_four + 6; // do the adjustment
+        ac_out =
+            (low_sum >
+             0x0F); // AC will eventually be set if the new low value is > 0x0F
+        state->a += 0x06; // Adjust A in prep for next step
+    }
+
+    // Adjustment of highest 4 bits.
+    // Boolean for tracking.
+    uint8_t high_four = (state->a >> 4) & 0x0F;
+    bool high_adjust = false;
+
+    if (high_four > 9 || orig_carry)
+    {
+        high_adjust = true; // we're adjusting the highest four
+        state->a += 0x60;   // Adjust the high four of A
+    }
+
+    // Set flags (Carry and Aux Carry will be adjusted after)
+    set_flags(state, (uint16_t)state->a);
+
+    // Adjust Aux Carry and Carry
+    state->flags.ac = ac_out;
+    state->flags.c = (high_adjust || orig_carry);
+}
