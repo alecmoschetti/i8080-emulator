@@ -1,5 +1,8 @@
 #include "cpu.h"
 
+// Include instruction group implementations
+#include "arithmetic.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -11,6 +14,7 @@ static opcode_router opcode_table[256];
 // This next section of code is going to build
 // temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
+
 static void op_nop(struct CPUState *state)
 {
     (void)state;
@@ -28,7 +32,7 @@ static void op_unknown(struct CPUState *state)
         unimplemented_instruction(state);                                      \
     }
 // Here are the actual stubs needed for build_opcode_table
-
+// Make sure to delete the STUB as you implement the corresponding function
 OP_STUB(op_lxi)
 OP_STUB(op_stax)
 OP_STUB(op_inx)
@@ -40,7 +44,6 @@ OP_STUB(op_ldax)
 OP_STUB(op_dcx)
 
 OP_STUB(op_mov)
-OP_STUB(op_add)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
@@ -311,6 +314,7 @@ static void build_opcode_table(void)
     opcode_table[0xE9] = op_pchl;
 }
 // NOLINTEND(readability-function-size, readability-magic-numbers)
+
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
@@ -350,6 +354,49 @@ void print_CPUState(struct CPUState *state)
     printf("----------------------------------------\n");
 }
 
+// This function counts the set bits in result
+// If that count is even, returns True
+// Otherwise, returns False
+bool parity(uint16_t result)
+{
+    unsigned count = 0;
+    // Get bits from result
+    result = result & 0xFF;
+    while (result)
+    {
+        // Removes least significant set bit from result
+        // Each time this happens, we increment count since one set
+        // bit has been counted and removed
+        result &= (result - 1);
+        count++;
+    }
+
+    return (count % 2 == 0);
+}
+
+// This helper function sets the status flags for a calculated result
+void set_flags(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        // Check if bit 7 is set, if so, the result is negative and we set the
+        // sign flag
+        state->flags.s = ((result & 0x80) != 0);
+        // Checks if the result is 0, if so, the zero flag is set
+        state->flags.z = ((result & 0xFF) == 0);
+        // Checks if result overflowed 1 bytes, if so, there was a carry
+        // TODO: Overflow check only works for ADD. Needs borrow check for SUB.
+        state->flags.c = (result > 0xFF);
+        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
+        // Checks parity, if parity is even(true) set the flag bit
+        state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_flags: Could not set flags. CPUState pointer is NULL.\n");
+}
+
 void unimplemented_instruction(struct CPUState *state)
 {
     // Decrement the program counter
@@ -374,8 +421,6 @@ void emulate(struct CPUState *state)
     // Fetching the opcode increments the program counter
     state->pc++;
 
-    // clang-format off
     // Dispatch Table to route op-codes to execution functions.
     opcode_table[opcode[0]](state);
-    // clang-format on
 }
