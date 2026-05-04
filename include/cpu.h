@@ -51,8 +51,9 @@ struct CPUState
     uint8_t d;
     uint8_t e;
     uint8_t h;
-    uint8_t l; // Note: The dereferenced memory location pointed to by HL is
-               // also called pseudo-register M
+    uint8_t l;
+    // Pseudo-register M: The dereferenced memory location pointed to by HL
+    uint8_t m;
 
     // ----- 16-bit Stack Pointer and Program Counter -----
     uint16_t sp;

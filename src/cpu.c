@@ -1,4 +1,5 @@
 #include "cpu.h"
+#include "mem.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -78,12 +79,15 @@ static void op_add(struct CPUState *state, uint8_t op)
     case 5: // ADD L
         addend = state->l;
         break;
-    case 6: // ADD M (dereferenced HL)
+    case 6: // ADD M
     {
+        // TODO: Separate the "update M" functionality into a helper function
         // H contains most significant 8 bits (must bit shift to the left)
         // L contains the least significant 8 bits
         uint16_t hl_reg = (uint16_t)state->h << 8 | (uint16_t)state->l;
-        addend = state->memory[hl_reg];
+        // Update M
+        state->m = mem_read(state, hl_reg);
+        addend = state->m;
         break;
     }
     case 7: // ADD A (double the accum)
@@ -435,8 +439,8 @@ void set_flags(struct CPUState *state, uint16_t result)
     // Guard for possibility of state being a NULL pointer
     if (state)
     {
-        // Check if bit 7 is set, if so, the result is negative and we set the sign
-        // flag
+        // Check if bit 7 is set, if so, the result is negative and we set the
+        // sign flag
         state->flags.s = ((result & 0x80) != 0);
         // Checks if the result is 0, if so, the zero flag is set
         state->flags.z = ((result & 0xFF) == 0);
