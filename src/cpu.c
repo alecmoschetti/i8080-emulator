@@ -445,8 +445,9 @@ void set_flags(struct CPUState *state, uint16_t result)
         // Checks if the result is 0, if so, the zero flag is set
         state->flags.z = ((result & 0xFF) == 0);
         // Checks if result overflowed 1 bytes, if so, there was a carry
+        // TODO: Overflow check only works for ADD. Needs borrow check for SUB.
         state->flags.c = (result > 0xFF);
-        // TODO: Set aux carry flag
+        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
         // Checks parity, if parity is even(true) set the flag bit
         state->flags.p = parity(result);
         return;
