@@ -28,6 +28,7 @@
 #define REG_HL      0x02
 #define REG_SP      0x03
 
+uint16_t get_addr_from_operands(struct CPUState *cpu);
 uint16_t get_bc(struct CPUState *cpu);
 uint16_t get_de(struct CPUState *cpu);
 uint16_t get_hl(struct CPUState *cpu);
