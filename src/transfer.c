@@ -174,13 +174,13 @@ void op_ldax(struct CPUState *state)
 
 void op_sta(struct CPUState *state)
 {
-	if (state)
-	{
-		uint8_t val = state->a;
-		uint16_t addr = get_addr_from_operands(state);
+    if (state)
+    {
+        uint8_t val = state->a;
+        uint16_t addr = get_addr_from_operands(state);
 
-		mem_write(state, addr, val);
-	}
+        mem_write(state, addr, val);
+    }
 }
 
 void op_stax(struct CPUState *state)

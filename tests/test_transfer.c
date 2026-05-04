@@ -163,20 +163,20 @@ void test_lxi_b(void)
 {
     uint8_t higher = 0xCA;
     uint8_t lower = 0xFE;
-    uint16_t result = ((uint16_t)higher << SHIFT_BYTE) | lower;
+    uint16_t expected = ((uint16_t)higher << SHIFT_BYTE) | lower;
 
     cpu.memory[0] = LXIB;
     cpu.memory[1] = lower;
     cpu.memory[2] = higher;
     cpu.pc = 0x0001;
 
-    TEST_ASSERT_NOT_EQUAL_HEX16(result, get_bc(&cpu));
+    TEST_ASSERT_NOT_EQUAL_HEX16(expected, get_bc(&cpu));
 
     op_lxi(&cpu);
 
     TEST_ASSERT_EQUAL_HEX8(lower, cpu.c);
     TEST_ASSERT_EQUAL_HEX8(higher, cpu.b);
-    TEST_ASSERT_EQUAL_HEX16(result, get_bc(&cpu));
+    TEST_ASSERT_EQUAL_HEX16(expected, get_bc(&cpu));
     TEST_ASSERT_EQUAL(0x0003, cpu.pc);
 }
 
@@ -223,19 +223,19 @@ void test_ldax_d(void)
 {
     uint8_t higher = 0x24;
     uint8_t lower = 0x00;
-    uint8_t result = 0xFF;
+    uint8_t expected = 0xFF;
 
     cpu.memory[0] = LDAXD;
-    mem_write(&cpu, VRAM_START, result);
+    mem_write(&cpu, VRAM_START, expected);
     cpu.d = higher;
     cpu.e = lower;
     cpu.pc = 0x0001;
 
-    TEST_ASSERT_NOT_EQUAL_HEX8(result, cpu.a);
+    TEST_ASSERT_NOT_EQUAL_HEX8(expected, cpu.a);
 
     op_ldax(&cpu);
 
-    TEST_ASSERT_EQUAL_HEX8(result, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(expected, cpu.a);
     TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
 }
 
@@ -243,19 +243,19 @@ void test_stax_b(void)
 {
     uint8_t higher = 0x24;
     uint8_t lower = 0x00;
-    uint8_t result = 0xFF;
+    uint8_t expected = 0xFF;
 
     cpu.memory[0] = STAXB;
-    cpu.a = result;
+    cpu.a = expected;
     cpu.b = higher;
     cpu.c = lower;
     cpu.pc = 0x0001;
 
-    TEST_ASSERT_NOT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
+    TEST_ASSERT_NOT_EQUAL_HEX8(expected, mem_read(&cpu, VRAM_START));
 
     op_stax(&cpu);
 
-    TEST_ASSERT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
+    TEST_ASSERT_EQUAL_HEX8(expected, mem_read(&cpu, VRAM_START));
     TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
 }
 
@@ -277,6 +277,25 @@ void test_stax_d(void)
 
     TEST_ASSERT_EQUAL_HEX8(result, mem_read(&cpu, VRAM_START));
     TEST_ASSERT_EQUAL(0x0001, cpu.pc); // Unchanged PC
+}
+
+void test_sta(void)
+{
+    uint8_t higher = 0x20;
+    uint8_t lower = 0x00;
+    uint8_t expected = 0xFF;
+
+    cpu.memory[0] = STA;
+    cpu.memory[1] = lower;
+    cpu.memory[2] = higher;
+    cpu.a = expected;
+    cpu.pc = 0x0001;
+
+    TEST_ASSERT_NOT_EQUAL_HEX8(expected, mem_read(&cpu, RAM_START));
+
+    op_sta(&cpu);
+
+    TEST_ASSERT_EQUAL_HEX8(expected, mem_read(&cpu, RAM_START));
 }
 
 // NOLINTEND(readability-magic-numbers)
@@ -312,6 +331,9 @@ int main(void)
     // STAX TESTS /////////////////////////////////////////////////////////////
     RUN_TEST(test_stax_b);
     RUN_TEST(test_stax_d);
+
+    // STA TESTS /////////////////////////////////////////////////////////////
+    RUN_TEST(test_sta);
 
     return UNITY_END();
 }
