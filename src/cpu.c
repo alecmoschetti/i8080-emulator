@@ -61,18 +61,12 @@ OP_STUB(op_adi)
 OP_STUB(op_aci)
 OP_STUB(op_sui)
 OP_STUB(op_sbi)
-OP_STUB(op_ani)
-OP_STUB(op_xri)
-OP_STUB(op_ori)
-OP_STUB(op_cpi)
 
 OP_STUB(op_hlt)
 OP_STUB(op_out)
 OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
-
-OP_STUB(op_daa)
 
 OP_STUB(op_shld)
 OP_STUB(op_lhld)
