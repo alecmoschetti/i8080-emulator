@@ -146,6 +146,17 @@ void op_lxi(struct CPUState *state)
     }
 }
 
+// Advances PC by 2 since it reads two operands
+void op_lda(struct CPUState *state)
+{
+	if (state)
+	{
+		uint16_t addr = get_addr_from_operands(state);
+		uint8_t val = mem_read(state, addr);
+		state->a = val;
+	}
+}
+
 // Does not advance PC further since it gets its operands based on the opcode.
 // Follows same decode logic reading the RP from bits 4 and 5 in the opcode.
 // Only register pairs BC and DE are used.
@@ -172,6 +183,7 @@ void op_ldax(struct CPUState *state)
     }
 }
 
+// Advances PC by 2 since it reads two operands
 void op_sta(struct CPUState *state)
 {
     if (state)
@@ -183,6 +195,9 @@ void op_sta(struct CPUState *state)
     }
 }
 
+// Does not advance PC further since it gets its operands based on the opcode.
+// Follows same decode logic reading the RP from bits 4 and 5 in the opcode.
+// Only register pairs BC and DE are used.
 void op_stax(struct CPUState *state)
 {
     if (state)
