@@ -56,7 +56,7 @@ static void op_add(struct CPUState *state, uint8_t op)
     uint16_t result = 0;
     uint16_t addend = 0;
     // Extract lower 4 bits
-    // TODO: Implement function that takes in the state and the lower 4 bites
+    // TODO: Implement function that takes in the state and the lower 4 bytes
     // of op, and returns a pointer to the corresponding register inside of
     // CPUState
     switch (op & 0x0F)
