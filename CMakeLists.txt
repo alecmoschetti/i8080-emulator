@@ -101,6 +101,7 @@ add_executable(test_disas tests/test_disas.c)
 add_executable(test_mem tests/test_mem.c)
 add_executable(test_parity tests/test_parity.c)
 add_executable(test_op_add tests/test_op_add.c)
+add_executable(test_op_adc tests/test_op_adc.c)
 add_executable(test_transfer tests/test_transfer.c)
 
 target_link_libraries(test_disas
@@ -123,6 +124,11 @@ target_link_libraries(test_op_add
     emulator_lib
 )
 
+target_link_libraries(test_op_adc
+    Unity
+    emulator_lib
+)
+
 target_link_libraries(test_transfer
     Unity
     emulator_lib
@@ -132,6 +138,7 @@ add_correct_compile_flags(test_disas)
 add_correct_compile_flags(test_mem)
 add_correct_compile_flags(test_parity)
 add_correct_compile_flags(test_op_add)
+add_correct_compile_flags(test_op_adc)
 add_correct_compile_flags(test_transfer)
 
 # Register tests with ctest
@@ -139,4 +146,5 @@ add_test(NAME test_disas COMMAND test_disas)
 add_test(NAME test_mem COMMAND test_mem)
 add_test(NAME test_parity COMMAND test_parity)
 add_test(NAME test_op_add COMMAND test_op_add)
+add_test(NAME test_op_adc COMMAND test_op_adc)
 add_test(NAME test_transfer COMMAND test_transfer)
