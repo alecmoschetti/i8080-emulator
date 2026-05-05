@@ -5,5 +5,6 @@
 
 void op_add(struct CPUState *state);
 void op_adc(struct CPUState *state);
+void op_sub(struct CPUState *state);
 
 #endif

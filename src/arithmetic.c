@@ -48,7 +48,7 @@ void op_add(struct CPUState *state)
     }
 
     result = (uint16_t)state->a + addend;
-    set_flags(state, result);
+    set_flags_add(state, result);
     state->a = result & 0xFF;
 }
 
@@ -99,7 +99,61 @@ void op_adc(struct CPUState *state)
     }
 
     result = (uint16_t)state->a + addend + carry;
-    set_flags(state, result);
+    set_flags_add(state, result);
     state->a = result & 0xFF;
+}
+
+// SUB REG
+// Subtract REG from accumulator A
+// Note about the carry flag:
+// If there is NO carry out of the high-order bit, a borrow occured and the
+// carry bit must be SET
+// Can be used to reset the carry bit and zero the accumulator
+void op_sub(struct CPUState *state)
+{
+    // Uses 16 bits to capture any carry
+    uint16_t difference = 0;
+    uint16_t subtrahend = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Extract lower 4 bits
+    // TODO: Implement function that takes in the state and the lower 4 bytes
+    // of op, and returns a pointer to the corresponding register inside of
+    // CPUState
+    switch (op & 0x0F)
+    {
+    case 0: // SUB B
+        subtrahend = state->b;
+        break;
+    case 1: // SUB C
+        subtrahend = state->c;
+        break;
+    case 2: // SUB D
+        subtrahend = state->d;
+        break;
+    case 3: // SUB E
+        subtrahend = state->e;
+        break;
+    case 4: // SUB H
+        subtrahend = state->h;
+        break;
+    case 5: // SUB L
+        subtrahend = state->l;
+        break;
+    case 6: // SUB M
+    {
+        subtrahend = get_pseudoreg_m_val(state);
+        break;
+    }
+    case 7: // SUB A (zero the accum)
+        subtrahend = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    difference = (uint16_t)state->a - subtrahend;
+    set_flags_sub(state, difference);
+    state->a = difference & 0xFF;
 }
 // NOLINTEND(readability-magic-numbers)
