@@ -37,13 +37,7 @@ void op_add(struct CPUState *state)
         break;
     case 6: // ADD M
     {
-        // TODO: Separate the "update M" functionality into a helper function
-        // H contains most significant 8 bits (must bit shift to the left)
-        // L contains the least significant 8 bits
-        uint16_t hl_reg = (uint16_t)state->h << 8 | (uint16_t)state->l;
-        // Update M
-        state->m = mem_read(state, hl_reg);
-        addend = state->m;
+        addend = get_pseudoreg_m_val(state);
         break;
     }
     case 7: // ADD A (double the accum)

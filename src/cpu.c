@@ -1,11 +1,55 @@
 #include "cpu.h"
+#include "mem.h"
 
 // Include instruction group implementations
 #include "arithmetic.h"
+#include "transfer.h"
 #include "logic.h"
 
 #include <stdio.h>
-#include <stdlib.h>
+
+/* These helper functions for getting register contents
+ * assume that the cpu state is not NULL since they are called
+ * from within other opcode handlers where presumably we are defensively
+ * checking that the cpu state is not NULL.
+ */
+
+// This helper function advances the state of PC by 2
+uint16_t get_addr_from_operands(struct CPUState *cpu)
+{
+    uint8_t lower = mem_read(cpu, cpu->pc++);
+    uint8_t higher = mem_read(cpu, cpu->pc++);
+    return ((uint16_t)higher << SHIFT_BYTE) | lower;
+}
+
+uint16_t get_bc(struct CPUState *cpu)
+{
+    return ((uint16_t)cpu->b << SHIFT_BYTE) | cpu->c;
+}
+
+uint16_t get_de(struct CPUState *cpu)
+{
+    return ((uint16_t)cpu->d << SHIFT_BYTE) | cpu->e;
+}
+
+uint16_t get_hl(struct CPUState *cpu)
+{
+    return ((uint16_t)cpu->h << SHIFT_BYTE) | cpu->l;
+}
+
+// Gets the dereferenced value pointed at by pseudo-register M
+uint8_t get_pseudoreg_m_val(struct CPUState *cpu)
+{
+    uint16_t reg_hl = get_hl(cpu);
+    return mem_read(cpu, reg_hl);
+}
+
+// Sets a value in memory pointed at by register HL.
+void set_pseudoreg_m_val(struct CPUState *cpu, uint8_t val)
+{
+    uint16_t reg_hl = get_hl(cpu);
+    mem_write(cpu, reg_hl, val);
+}
 
 typedef void (*opcode_router)(struct CPUState *state);
 static opcode_router opcode_table[256];
@@ -34,17 +78,12 @@ static void op_unknown(struct CPUState *state)
     }
 // Here are the actual stubs needed for build_opcode_table
 // Make sure to delete the STUB as you implement the corresponding function
-OP_STUB(op_lxi)
-OP_STUB(op_stax)
 OP_STUB(op_inx)
 OP_STUB(op_inr)
 OP_STUB(op_dcr)
-OP_STUB(op_mvi)
 OP_STUB(op_dad)
-OP_STUB(op_ldax)
 OP_STUB(op_dcx)
 
-OP_STUB(op_mov)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
@@ -68,13 +107,7 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_shld)
-OP_STUB(op_lhld)
-OP_STUB(op_sta)
-OP_STUB(op_lda)
-
 OP_STUB(op_xthl)
-OP_STUB(op_xchg)
 OP_STUB(op_sphl)
 OP_STUB(op_pchl)
 
@@ -399,12 +432,10 @@ void emulate(struct CPUState *state)
         init = 1;
     }
 
-    unsigned char *opcode = &state->memory[state->pc];
-    printf("Fetched opcode: %02x\n", opcode[0]);
-
-    // Fetching the opcode increments the program counter
-    state->pc++;
+    // state->pc++ increments PC after it's value is passed in
+    uint8_t opcode = mem_read(state, state->pc++);
+    printf("Fetched opcode: %02x\n", opcode);
 
     // Dispatch Table to route op-codes to execution functions.
-    opcode_table[opcode[0]](state);
+    opcode_table[opcode](state);
 }
