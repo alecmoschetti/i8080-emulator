@@ -307,7 +307,54 @@ void test_add_l(void)
     remove(TMP_ROM);
 }
 
-// TODO: Write tests for ADD M
+void test_add_m(void)
+{
+    // Test data
+    // Data will be formatted as:
+    // | Instruction | Data pointed to by HL | Data pointed to by HL | etc.
+    // Note: These are the same test values as for the above tests, but now,
+    // the addend values will be stored in memory instead of a register
+    uint8_t data[] = {0x86, 0x3C, 0x00, 0x88};
+    size_t data_size = sizeof(data);
+    long bytes_written = write_tmp_rom(data, data_size);
+
+    // Load the bytes into memory
+    long bytes_loaded = mem_load(&cpu, TMP_ROM);
+    // Make sure the data was written to memory successfully
+    TEST_ASSERT_EQUAL_MESSAGE(data_size, bytes_written,
+                              "WRITE TMP ROM FAILED!");
+    TEST_ASSERT_NOT_NULL_MESSAGE(cpu.memory, "CPU MEMORY ALLOCATION FAILED!");
+    TEST_ASSERT_TRUE(bytes_loaded);
+
+    uint8_t test_data_a[] = {0xA3, 0x00, 0x88};
+    uint8_t expected_result[] = {0xDF, 0x00, 0x10};
+    uint8_t expected_s_flag[] = {1, 0, 0};
+    uint8_t expected_z_flag[] = {0, 1, 0};
+    uint8_t expected_c_flag[] = {0, 0, 1};
+    bool expected_p_flag[] = {0, 1, 0};
+    int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
+    // Initialize H and L to point at address 0x0000 0000
+    cpu.h = 0x0000;
+    cpu.l = 0x0000;
+    for (int i = 0; i < num_tests; i++)
+    {
+        // Reset pc to test the same instruction again with new values
+        cpu.pc = 0;
+        // Each iteration, we increment L by 1 to point at the next mem location
+        cpu.l++;
+        cpu.a = test_data_a[i];
+        emulate(&cpu);
+        TEST_ASSERT_EQUAL_HEX(expected_result[i], cpu.a);
+        TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
+        TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
+        TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
+        // TODO: Test aux carry
+        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
+    }
+
+    remove(TMP_ROM);
+}
 
 void test_add_a(void)
 {
@@ -360,6 +407,7 @@ int main(void)
     RUN_TEST(test_add_e);
     RUN_TEST(test_add_h);
     RUN_TEST(test_add_l);
+    RUN_TEST(test_add_m);
     RUN_TEST(test_add_a);
 
     return UNITY_END();
