@@ -68,30 +68,30 @@ void op_adc(struct CPUState *state)
     // Extract lower 4 bits
     switch (op & 0x0F)
     {
-    case 0: // ADD B
+    case 8: // ADC B
         addend = state->b;
         break;
-    case 1: // ADD C
+    case 9: // ADC C
         addend = state->c;
         break;
-    case 2: // ADD D
+    case 0xA: // ADC D
         addend = state->d;
         break;
-    case 3: // ADD E
+    case 0xB: // ADC E
         addend = state->e;
         break;
-    case 4: // ADD H
+    case 0xC: // ADC H
         addend = state->h;
         break;
-    case 5: // ADD L
+    case 0xD: // ADC L
         addend = state->l;
         break;
-    case 6: // ADD M
+    case 0xE: // ADC M
     {
         addend = get_pseudoreg_m_val(state);
         break;
     }
-    case 7: // ADD A
+    case 0xF: // ADC A
         addend = state->a;
         break;
     default:
