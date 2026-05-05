@@ -4,6 +4,7 @@
 // Include instruction group implementations
 #include "arithmetic.h"
 #include "transfer.h"
+#include "logic.h"
 
 #include <stdio.h>
 
@@ -86,10 +87,6 @@ OP_STUB(op_dcx)
 OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
-OP_STUB(op_ana)
-OP_STUB(op_xra)
-OP_STUB(op_ora)
-OP_STUB(op_cmp)
 
 OP_STUB(op_pop)
 OP_STUB(op_push)
@@ -103,10 +100,6 @@ OP_STUB(op_adi)
 OP_STUB(op_aci)
 OP_STUB(op_sui)
 OP_STUB(op_sbi)
-OP_STUB(op_ani)
-OP_STUB(op_xri)
-OP_STUB(op_ori)
-OP_STUB(op_cpi)
 
 OP_STUB(op_hlt)
 OP_STUB(op_out)
@@ -114,14 +107,10 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_rlc)
-OP_STUB(op_rrc)
-OP_STUB(op_ral)
-OP_STUB(op_rar)
-OP_STUB(op_daa)
-OP_STUB(op_cma)
-OP_STUB(op_stc)
-OP_STUB(op_cmc)
+OP_STUB(op_shld)
+OP_STUB(op_lhld)
+OP_STUB(op_sta)
+OP_STUB(op_lda)
 
 OP_STUB(op_xthl)
 OP_STUB(op_sphl)
