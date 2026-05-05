@@ -107,11 +107,6 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_shld)
-OP_STUB(op_lhld)
-OP_STUB(op_sta)
-OP_STUB(op_lda)
-
 OP_STUB(op_xthl)
 OP_STUB(op_sphl)
 OP_STUB(op_pchl)
