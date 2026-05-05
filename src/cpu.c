@@ -84,7 +84,6 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_adc)
 OP_STUB(op_sub)
 OP_STUB(op_sbb)
 
