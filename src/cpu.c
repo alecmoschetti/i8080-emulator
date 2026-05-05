@@ -84,7 +84,6 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_sub)
 OP_STUB(op_sbb)
 
 OP_STUB(op_pop)
@@ -390,8 +389,9 @@ bool parity(uint16_t result)
     return (count % 2 == 0);
 }
 
-// This helper function sets the status flags for a calculated result
-void set_flags(struct CPUState *state, uint16_t result)
+// This helper function sets the status flags for a calculated addition-based
+// result
+void set_flags_add(struct CPUState *state, uint16_t result)
 {
     // Guard for possibility of state being a NULL pointer
     if (state)
@@ -401,8 +401,7 @@ void set_flags(struct CPUState *state, uint16_t result)
         state->flags.s = ((result & 0x80) != 0);
         // Checks if the result is 0, if so, the zero flag is set
         state->flags.z = ((result & 0xFF) == 0);
-        // Checks if result overflowed 1 bytes, if so, there was a carry
-        // TODO: Overflow check only works for ADD. Needs borrow check for SUB.
+        // Checks if result overflowed 1 byte, if so, there was a carry
         state->flags.c = (result > 0xFF);
         // TODO: Set aux carry flag. Different for ADD and SUB instructions.
         // Checks parity, if parity is even(true) set the flag bit
@@ -410,7 +409,33 @@ void set_flags(struct CPUState *state, uint16_t result)
         return;
     }
 
-    printf("set_flags: Could not set flags. CPUState pointer is NULL.\n");
+    printf("set_flags_add: Could not set flags. CPUState pointer is NULL.\n");
+}
+
+// This helper function sets the status flags for a calculated subtraction-based
+// result
+void set_flags_sub(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        // Check if bit 7 is set, if so, the result is negative and we set the
+        // sign flag
+        state->flags.s = ((result & 0x80) != 0);
+        // Checks if the result is 0, if so, the zero flag is set
+        state->flags.z = ((result & 0xFF) == 0);
+        // If there is NO carry out of the high-order bit, a borrow occurred and
+        // the carry bit must be SET
+        // If there is a carry out of the high-order bit, the carry bit must be
+        // cleared for subtraction operations
+        state->flags.c = !(result > 0xFF);
+        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
+        // Checks parity, if parity is even(true) set the flag bit
+        state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_flags_sub: Could not set flags. CPUState pointer is NULL.\n");
 }
 
 void unimplemented_instruction(struct CPUState *state)
