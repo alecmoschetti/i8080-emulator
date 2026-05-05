@@ -57,6 +57,7 @@ add_library(emulator_lib STATIC
     src/disas.c
     src/cpu.c
     src/mem.c
+    src/logic.c
     src/arithmetic.c
 )
 
