@@ -159,6 +159,7 @@ void op_sub(struct CPUState *state)
     twos_complement++;
 
     // Check if there will be an aux carry
+    // Can use same helper function since we are adding the two's complement
     bool aux_carry = aux_carry_add(state->a, twos_complement);
 
     difference = (uint16_t)state->a + twos_complement;
