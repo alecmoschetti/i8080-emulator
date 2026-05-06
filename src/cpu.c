@@ -389,9 +389,47 @@ bool parity(uint16_t result)
     return (count % 2 == 0);
 }
 
+// NOLINTBEGIN(readability-magic-numbers)
+// This function checks if an auxiliary carry occurred when adding
+// the two given operands
+// If yes, returns True, otherwise False
+bool aux_carry_add(uint8_t first_operand, uint8_t second_operand)
+{
+    // Calculate aux result and capture in a full byte to capture potential
+    // aux carry
+    uint8_t result = 0;
+
+    // Get the lower nibble of each operand
+    uint8_t first_nibble = first_operand & 0x0F;
+    uint8_t second_nibble = second_operand & 0x0F;
+
+    result = first_nibble + second_nibble;
+    // If the result overflows the lower 4 bits, there was an aux carry
+    return (result > 0x0F);
+}
+
+// This function checks if an auxiliary carry occurred when adding
+// the two given operands plus the current value of the carry flag
+// If yes, returns True, otherwise False
+bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand, uint8_t carry)
+{
+    // Calculate aux result and capture in a full byte to capture potential
+    // aux carry
+    uint8_t result = 0;
+
+    // Get the lower nibble of each operand
+    uint8_t first_nibble = first_operand & 0x0F;
+    uint8_t second_nibble = second_operand & 0x0F;
+
+    result = first_nibble + second_nibble + carry;
+    // If the result overflows the lower 4 bits, there was an aux carry
+    return (result > 0x0F);
+}
+// NOLINTEND(readability-magic-numbers)
+
 // This helper function sets the status flags for a calculated addition-based
 // result
-void set_flags_add(struct CPUState *state, uint16_t result)
+void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry)
 {
     // Guard for possibility of state being a NULL pointer
     if (state)
@@ -403,7 +441,8 @@ void set_flags_add(struct CPUState *state, uint16_t result)
         state->flags.z = ((result & 0xFF) == 0);
         // Checks if result overflowed 1 byte, if so, there was a carry
         state->flags.c = (result > 0xFF);
-        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
+        // Sets the aux carry flag
+        state->flags.ac = aux_carry;
         // Checks parity, if parity is even(true) set the flag bit
         state->flags.p = parity(result);
         return;

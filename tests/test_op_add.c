@@ -76,6 +76,7 @@ void test_add_b(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -89,8 +90,7 @@ void test_add_b(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -118,6 +118,7 @@ void test_add_c(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -131,8 +132,7 @@ void test_add_c(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -160,6 +160,7 @@ void test_add_d(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -173,8 +174,7 @@ void test_add_d(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -202,6 +202,7 @@ void test_add_e(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -215,8 +216,7 @@ void test_add_e(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -244,6 +244,7 @@ void test_add_h(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -257,8 +258,7 @@ void test_add_h(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -286,6 +286,7 @@ void test_add_l(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -299,8 +300,7 @@ void test_add_l(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -331,6 +331,7 @@ void test_add_m(void)
     uint8_t expected_s_flag[] = {1, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     // Initialize H and L to point at address 0x0000 0000
@@ -348,8 +349,7 @@ void test_add_m(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
@@ -376,6 +376,7 @@ void test_add_a(void)
     uint8_t expected_s_flag[] = {0, 0, 0};
     uint8_t expected_z_flag[] = {0, 1, 0};
     uint8_t expected_c_flag[] = {1, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
     for (int i = 0; i < num_tests; i++)
@@ -388,8 +389,7 @@ void test_add_a(void)
         TEST_ASSERT_EQUAL(expected_s_flag[i], cpu.flags.s);
         TEST_ASSERT_EQUAL(expected_z_flag[i], cpu.flags.z);
         TEST_ASSERT_EQUAL(expected_c_flag[i], cpu.flags.c);
-        // TODO: Test aux carry
-        // TODO: Add more test cases
+        TEST_ASSERT_EQUAL(expected_ac_flag[i], cpu.flags.ac);
         TEST_ASSERT_EQUAL(expected_p_flag[i], cpu.flags.p);
     }
 
