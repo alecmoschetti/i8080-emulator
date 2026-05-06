@@ -16,10 +16,9 @@ static struct CPUState cpu;
 // NOLINTBEGIN(readability-magic-numbers)
 void setUp()
 {
-    // Reset all CPU fields, including memory
+    // Reset CPU fields
     memset(&cpu, 0, sizeof(cpu));
     cpu.memory = (uint8_t *)malloc(TOTAL_MEM);
-    // allocates memory for cpu and zero's the state.
     memset(cpu.memory, 0, TOTAL_MEM);
 }
 
@@ -245,7 +244,7 @@ void test_adc_m(void)
     uint8_t expected_ac_flag[] = {0, 0, 1};
     bool expected_p_flag[] = {0, 1, 0};
     int num_tests = sizeof(test_data_a) / sizeof(test_data_a[0]);
-    // Initialize H and L to point at address 0x0000 0000
+    // Initialize H and L to point at address RAM_START 0x2000
     cpu.h = 0x20;
     cpu.l = 0x00;
     for (int i = 0; i < num_tests; i++)
