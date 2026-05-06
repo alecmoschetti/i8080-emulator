@@ -39,8 +39,9 @@ bool parity(uint16_t result);
 bool aux_carry_add(uint8_t first_operand, uint8_t second_operand);
 bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand,
                    uint8_t carry);
+bool aux_carry_sub(uint8_t first_operand, uint8_t second_operand);
 void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry);
-void set_flags_sub(struct CPUState *state, uint16_t result);
+void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry);
 void unimplemented_instruction(struct CPUState *state);
 void emulate(struct CPUState *state);
 
