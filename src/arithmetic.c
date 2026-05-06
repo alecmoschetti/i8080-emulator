@@ -47,8 +47,10 @@ void op_add(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_add(state->a, addend);
     result = (uint16_t)state->a + addend;
-    set_flags_add(state, result);
+    set_flags_add(state, result, aux_carry);
     state->a = result & 0xFF;
 }
 
@@ -98,8 +100,10 @@ void op_adc(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_adc(state->a, addend, carry);
     result = (uint16_t)state->a + addend + carry;
-    set_flags_add(state, result);
+    set_flags_add(state, result, aux_carry);
     state->a = result & 0xFF;
 }
 
