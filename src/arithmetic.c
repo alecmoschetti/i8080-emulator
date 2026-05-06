@@ -121,9 +121,6 @@ void op_sub(struct CPUState *state)
     // Get opcode to determine REG
     uint8_t op = mem_read(state, state->pc - 1);
     // Extract lower 4 bits
-    // TODO: Implement function that takes in the state and the lower 4 bytes
-    // of op, and returns a pointer to the corresponding register inside of
-    // CPUState
     switch (op & 0x0F)
     {
     case 0: // SUB B
@@ -156,8 +153,16 @@ void op_sub(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
-    difference = (uint16_t)state->a - subtrahend;
-    set_flags_sub(state, difference);
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_sub(state->a, subtrahend);
+
+    // Use two's complement arithmetic to compute the difference
+    // Bit-wise negate the subtrahend
+    // Add 1
+    uint8_t twos_complement = ~subtrahend;
+    twos_complement++;
+    difference = (uint16_t)state->a + subtrahend;
+    set_flags_sub(state, difference, aux_carry);
     state->a = difference & 0xFF;
 }
 // NOLINTEND(readability-magic-numbers)
