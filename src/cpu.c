@@ -425,28 +425,6 @@ bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand, uint8_t carry)
     // If the result overflows the lower 4 bits, there was an aux carry
     return (result > 0x0F);
 }
-
-// This function checks if an auxiliary carry occurred when subtracting
-// the two given operands
-// If yes, returns True, otherwise False
-bool aux_carry_sub(uint8_t first_operand, uint8_t second_operand)
-{
-    // Calculate aux result and capture in a full byte to capture potential
-    // aux carry
-    uint8_t result = 0;
-
-    // Get the lower nibble of each operand
-    uint8_t first_nibble = first_operand & 0x0F;
-    uint8_t second_nibble = second_operand & 0x0F;
-
-    // Produce two's complement of second nibble
-    uint8_t twos_complement = ~second_nibble; // Bit-wise negate
-    twos_complement++;                        // Add 1
-
-    result = first_nibble + twos_complement;
-    // If the result overflows the lower 4 bits, there was an aux carry
-    return (result > 0x0F);
-}
 // NOLINTEND(readability-magic-numbers)
 
 // This helper function sets the status flags for a calculated addition-based
@@ -489,7 +467,7 @@ void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry)
         // the carry bit must be SET
         // If there is a carry out of the high-order bit, the carry bit must be
         // cleared for subtraction operations
-        state->flags.c = !(result > 0xFF);
+        state->flags.c = (result <= 0xFF);
         // Update aux carry flag
         state->flags.ac = aux_carry;
         // Checks parity, if parity is even(true) set the flag bit

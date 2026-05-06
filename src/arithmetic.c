@@ -153,15 +153,15 @@ void op_sub(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
-    // Check if there will be an aux carry
-    bool aux_carry = aux_carry_sub(state->a, subtrahend);
-
     // Use two's complement arithmetic to compute the difference
-    // Bit-wise negate the subtrahend
-    // Add 1
+    // Bit-wise negate the subtrahend and add 1
     uint8_t twos_complement = ~subtrahend;
     twos_complement++;
-    difference = (uint16_t)state->a + subtrahend;
+
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_add(state->a, twos_complement);
+
+    difference = (uint16_t)state->a + twos_complement;
     set_flags_sub(state, difference, aux_carry);
     state->a = difference & 0xFF;
 }
