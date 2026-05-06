@@ -166,4 +166,71 @@ void op_sub(struct CPUState *state)
     set_flags_sub(state, difference, aux_carry);
     state->a = difference & 0xFF;
 }
+
+// SBB REG
+// Subtract REG from accumulator A with borrow
+// The carry bit is internally added to REG which is then subtracted from A
+// Steps:
+// Compute REG + borrow (carry flag)
+// Compute two's complement of the resulting value
+// Add the two's complement to the accumulator A
+// Carry and aux carry flags are set the same as for SUB REG
+void op_sbb(struct CPUState *state)
+{
+    // Uses 16 bits to capture any carry
+    uint16_t difference = 0;
+    uint16_t subtrahend = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Get current value of the carry flag (considered a borrow here)
+    uint8_t borrow = state->flags.c;
+    // Extract lower 4 bits
+    switch (op & 0x0F)
+    {
+    case 8: // SBB B
+        subtrahend = state->b;
+        break;
+    case 9: // SBB C
+        subtrahend = state->c;
+        break;
+    case 0xA: // SBB D
+        subtrahend = state->d;
+        break;
+    case 0xB: // SBB E
+        subtrahend = state->e;
+        break;
+    case 0xC: // SBB H
+        subtrahend = state->h;
+        break;
+    case 0xD: // SBB L
+        subtrahend = state->l;
+        break;
+    case 0xE: // SBB M
+    {
+        subtrahend = get_pseudoreg_m_val(state);
+        break;
+    }
+    case 0xF: // SBB A
+        subtrahend = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Add borrow to subtrahend
+    subtrahend = subtrahend + borrow;
+
+    // Use two's complement arithmetic to compute the difference
+    // Bit-wise negate the subtrahend and add 1
+    uint8_t twos_complement = ~subtrahend;
+    twos_complement++;
+
+    // Check if there will be an aux carry
+    // Can use same helper function since we are adding the two's complement
+    bool aux_carry = aux_carry_add(state->a, twos_complement);
+
+    difference = (uint16_t)state->a + twos_complement;
+    set_flags_sub(state, difference, aux_carry);
+    state->a = difference & 0xFF;
+}
 // NOLINTEND(readability-magic-numbers)
