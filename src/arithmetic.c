@@ -454,9 +454,45 @@ void op_dcr(struct CPUState *state)
 }
 
 // DAD
+// Double Add - The 16-bit number in the specified register pair is added to
+// the 16-bit number held in the HL registers
+// The result replaces the contents of HL registers
+// Possible register pair operands are: B(C), D(E), H(L), and SP
+// Only affects the Carry flag
 void op_dad(struct CPUState *state)
 {
-    // Implementation here
+    uint16_t addend = 0;
+    // Get opcode to determine the register pair
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Extract upper 4 bits
+    switch (op & 0xF0)
+    {
+    case 0x00: // DAD B(C)
+        // Combine registers into one register pair
+        addend = (uint16_t)state->b << 8 | (uint16_t)state->c;
+        break;
+    case 0x10: // DAD D(E)
+        addend = (uint16_t)state->d << 8 | (uint16_t)state->e;
+        break;
+    case 0x20: // DAD H(L) - double HL
+        addend = (uint16_t)state->h << 8 | (uint16_t)state->l;
+        break;
+    case 0x30: // DAD SP
+        addend = state->sp;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Get value of HL
+    uint16_t hl_reg_pair = (uint16_t)state->h << 8 | (uint16_t)state->l;
+    // Uses 32 bits to capture any carry
+    uint32_t sum = (uint32_t)hl_reg_pair + (uint32_t)addend;
+    // Set carry flag if the result overflowed 2 bytes
+    state->flags.c = (sum > 0xFFFF);
+    // Store upper byte in H, lower byte in L
+    state->h = (sum & 0xFF00) >> 8;
+    state->l = sum & 0x00FF;
 }
 
 // ADI
