@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-bool condition_is_true(uint8_t opcode, CPUState *state)
+bool condition_is_true(uint8_t opcode, struct CPUState *state)
 {
     uint8_t is_unconditional = opcode & 0x01;
         if (is_unconditional) {
@@ -34,6 +34,7 @@ bool condition_is_true(uint8_t opcode, CPUState *state)
         default:
             // Code should never get here, but makes the linter happy
             return false;
+        }
 }
 
 // Return operations.  Analyses the ccc code and the conditional flag
