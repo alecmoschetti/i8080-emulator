@@ -95,50 +95,59 @@ void op_rar(struct CPUState *state)
 
 // ANA: Logical AND Reg or Mem with Accumulator
 // The result is stored in the Accumulator.
-// The carry bit is cleared, aux carry is set.
+// The carry bit is cleared, aux carry is set to the OR'ing of bits 3 of acc and
+// the other operand.
 void op_ana(struct CPUState *state)
 {
     uint8_t opcode = mem_read(state, state->pc - 1);
     uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
 
+    // capture the accumulator and the operand explicitly to enable AC behavior
+    uint8_t acc = state->a;
+    uint8_t operand;
+
     // Switch for the 8 cases of ANA:
     switch (reg)
     {
     case 0: // ANA B
-        state->a = state->b & state->a;
+        operand = state->b;
         break;
     case 1: // ANA C
-        state->a = state->c & state->a;
+        operand = state->c;
         break;
     case 2: // ANA D
-        state->a = state->d & state->a;
+        operand = state->d;
         break;
     case 3: // ANA E
-        state->a = state->e & state->a;
+        operand = state->e;
         break;
     case 4: // ANA H
-        state->a = state->h & state->a;
+        operand = state->h;
         break;
     case 5: // ANA L
-        state->a = state->l & state->a;
+        operand = state->l;
         break;
     case 6: // ANA M
     {
-        uint8_t value = get_pseudoreg_m_val(state);
-        state->a = value & state->a;
+        operand = get_pseudoreg_m_val(state);
         break;
     }
     case 7: // ANA A: A & A = A; nothing changes.
+        operand = acc;
         break;
     default:
         unimplemented_instruction(state);
+        return;
     }
 
-    // Set flags, then clear Carry.
-    // Currently setting AC  *** MAY NOT NEED TO IF THE ORIGINAL FUNCTION
-    // EVENTUALLY DOES SO ***
+    // perform the ANDing
+    state->a = acc & operand;
+
+    // Set flags (CY and AC will be adjusted later)
     set_flags(state, (uint16_t)state->a);
-    state->flags.ac = 1;
+
+    // clear CY and compute AC
+    state->flags.ac = ((acc | operand) & 0x08) != 0;
     state->flags.c = 0;
 }
 
