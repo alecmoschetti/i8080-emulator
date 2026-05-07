@@ -411,6 +411,8 @@ bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand, uint8_t carry)
 // NOLINTEND(readability-magic-numbers)
 
 // Helper functions to set individual flags
+// Note: These all still contain the NULL ptr guard since they may be called
+// individually by certain instructions
 // Takes a current CPU state and calculation result
 // Sets the sign flag if result is negative
 // Clears the sign flag if result is non-negative

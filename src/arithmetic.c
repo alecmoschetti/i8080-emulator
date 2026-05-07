@@ -310,19 +310,82 @@ void op_dcx(struct CPUState *state)
         state->l = hl_reg_pair & 0x00FF;
         break;
     case 0x30: // DCX SP
-        printf("Starting sp: %04x", state->sp);
         state->sp--;
-        printf("Resulting sp: %04x", state->sp);
         break;
     default:
         unimplemented_instruction(state);
     }
 }
 
-// INR
+// INR REG
+// Increments REG by 1
+// Affects Zero, Sign, Parity, and Aux Carry flags
+// Does NOT affect the carry flag
 void op_inr(struct CPUState *state)
 {
-    // Implementation here
+    uint8_t reg_val = 0;
+    uint8_t sum = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    switch (op)
+    {
+    case 0x04: // INR B
+        reg_val = state->b;
+        printf("Register B before increment: %02x\n", reg_val);
+        state->b++;
+        sum = state->b;
+        printf("Register B after increment: %02x\n", state->b);
+        printf("Sum: %02x\n", sum);
+        break;
+    case 0x0C: // INR C
+        reg_val = state->c;
+        state->c++;
+        sum = state->c;
+        break;
+    case 0x14: // INR D
+        reg_val = state->d;
+        state->d++;
+        sum = state->d;
+        break;
+    case 0x1C: // INR E
+        reg_val = state->e;
+        state->e++;
+        sum = state->e;
+        break;
+    case 0x24: // INR H
+        reg_val = state->h;
+        state->h++;
+        sum = state->h;
+        break;
+    case 0x2C: // INR L
+        reg_val = state->l;
+        state->l++;
+        sum = state->l;
+        break;
+    case 0x34: // INR M
+    {
+        reg_val = get_pseudoreg_m_val(state);
+        sum = reg_val + 1;
+        set_pseudoreg_m_val(state, sum);
+        break;
+    }
+    case 0x3C: // INR A
+        reg_val = state->a;
+        state->a++;
+        sum = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_add(reg_val, 1);
+    // Update zero, sign, parity, and aux carry flags
+    // This instruction does NOT change the carry flag
+    set_sign_flag(state, sum);
+    set_zero_flag(state, sum);
+    set_aux_carry_flag(state, aux_carry);
+    set_parity_flag(state, sum);
 }
 
 // DCR
