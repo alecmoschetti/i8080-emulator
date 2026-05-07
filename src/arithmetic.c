@@ -519,10 +519,30 @@ void op_adi(struct CPUState *state)
     state->pc++;
 }
 
-// ACI
+// ACI IMM8
+// Add 1-byte sized immediate to accumulator A plus the contents of the carry
+// bit
+// Affects all flags
 void op_aci(struct CPUState *state)
 {
-    // Implementation here
+    // Read the immediate value from memory
+    uint16_t addend = mem_read(state, state->pc);
+    uint8_t carry = state->flags.c;
+
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_adc(state->a, addend, carry);
+
+    // Use 16 bits to capture any carry out
+    uint16_t sum = (uint16_t)state->a + addend + carry;
+
+    // Update the flags
+    set_flags_add(state, sum, aux_carry);
+
+    // Store the sum in A
+    state->a = sum & 0xFF;
+
+    // This is a 2-byte instruction, increment pc
+    state->pc++;
 }
 
 // SUI
