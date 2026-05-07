@@ -384,10 +384,73 @@ void op_inr(struct CPUState *state)
     set_parity_flag(state, sum);
 }
 
-// DCR
+// DCR REG
+// Decrements REG by 1
+// Affects Zero, Sign, Parity, and Aux Carry flags
+// Does NOT affect the carry flag
 void op_dcr(struct CPUState *state)
 {
-    // Implementation here
+    uint8_t reg_val = 0;
+    uint8_t difference = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    switch (op)
+    {
+    case 0x05: // DCR B
+        reg_val = state->b;
+        state->b--;
+        difference = state->b;
+        break;
+    case 0x0D: // DCR C
+        reg_val = state->c;
+        state->c--;
+        difference = state->c;
+        break;
+    case 0x15: // DCR D
+        reg_val = state->d;
+        state->d--;
+        difference = state->d;
+        break;
+    case 0x1D: // DCR E
+        reg_val = state->e;
+        state->e--;
+        difference = state->e;
+        break;
+    case 0x25: // DCR H
+        reg_val = state->h;
+        state->h--;
+        difference = state->h;
+        break;
+    case 0x2D: // DCR L
+        reg_val = state->l;
+        state->l--;
+        difference = state->l;
+        break;
+    case 0x35: // DCR M
+    {
+        reg_val = get_pseudoreg_m_val(state);
+        difference = reg_val - 1;
+        set_pseudoreg_m_val(state, difference);
+        break;
+    }
+    case 0x3D: // DCR A
+        reg_val = state->a;
+        state->a--;
+        difference = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Check if there will be an aux carry
+    // Pass in the twos complement of 1 as second operand
+    bool aux_carry = aux_carry_add(reg_val, 0xFF);
+    // Update zero, sign, parity, and aux carry flags
+    // This instruction does NOT change the carry flag
+    set_sign_flag(state, difference);
+    set_zero_flag(state, difference);
+    set_aux_carry_flag(state, aux_carry);
+    set_parity_flag(state, difference);
 }
 
 // DAD
