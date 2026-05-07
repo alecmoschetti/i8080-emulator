@@ -81,19 +81,15 @@ static void op_unknown(struct CPUState *state)
     {                                                                          \
         unimplemented_instruction(state);                                      \
     }
+
 // Here are the actual stubs needed for build_opcode_table
 // Make sure to delete the STUB as you implement the corresponding function
-OP_STUB(op_inx)
-OP_STUB(op_inr)
-OP_STUB(op_dcr)
-OP_STUB(op_dad)
-OP_STUB(op_dcx)
-
-OP_STUB(op_adi)
-OP_STUB(op_aci)
-OP_STUB(op_sui)
-OP_STUB(op_sbi)
-
+OP_STUB(op_cnc)
+OP_STUB(op_cpo)
+OP_STUB(op_cp)
+OP_STUB(op_cc)
+OP_STUB(op_cpe)
+OP_STUB(op_cm)
 // End of stubbing and resumption of real code again
 
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
