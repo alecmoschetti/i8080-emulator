@@ -102,6 +102,7 @@ add_executable(test_mem tests/test_mem.c)
 add_executable(test_parity tests/test_parity.c)
 add_executable(test_arithmetic_instructions tests/test_arithmetic_instructions.c)
 add_executable(test_transfer tests/test_transfer.c)
+add_executable(test_logic tests/test_logic.c)
 
 target_link_libraries(test_disas
     Unity
@@ -128,11 +129,17 @@ target_link_libraries(test_transfer
     emulator_lib
 )
 
+target_link_libraries(test_logic
+    Unity
+    emulator_lib
+)
+
 add_correct_compile_flags(test_disas)
 add_correct_compile_flags(test_mem)
 add_correct_compile_flags(test_parity)
 add_correct_compile_flags(test_arithmetic_instructions)
 add_correct_compile_flags(test_transfer)
+add_correct_compile_flags(test_logic)
 
 # Register tests with ctest
 add_test(NAME test_disas COMMAND test_disas)
@@ -140,3 +147,4 @@ add_test(NAME test_mem COMMAND test_mem)
 add_test(NAME test_parity COMMAND test_parity)
 add_test(NAME test_arithmetic_instructions COMMAND test_arithmetic_instructions)
 add_test(NAME test_transfer COMMAND test_transfer)
+add_test(NAME test_logic COMMAND test_logic)
