@@ -1,5 +1,6 @@
 #include "arithmetic.h"
 #include "mem.h"
+#include <stdio.h>
 
 // NOLINTBEGIN(readability-magic-numbers)
 // ADD REG
