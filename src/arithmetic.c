@@ -1,6 +1,5 @@
 #include "arithmetic.h"
 #include "mem.h"
-#include <stdio.h>
 
 // NOLINTBEGIN(readability-magic-numbers)
 // ADD REG
@@ -331,11 +330,8 @@ void op_inr(struct CPUState *state)
     {
     case 0x04: // INR B
         reg_val = state->b;
-        printf("Register B before increment: %02x\n", reg_val);
         state->b++;
         sum = state->b;
-        printf("Register B after increment: %02x\n", state->b);
-        printf("Sum: %02x\n", sum);
         break;
     case 0x0C: // INR C
         reg_val = state->c;
