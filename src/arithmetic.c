@@ -233,4 +233,57 @@ void op_sbb(struct CPUState *state)
     set_flags_sub(state, difference, aux_carry);
     state->a = difference & 0xFF;
 }
+
+// INX
+void op_inx(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// INR
+void op_inr(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// DCR
+void op_dcr(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// DAD
+void op_dad(struct CPUState *state)
+{
+    // Implementation here
+}
+
+void op_dcx(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// ADI
+void op_adi(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// ACI
+void op_aci(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// SUI
+void op_sui(struct CPUState *state)
+{
+    // Implementation here
+}
+
+// SBI
+void op_sbi(struct CPUState *state)
+{
+    // Implementation here
+}
 // NOLINTEND(readability-magic-numbers)
