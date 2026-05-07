@@ -234,10 +234,45 @@ void op_sbb(struct CPUState *state)
     state->a = difference & 0xFF;
 }
 
-// INX
+// INX REG
+// Increment Register Pair
+// Increments the 16-bit number held in the specified register pair by 1
+// Possible register pair operands are: B(C), D(E), H(L), and SP
+// Does not affect condition flags
 void op_inx(struct CPUState *state)
 {
-    // Implementation here
+    // Get opcode to determine the register pair
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Extract upper 4 bits
+    switch (op & 0xF0)
+    {
+    case 0x00: // INX B(C)
+        // Combine registers into one register pair
+        uint16_t bc_reg_pair = (uint16_t)state->b << 8 | (uint16_t)state->c;
+        // Increment the value
+        bc_reg_pair++;
+        // Store results back in the original registers
+        state->b = (bc_reg_pair & 0xFF00) >> 8;
+        state->c = bc_reg_pair & 0x00FF;
+        break;
+    case 0x10: // INX D(E)
+        uint16_t de_reg_pair = (uint16_t)state->d << 8 | (uint16_t)state->e;
+        de_reg_pair++;
+        state->d = (de_reg_pair & 0xFF00) >> 8;
+        state->e = de_reg_pair & 0x00FF;
+        break;
+    case 0x20: // INX H(L)
+        uint16_t hl_reg_pair = (uint16_t)state->h << 8 | (uint16_t)state->l;
+        hl_reg_pair++;
+        state->h = (hl_reg_pair & 0xFF00) >> 8;
+        state->l = hl_reg_pair & 0x00FF;
+        break;
+    case 0x30: // INX SP
+        state->sp++;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
 }
 
 // INR
