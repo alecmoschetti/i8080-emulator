@@ -571,9 +571,33 @@ void op_sui(struct CPUState *state)
     state->pc++;
 }
 
-// SBI
+// SBI IMM8
+// The carry bit is internally added to the byte of the immediate value
+// This sum is then subtracted from accumulator A
+// Affects all flags
 void op_sbi(struct CPUState *state)
 {
-    // Implementation here
+    // Read the immediate value from memory
+    uint8_t subtrahend = mem_read(state, state->pc);
+    // Add current value of the carry bit
+    subtrahend += state->flags.c;
+
+    uint8_t twos_complement = ~subtrahend;
+    twos_complement++;
+
+    // Check if there will be an aux carry, works same as for ADI
+    bool aux_carry = aux_carry_add(state->a, twos_complement);
+
+    // Use 16 bits to capture any carry out
+    uint16_t difference = (uint16_t)state->a + twos_complement;
+
+    // Update the flags
+    set_flags_sub(state, difference, aux_carry);
+
+    // Store the difference in A
+    state->a = difference & 0xFF;
+
+    // This is a 2-byte instruction, increment pc
+    state->pc++;
 }
 // NOLINTEND(readability-magic-numbers)
