@@ -86,9 +86,22 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_rst)
-OP_STUB(op_call)
-OP_STUB(op_jump)
+OP_STUB(op_mov)
+OP_STUB(op_add)
+OP_STUB(op_adc)
+OP_STUB(op_sub)
+OP_STUB(op_sbb)
+OP_STUB(op_ana)
+OP_STUB(op_xra)
+OP_STUB(op_ora)
+OP_STUB(op_cmp)
+
+OP_STUB(op_pop)
+OP_STUB(op_push)
+// OP_STUB(op_rst) No longer needed
+
+// OP_STUB(op_call) No longer needed
+// OP_STUB(op_jump) No longer needed
 // OP_STUB(op_return) No longer needed
 
 OP_STUB(op_adi)
@@ -102,14 +115,24 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_pchl)
+OP_STUB(op_rlc)
+OP_STUB(op_rrc)
+OP_STUB(op_ral)
+OP_STUB(op_rar)
+OP_STUB(op_daa)
+OP_STUB(op_cma)
+OP_STUB(op_stc)
+OP_STUB(op_cmc)
 
-OP_STUB(op_cnc)
-OP_STUB(op_cpo)
-OP_STUB(op_cp)
-OP_STUB(op_cc)
-OP_STUB(op_cpe)
-OP_STUB(op_cm)
+OP_STUB(op_shld)
+OP_STUB(op_lhld)
+OP_STUB(op_sta)
+OP_STUB(op_lda)
+
+OP_STUB(op_xthl)
+OP_STUB(op_xchg)
+OP_STUB(op_sphl)
+// OP_STUB(op_pchl) No longer needed
 
 // End of stubbing and resumption of real code again
 
