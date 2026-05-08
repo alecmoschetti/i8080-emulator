@@ -132,7 +132,7 @@ void op_ana(struct CPUState *state)
         operand = get_pseudoreg_m_val(state);
         break;
     }
-    case 7: // ANA A: A & A = A; nothing changes.
+    case 7: // ANA A
         operand = acc;
         break;
     default:
