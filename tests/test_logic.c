@@ -572,6 +572,164 @@ void test_ora_m_msb1(void)
 }
 
 /*------------------------------------------------------------*/
+//  CMP Operand contents are subtracted from accumulator. Accumulator
+//    remains unchanged. Flags are set as the result of the
+//    subtraction.
+/*------------------------------------------------------------*/
+
+// Test 1: Operand is B. A=0x55 (0101 0101b). B=0x01 (0001 0001b).
+//  Result (unstored) is 0x44 (0100 0100b). A and B should remain
+//  unchanged. CY and AC will start set but should and up cleared
+//  (no borrow). P should start set and remain set. Z and S should
+//  start cleared and stay cleared.
+//      Tests: Registers not affected; PC unchanged; CY and AC clearing;
+//        P, Z, S not arbitrarily changed.
+void test_cmp_b(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x55;
+    cpu.b = 0x01;
+    cpu.memory[0] = 0xB8; // opcode for CMP B
+    op_cmp(&cpu);
+    TEST_ASSERT_EQUAL(1, cpu.pc);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(0x55, cpu.a);
+    TEST_ASSERT_EQUAL(0x01, cpu.b);
+}
+
+// Test 2: Operand is A. Result should be 0 (A - A). A = 0x80.
+//  S starts set and is cleared. Z starts cleared and is set. P starts
+//  set and remains set. AC and CY will start cleared, should remain
+//  cleared (no borrow).
+//      Tests: CMP A with self; zero result; P, S clearing; Z setting.
+void test_cmp_a(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 1;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x80;
+    cpu.memory[0] = 0xBF; // opcode for CMP A
+    op_cmp(&cpu);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(1, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 3: Operand is E. A=0x51 (0101 0001b). E=0x11 (0001 0001b).
+//  A is larger than operand. Result (unstored) = 0x40 (0100 0000b).
+//  P start cleared and should be set. Z, S start cleared and should stay
+//  cleared. AC and CY will start set and should be cleared (no borrow)
+//      Tests: P setting; Z/S not arbitrarily changed; clearing AC/CY;
+//        A larger than operand (no nibble or byte borrow); register operand
+void test_cmp_e_noborrow(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x51;
+    cpu.e = 0x11;
+    cpu.memory[0] = 0xBB; // opcode for CMP E
+    op_cmp(&cpu);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 4: Operand is H. A=0x18 (0001 1000b). H=0x09 (0000 1001b).
+//  Result (unstored) shoudl be 0x09 (000 1001b) AC borrow without
+//  full borrow. CY and AC will start cleared; computation should
+//  leave CY cleared but set AC. S, Z should start cleared,
+//  remain cleared. P should start set, remain set.
+//      Tests: AC borrow without full borrow; Unpairing of AC and CY.
+void test_cmp_h_ac_not_cy(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x18;
+    cpu.h = 0x09;
+    cpu.memory[0] = 0xBC; // opcode for CMP H
+    op_cmp(&cpu);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(1, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 5: Operand is L. A=0x20 (0010 0000b). L=0x30 (0011 0000b).
+//  Result (unstored) is 0xF0 (1000 0000b). CY, S start cleared and
+//  become set. AC, P, Z start cleared and stay cleared.
+//      Tests: Full borrow but no AC borrow; A < operand; setting
+//          CY and S; unpairing of AC and CY.
+void test_cmp_l_cy_not_ac(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x20;
+    cpu.l = 0x30;
+    cpu.memory[0] = 0xBD; // opcode for CMP L
+    op_cmp(&cpu);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(0, cpu.flags.p);
+}
+
+// Test 6: Operand is M. A=0x00 (0000 0000b). Memory = 0x01 (0000 0000b).
+//  Result (unstored) is 0xFF (1111 1111b). S, C, AC start cleared, become set.
+//  P starts cleared, stays cleared. Z starts set, becomes cleared.
+//      Tests: Clearing of Z; both full and AC borrow; A < operand;
+//          setting of S.
+void test_cmp_m_cy_and_ac(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 1;
+    cpu.flags.p = 0;
+    cpu.a = 0x00;
+    cpu.h = 0x20;
+    cpu.l = 0x00;
+    cpu.memory[0x2000] = 0x01;
+    cpu.memory[0] = 0xBE; // opcode for CMP M
+    op_cmp(&cpu);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(1, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(0, cpu.flags.p);
+}
+
+/*------------------------------------------------------------*/
 // MAIN
 /*------------------------------------------------------------*/
 
@@ -617,6 +775,13 @@ int main(void)
     RUN_TEST(test_ora_c_zeroresult);
     RUN_TEST(test_ora_h_nonoverlapping);
     RUN_TEST(test_ora_m_msb1);
+
+    RUN_TEST(test_cmp_b);
+    RUN_TEST(test_cmp_a);
+    RUN_TEST(test_cmp_e_noborrow);
+    RUN_TEST(test_cmp_h_ac_not_cy);
+    RUN_TEST(test_cmp_l_cy_not_ac);
+    RUN_TEST(test_cmp_m_cy_and_ac);
 
     return UNITY_END();
 }
