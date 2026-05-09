@@ -60,6 +60,7 @@ add_library(emulator_lib STATIC
     src/logic.c
     src/arithmetic.c
     src/transfer.c
+    src/control.c
 )
 
 # Set the include directory as a public interface for dependencies
