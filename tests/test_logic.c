@@ -490,7 +490,7 @@ void test_ora_b0(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
     TEST_ASSERT_EQUAL(1, cpu.flags.p);
-    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x6A, cpu.a);
 }
 
 // Test 3: Zero result. Operand is C. C=A=0x00. Result is 0x00.
@@ -515,7 +515,7 @@ void test_ora_c_zeroresult(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
     TEST_ASSERT_EQUAL(1, cpu.flags.z);
     TEST_ASSERT_EQUAL(1, cpu.flags.p);
-    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x00, cpu.a);
 }
 
 // Test 4: Operand is H.  A=0x50 (0101 0000b). H=0x0A (0000 1010b).
@@ -540,7 +540,7 @@ void test_ora_h_nonoverlapping(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
     TEST_ASSERT_EQUAL(1, cpu.flags.p);
-    TEST_ASSERT_EQUAL(0x5A, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x5A, cpu.a);
 }
 
 // Test 5: Operand is M. A=0x01 (0000 0001b). Memory = 0x80 (1000 0000b).
@@ -568,7 +568,7 @@ void test_ora_m_msb1(void)
     TEST_ASSERT_EQUAL(1, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
     TEST_ASSERT_EQUAL(1, cpu.flags.p);
-    TEST_ASSERT_EQUAL(0x81, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x81, cpu.a);
 }
 
 /*------------------------------------------------------------*/
@@ -602,8 +602,8 @@ void test_cmp_b(void)
     TEST_ASSERT_EQUAL(1, cpu.flags.p);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
-    TEST_ASSERT_EQUAL(0x55, cpu.a);
-    TEST_ASSERT_EQUAL(0x11, cpu.b);
+    TEST_ASSERT_EQUAL_HEX8(0x55, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x11, cpu.b);
 }
 
 // Test 2: Operand is A. Result should be 0 (A - A). A = 0x80.
@@ -754,7 +754,7 @@ void test_ani_identity(void)
     cpu.memory[1] = 0xFF;
     op_ani(&cpu);
     TEST_ASSERT_EQUAL(2, cpu.pc);
-    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x6A, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(1, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -779,7 +779,7 @@ void test_ani_0(void)
     cpu.a = 0x62;
     cpu.memory[1] = 0x00;
     op_ani(&cpu);
-    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x00, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -803,7 +803,7 @@ void test_ani_80(void)
     cpu.a = 0xF0;
     cpu.memory[1] = 0x80;
     op_ani(&cpu);
-    TEST_ASSERT_EQUAL(0x80, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x80, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(1, cpu.flags.s);
@@ -834,7 +834,7 @@ void test_ori_imm0(void)
     cpu.memory[1] = 0x00;
     op_ori(&cpu);
     TEST_ASSERT_EQUAL(2, cpu.pc);
-    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x6A, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -857,7 +857,7 @@ void test_ori_immFF(void)
     cpu.a = 0x6A;
     cpu.memory[1] = 0xFF;
     op_ori(&cpu);
-    TEST_ASSERT_EQUAL(0xFF, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0xFF, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(1, cpu.flags.s);
@@ -880,7 +880,7 @@ void test_ori_zeroresult(void)
     cpu.a = 0x00;
     cpu.memory[1] = 0x00;
     op_ori(&cpu);
-    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x00, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -903,7 +903,7 @@ void test_ori_bitgrowth(void)
     cpu.a = 0x50;
     cpu.memory[1] = 0x0A;
     op_ori(&cpu);
-    TEST_ASSERT_EQUAL(0x5A, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x5A, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -934,7 +934,7 @@ void test_xri_identity(void)
     cpu.memory[1] = 0x00;
     op_xri(&cpu);
     TEST_ASSERT_EQUAL(2, cpu.pc);
-    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x6A, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -957,7 +957,7 @@ void test_xri_complement_acc(void)
     cpu.a = 0x6A;
     cpu.memory[1] = 0xFF;
     op_xri(&cpu);
-    TEST_ASSERT_EQUAL(0x95, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x95, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(1, cpu.flags.s);
@@ -982,7 +982,7 @@ void test_xri_zeroresult(void)
     cpu.a = 0xAA;
     cpu.memory[1] = 0xAA;
     op_xri(&cpu);
-    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x00, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -1005,7 +1005,7 @@ void test_xri_nonzero(void)
     cpu.a = 0x3C;
     cpu.memory[1] = 0x0F;
     op_xri(&cpu);
-    TEST_ASSERT_EQUAL(0x33, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x33, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -1036,7 +1036,7 @@ void test_cpi_zeroresult(void)
     cpu.memory[1] = 0x42;
     op_cpi(&cpu);
     TEST_ASSERT_EQUAL(2, cpu.pc);
-    TEST_ASSERT_EQUAL(0x42, cpu.a);
+    TEST_ASSERT_EQUAL_HEX8(0x42, cpu.a);
     TEST_ASSERT_EQUAL(0, cpu.flags.c);
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
@@ -1137,6 +1137,139 @@ void test_cpi_nonzero(void)
 }
 
 /*------------------------------------------------------------*/
+// DAA
+// The eight-bit number in the accumulator is adjusted
+// to form two four-bit binary-coded-decimal digits via
+// two-step process
+// 1. if least significant 4 bits > 9 or AC flag is set, add 6 to
+//  lower 4 bits of accumulator
+// 2. if most significant 4 bits > 9 or if C flag is set,
+//  add 6 to higher 4 bits of accumulator
+// All flags affected.
+/*------------------------------------------------------------*/
+
+// Test 1: The example in the Programmer's Manual (p. 16). AC, CY cleared.
+//  A = 0x9B (1001 1011b).  Result should be 0x01 (0000 0001b), with
+//  AC and CY both set.  S should start set and become cleared. Z, P should
+//  start and stay cleared. Will also use this test to show PC is not changing
+//  as a result of this opcode.
+//      Tests: Full adjustment (both AC and CY); PC unchanging; clearing S.
+void test_daa_full_adjustment(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 1;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x9B;
+    op_daa(&cpu);
+    TEST_ASSERT_EQUAL(1, cpu.pc);
+    TEST_ASSERT_EQUAL_HEX8(0x01, cpu.a);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(1, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(0, cpu.flags.p);
+}
+
+// Test 2: No adjustment case. A=0x45 (0100 0101b). Result is 0x45 (no change to
+// A).
+//  AC, CY, S, P, Z start and stay cleared.
+//      Tests: no adjustment
+void test_daa_no_adjustment(void)
+{
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x45;
+    op_daa(&cpu);
+    TEST_ASSERT_EQUAL_HEX8(0x45, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(0, cpu.flags.p);
+}
+
+// Test 3: Low nibble adjust only. Initial operation modeled: 0x09 + 0x09 =
+// 0x12.
+//  A=0x12 (0001 0010b). Result is 0x18 (0001 1000b) ("Decimal" representation
+//  of 9+9). AC starts set (from addition) and stays becomes cleared (no borrow
+//  or carry). CY, Z, S start cleared, stay cleared. P starts set, stays set.
+void test_daa_low_adjustment(void)
+{
+    cpu.flags.c = 0;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x12;
+    op_daa(&cpu);
+    TEST_ASSERT_EQUAL_HEX8(0x18, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 4: Low nibble <= 9, but AC=1. A=0x10 (0001 0000b). Result is 0x16 (0001
+// 0110b).
+//  AC starts  set, becomes cleared. CY starts and stays cleared. Not going to
+//  test the other flags as their behavior mirrors other tests.
+//      Tests: Adjustment based only on original AC state
+void test_daa_ac_adjust(void)
+{
+    cpu.flags.c = 0;
+    cpu.flags.ac = 1;
+    cpu.a = 0x10;
+    op_daa(&cpu);
+    TEST_ASSERT_EQUAL_HEX8(0x16, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+}
+
+// Test 5: High nibble adjust only. A=0xA0 (1010 0000b). AC and CY start
+// cleared.
+//  Result = 0x00 (0000 0000b). CY becomes set. AC stays cleared. Z starts
+//  cleared and becomes set (zero result). S starts set and becomes cleared. P
+//  will not be tested.
+//      Tests: High nibble adjustment only; Setting CY; Zero result; Setting Z;
+//      Clearing S.
+void test_daa_high_adjustment(void)
+{
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 1;
+    cpu.flags.z = 0;
+    cpu.a = 0xA0;
+    op_daa(&cpu);
+    TEST_ASSERT_EQUAL_HEX8(0x00, cpu.a);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(1, cpu.flags.z);
+}
+
+// Test 6: Carry-driven high adjust. A=0x32 (0011 0010b). AC cleared, CY set.
+//  Result should be 0x92. CY still set after, AC still cleared after.  No other
+//  flags will be tested.
+//      Tests: Adjustment driven only by CY.
+void test_daa_cy_high_adjust(void)
+{
+    cpu.flags.c = 1;
+    cpu.flags.ac = 0;
+    cpu.a = 0x32;
+    op_daa(&cpu);
+    TEST_ASSERT_EQUAL_HEX8(0x92, cpu.a);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+}
+
+/*------------------------------------------------------------*/
 // MAIN
 /*------------------------------------------------------------*/
 
@@ -1209,6 +1342,13 @@ int main(void)
     RUN_TEST(test_cpi_cy_no_ac);
     RUN_TEST(test_cpi_cy_and_ac);
     RUN_TEST(test_cpi_nonzero);
+
+    RUN_TEST(test_daa_full_adjustment);
+    RUN_TEST(test_daa_no_adjustment);
+    RUN_TEST(test_daa_low_adjustment);
+    RUN_TEST(test_daa_ac_adjust);
+    RUN_TEST(test_daa_high_adjustment);
+    RUN_TEST(test_daa_cy_high_adjust);
 
     return UNITY_END();
 }

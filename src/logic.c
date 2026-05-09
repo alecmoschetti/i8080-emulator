@@ -431,9 +431,9 @@ void op_cpi(struct CPUState *state)
 
 // DAA: Decimal Adjust Accumulator
 // The eight-bit number in the accumulator is adjusted
-// to form two four-bit binary-coded-decimal digits vi
+// to form two four-bit binary-coded-decimal digits via
 // two-step process
-// 1. if least significant 4 bits > 9 or AC flag set, add 6 to
+// 1. if least significant 4 bits > 9 or AC flag is set, add 6 to
 //  lower 4 bits of accumulator
 // 2. if most significant 4 bits > 9 or if C flag is set,
 //  add 6 to higher 4 bits of accumulator
@@ -451,21 +451,20 @@ void op_daa(struct CPUState *state)
     if (low_four > 9 || state->flags.ac)
     {
         uint8_t low_sum = low_four + 6; // do the adjustment
-        ac_out =
-            (low_sum >
-             0x0F); // AC will eventually be set if the new low value is > 0x0F
-        state->a += 0x06; // Adjust A in prep for next step
+        ac_out = (low_sum > 0x0F);      // determine if AC will need to be set
+        state->a += 0x06;               // Adjust A in prep for next step
     }
 
     // Adjustment of highest 4 bits.
     // Boolean for tracking.
     uint8_t high_four = (state->a >> 4) & 0x0F;
-    bool high_adjust = false;
+    bool cy_out = false;
 
     if (high_four > 9 || orig_carry)
     {
-        high_adjust = true; // we're adjusting the highest four
-        state->a += 0x60;   // Adjust the high four of A
+        uint16_t sum = (uint16_t)state->a + 0x60;
+        cy_out = (sum > 0xFF); // carry out of bit 7 only if overflow occurs
+        state->a = (uint8_t)sum;
     }
 
     // Set flags (Carry and Aux Carry will be adjusted after)
@@ -473,5 +472,5 @@ void op_daa(struct CPUState *state)
 
     // Adjust Aux Carry and Carry
     state->flags.ac = ac_out;
-    state->flags.c = (high_adjust || orig_carry);
+    state->flags.c = (cy_out || orig_carry);
 }
