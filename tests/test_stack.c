@@ -8,7 +8,7 @@
 #include <string.h>
 
 #ifndef STACK_H
-#error "ERROR! transfer.h was not included!"
+#error "ERROR! stack.h was not included!"
 #endif
 
 static struct CPUState cpu;
