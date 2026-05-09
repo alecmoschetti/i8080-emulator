@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 // Order of bits match the original format of the flags byte
 //   7   6   5   4    3   2   1   0
@@ -76,6 +77,9 @@ struct CPUState
 
     // ----- Interrupt Handler -----
     uint8_t enable_interrupt;
+
+	// ----- halted flag of op_hlt and emulate loop -----
+	bool halted;
 };
 
 #endif

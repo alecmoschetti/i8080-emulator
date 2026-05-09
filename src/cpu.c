@@ -5,6 +5,7 @@
 #include "arithmetic.h"
 #include "transfer.h"
 #include "logic.h"
+#include "control.h"
 
 #include <stdio.h>
 
@@ -60,12 +61,6 @@ static opcode_router opcode_table[256];
 // temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
 
-static void op_nop(struct CPUState *state)
-{
-    (void)state;
-    // NOP//
-}
-
 static void op_unknown(struct CPUState *state)
 {
     unimplemented_instruction(state);
@@ -101,7 +96,6 @@ OP_STUB(op_aci)
 OP_STUB(op_sui)
 OP_STUB(op_sbi)
 
-OP_STUB(op_hlt)
 OP_STUB(op_out)
 OP_STUB(op_in)
 OP_STUB(op_di)
@@ -419,7 +413,7 @@ void unimplemented_instruction(struct CPUState *state)
     // Decrement the program counter
     state->pc--;
     printf("Error: Unimplemented instruction\n");
-    exit(1);
+	op_hlt(state);
 }
 
 void emulate(struct CPUState *state)
