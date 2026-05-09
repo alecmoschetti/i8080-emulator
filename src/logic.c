@@ -2,6 +2,8 @@
 #include "mem.h"
 #include "cpu.h"
 
+// NOLINTBEGIN(readability-magic-numbers
+
 // STC: Set Carry
 // Sets the carry bit to 1
 void op_stc(struct CPUState *state)
@@ -95,50 +97,59 @@ void op_rar(struct CPUState *state)
 
 // ANA: Logical AND Reg or Mem with Accumulator
 // The result is stored in the Accumulator.
-// The carry bit is cleared, aux carry is set.
+// The carry bit is cleared, aux carry is set to the OR'ing of bits 3 of acc and
+// the other operand.
 void op_ana(struct CPUState *state)
 {
     uint8_t opcode = mem_read(state, state->pc - 1);
     uint8_t reg = opcode & 0x07; // get lowest 3 bits of opcode
 
+    // capture the accumulator and the operand explicitly to enable AC behavior
+    uint8_t acc = state->a;
+    uint8_t operand;
+
     // Switch for the 8 cases of ANA:
     switch (reg)
     {
     case 0: // ANA B
-        state->a = state->b & state->a;
+        operand = state->b;
         break;
     case 1: // ANA C
-        state->a = state->c & state->a;
+        operand = state->c;
         break;
     case 2: // ANA D
-        state->a = state->d & state->a;
+        operand = state->d;
         break;
     case 3: // ANA E
-        state->a = state->e & state->a;
+        operand = state->e;
         break;
     case 4: // ANA H
-        state->a = state->h & state->a;
+        operand = state->h;
         break;
     case 5: // ANA L
-        state->a = state->l & state->a;
+        operand = state->l;
         break;
     case 6: // ANA M
     {
-        uint8_t value = get_pseudoreg_m_val(state);
-        state->a = value & state->a;
+        operand = get_pseudoreg_m_val(state);
         break;
     }
-    case 7: // ANA A: A & A = A; nothing changes.
+    case 7: // ANA A
+        operand = acc;
         break;
     default:
         unimplemented_instruction(state);
+        return;
     }
 
-    // Set flags, then clear Carry.
-    // Currently setting AC  *** MAY NOT NEED TO IF THE ORIGINAL FUNCTION
-    // EVENTUALLY DOES SO ***
+    // perform the ANDing
+    state->a = acc & operand;
+
+    // Set flags (CY and AC will be adjusted later)
     set_flags(state, (uint16_t)state->a);
-    state->flags.ac = 1;
+
+    // clear CY and compute AC
+    state->flags.ac = ((acc | operand) & 0x08) != 0;
     state->flags.c = 0;
 }
 
@@ -311,10 +322,14 @@ void op_cmp(struct CPUState *state)
 
 // ANI: AND Immediate With Accumulator
 // Result is stored back in Accumulator
-// Aux Carry is set; Carry is cleared.
-// Other flags based on new value in A.
+// Carry is cleared. AC is calculated by ORing
+// bit 3 of the operands. Other flags based on
+// new value in A.
 void op_ani(struct CPUState *state)
 {
+    // Save original Acc for AC calculation
+    uint8_t acc = state->a;
+
     // PC already incremented, so currently pointing
     // at our immediate value.
     uint8_t imm = mem_read(state, state->pc);
@@ -326,7 +341,7 @@ void op_ani(struct CPUState *state)
 
     // Adjust Carry and Aux Carry
     state->flags.c = 0;
-    state->flags.ac = 1;
+    state->flags.ac = ((acc | imm) & 0x08) != 0;
 
     // ANI is a two byte instruction, so increment
     // PC one more time.
@@ -418,9 +433,9 @@ void op_cpi(struct CPUState *state)
 
 // DAA: Decimal Adjust Accumulator
 // The eight-bit number in the accumulator is adjusted
-// to form two four-bit binary-coded-decimal digits vi
+// to form two four-bit binary-coded-decimal digits via
 // two-step process
-// 1. if least significant 4 bits > 9 or AC flag set, add 6 to
+// 1. if least significant 4 bits > 9 or AC flag is set, add 6 to
 //  lower 4 bits of accumulator
 // 2. if most significant 4 bits > 9 or if C flag is set,
 //  add 6 to higher 4 bits of accumulator
@@ -438,21 +453,20 @@ void op_daa(struct CPUState *state)
     if (low_four > 9 || state->flags.ac)
     {
         uint8_t low_sum = low_four + 6; // do the adjustment
-        ac_out =
-            (low_sum >
-             0x0F); // AC will eventually be set if the new low value is > 0x0F
-        state->a += 0x06; // Adjust A in prep for next step
+        ac_out = (low_sum > 0x0F);      // determine if AC will need to be set
+        state->a += 0x06;               // Adjust A in prep for next step
     }
 
     // Adjustment of highest 4 bits.
     // Boolean for tracking.
     uint8_t high_four = (state->a >> 4) & 0x0F;
-    bool high_adjust = false;
+    bool cy_out = false;
 
     if (high_four > 9 || orig_carry)
     {
-        high_adjust = true; // we're adjusting the highest four
-        state->a += 0x60;   // Adjust the high four of A
+        uint16_t sum = (uint16_t)state->a + 0x60;
+        cy_out = (sum > 0xFF); // carry out of bit 7 only if overflow occurs
+        state->a = (uint8_t)sum;
     }
 
     // Set flags (Carry and Aux Carry will be adjusted after)
@@ -460,5 +474,7 @@ void op_daa(struct CPUState *state)
 
     // Adjust Aux Carry and Carry
     state->flags.ac = ac_out;
-    state->flags.c = (high_adjust || orig_carry);
+    state->flags.c = (cy_out || orig_carry);
 }
+
+// NOLINTEND(readability-magic-numbers)
