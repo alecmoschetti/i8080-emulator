@@ -573,13 +573,13 @@ void test_ora_m_msb1(void)
 
 /*------------------------------------------------------------*/
 //  CMP Operand contents are subtracted from accumulator. Accumulator
-//    remains unchanged. Flags are set as the result of the
+//    remains unchanged. Flags are set based on the result of the
 //    subtraction.
 /*------------------------------------------------------------*/
 
-// Test 1: Operand is B. A=0x55 (0101 0101b). B=0x01 (0001 0001b).
+// Test 1: Operand is B. A=0x55 (0101 0101b). B=0x11 (0001 0001b).
 //  Result (unstored) is 0x44 (0100 0100b). A and B should remain
-//  unchanged. CY and AC will start set but should and up cleared
+//  unchanged. CY and AC will start set but should end up cleared
 //  (no borrow). P should start set and remain set. Z and S should
 //  start cleared and stay cleared.
 //      Tests: Registers not affected; PC unchanged; CY and AC clearing;
@@ -593,7 +593,7 @@ void test_cmp_b(void)
     cpu.flags.z = 0;
     cpu.flags.p = 1;
     cpu.a = 0x55;
-    cpu.b = 0x01;
+    cpu.b = 0x11;
     cpu.memory[0] = 0xB8; // opcode for CMP B
     op_cmp(&cpu);
     TEST_ASSERT_EQUAL(1, cpu.pc);
@@ -603,7 +603,7 @@ void test_cmp_b(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
     TEST_ASSERT_EQUAL(0x55, cpu.a);
-    TEST_ASSERT_EQUAL(0x01, cpu.b);
+    TEST_ASSERT_EQUAL(0x11, cpu.b);
 }
 
 // Test 2: Operand is A. Result should be 0 (A - A). A = 0x80.
@@ -631,8 +631,8 @@ void test_cmp_a(void)
 
 // Test 3: Operand is E. A=0x51 (0101 0001b). E=0x11 (0001 0001b).
 //  A is larger than operand. Result (unstored) = 0x40 (0100 0000b).
-//  P start cleared and should be set. Z, S start cleared and should stay
-//  cleared. AC and CY will start set and should be cleared (no borrow)
+//  Z, S, P start cleared and should stay cleared. AC and CY will start
+//  set and should be cleared (no borrow).
 //      Tests: P setting; Z/S not arbitrarily changed; clearing AC/CY;
 //        A larger than operand (no nibble or byte borrow); register operand
 void test_cmp_e_noborrow(void)
@@ -651,7 +651,7 @@ void test_cmp_e_noborrow(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(0, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
-    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+    TEST_ASSERT_EQUAL(0, cpu.flags.p);
 }
 
 // Test 4: Operand is H. A=0x18 (0001 1000b). H=0x09 (0000 1001b).
@@ -680,8 +680,8 @@ void test_cmp_h_ac_not_cy(void)
 }
 
 // Test 5: Operand is L. A=0x20 (0010 0000b). L=0x30 (0011 0000b).
-//  Result (unstored) is 0xF0 (1000 0000b). CY, S start cleared and
-//  become set. AC, P, Z start cleared and stay cleared.
+//  Result (unstored) is 0xF0 (1111 0000b). CY, S, P start cleared and
+//  become set. AC, Z start cleared and stay cleared.
 //      Tests: Full borrow but no AC borrow; A < operand; setting
 //          CY and S; unpairing of AC and CY.
 void test_cmp_l_cy_not_ac(void)
@@ -700,12 +700,12 @@ void test_cmp_l_cy_not_ac(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
     TEST_ASSERT_EQUAL(1, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
-    TEST_ASSERT_EQUAL(0, cpu.flags.p);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
 }
 
 // Test 6: Operand is M. A=0x00 (0000 0000b). Memory = 0x01 (0000 0000b).
 //  Result (unstored) is 0xFF (1111 1111b). S, C, AC start cleared, become set.
-//  P starts cleared, stays cleared. Z starts set, becomes cleared.
+//  P starts set, stays set. Z starts set, becomes cleared.
 //      Tests: Clearing of Z; both full and AC borrow; A < operand;
 //          setting of S.
 void test_cmp_m_cy_and_ac(void)
@@ -715,7 +715,7 @@ void test_cmp_m_cy_and_ac(void)
     cpu.flags.ac = 0;
     cpu.flags.s = 0;
     cpu.flags.z = 1;
-    cpu.flags.p = 0;
+    cpu.flags.p = 1;
     cpu.a = 0x00;
     cpu.h = 0x20;
     cpu.l = 0x00;
@@ -726,8 +726,197 @@ void test_cmp_m_cy_and_ac(void)
     TEST_ASSERT_EQUAL(1, cpu.flags.ac);
     TEST_ASSERT_EQUAL(1, cpu.flags.s);
     TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+/*------------------------------------------------------------*/
+//  ANI 8-bit immediate (second byte of instruction) is logically
+//    ANDed with the contents of A. Result placed in A. Z, S, P
+//    calculated from result. CY cleared. AC calculated by ORing
+//    bit 3 of the accumulator and other operand.
+/*------------------------------------------------------------*/
+
+// Test 1: Imm is 0xFF. A=0x6A (0110 1010b). Result is 0x6A (A
+//  unchanged). To test flag computation, flags will be initialized
+//  opposite to their result value. CY, S, Z will start set and should be
+//  cleared. P, AC will start cleared and should be set.
+//      Tests: Identity behavior; PC behavior; computing all flags;
+//        setting AC
+void test_ani_identity(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 1;
+    cpu.flags.z = 1;
+    cpu.flags.p = 0;
+    cpu.a = 0x6A;
+    cpu.memory[1] = 0xFF;
+    op_ani(&cpu);
+    TEST_ASSERT_EQUAL(2, cpu.pc);
+    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(1, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 2: Imm is 0x00. A=0x62 (0100 0010b). Result is 0x00.
+//  Z starts cleared and becomes set. P starts set and stays set.
+//  AC will start set and should be cleared. CY and S will start cleared
+//  and should stay cleared.
+//      Tests: Zero result; flags not being changed arbitrarily;
+//        setting Z; clearing AC.
+void test_ani_0(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x62;
+    cpu.memory[1] = 0x00;
+    op_ani(&cpu);
+    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(1, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 3: Imm is 0x80 (0100 0000b). A=0xF0 (1111 0000b).
+//  Result is 0x80 (0100 000b). P starts set and should be cleared.
+//  S starts cleared and should be set. AC and Z should start and
+//  stay cleared. CY will start set and should be cleared.
+//    Tests: clearing P, setting S.
+void test_ani_80(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0xF0;
+    cpu.memory[1] = 0x80;
+    op_ani(&cpu);
+    TEST_ASSERT_EQUAL(0x80, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
     TEST_ASSERT_EQUAL(0, cpu.flags.p);
 }
+
+/*------------------------------------------------------------*/
+//  ORI 8-bit immediate (second byte of instruction) is logically
+//    ORed with the contents of A. Result placed in A. Z, S, P
+//    calculated from result. AC and CY cleared.
+/*------------------------------------------------------------*/
+
+// Test 1: Imm is 0x00. A=0x6A (0110 1010b) and should not change.
+//  To test flag computation, flags will be initialized opposite to
+//  their result value. C, AC, S, Z will start set and should be cleared.
+//  P will start cleared and should be set.
+//    Tests: Identity behavior; PC behavior; computing all flags
+void test_ori_imm0(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 1;
+    cpu.flags.z = 1;
+    cpu.flags.p = 0;
+    cpu.a = 0x6A;
+    cpu.memory[1] = 0x00;
+    op_ori(&cpu);
+    TEST_ASSERT_EQUAL(2, cpu.pc);
+    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 2: Imm is 0xFF. A=0x6A (0110 1010b). Result should be 0xFF.
+//  P and S start cleared, should be set. Z, CY and AC will start cleared
+//  and should remain cleared.
+//      Tests: Setting of P and S, edge case, no arbitrary flag changing.
+void test_ori_immFF(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x6A;
+    cpu.memory[1] = 0xFF;
+    op_ori(&cpu);
+    TEST_ASSERT_EQUAL(0xFF, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 3: Imm=A=0x00. Forced 0x00 result. Z will start cleared
+//  and be set. P will start set and stay set. S, AC, CY will start
+//  cleared and stay cleared.
+//    Tests: setting Z, zero result
+void test_ori_zeroresult(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x00;
+    cpu.memory[1] = 0x00;
+    op_ori(&cpu);
+    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(1, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 4: Imm=0x0A (0000 1010b). A=0x50 (0101 0000b).
+//  Result = 0x5A (0101 1010b). C, AC, S, Z start cleared and
+//  stay cleared. P starts set and stays set.
+//      Tests: bit growth
+void test_ori_bitgrowth(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x50;
+    cpu.memory[1] = 0x0A;
+    op_ori(&cpu);
+    TEST_ASSERT_EQUAL(0x5A, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+/*------------------------------------------------------------*/
+//  ORI 8-bit immediate (second byte of instruction) is logically
+//    ANDed with the contents of A. Result placed in A. Z, S, P
+//    calculated from result. CY cleared. AC calculated by ORing
+//    bit 3 of the accumulator and other operand.
+/*------------------------------------------------------------*/
 
 /*------------------------------------------------------------*/
 // MAIN
@@ -782,6 +971,15 @@ int main(void)
     RUN_TEST(test_cmp_h_ac_not_cy);
     RUN_TEST(test_cmp_l_cy_not_ac);
     RUN_TEST(test_cmp_m_cy_and_ac);
+
+    RUN_TEST(test_ani_identity);
+    RUN_TEST(test_ani_0);
+    RUN_TEST(test_ani_80);
+
+    RUN_TEST(test_ori_imm0);
+    RUN_TEST(test_ori_immFF);
+    RUN_TEST(test_ori_zeroresult);
+    RUN_TEST(test_ori_bitgrowth);
 
     return UNITY_END();
 }

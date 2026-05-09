@@ -320,10 +320,14 @@ void op_cmp(struct CPUState *state)
 
 // ANI: AND Immediate With Accumulator
 // Result is stored back in Accumulator
-// Aux Carry is set; Carry is cleared.
-// Other flags based on new value in A.
+// Carry is cleared. AC is calculated by ORing
+// bit 3 of the operands. Other flags based on
+// new value in A.
 void op_ani(struct CPUState *state)
 {
+    // Save original Acc for AC calculation
+    uint8_t acc = state->a;
+
     // PC already incremented, so currently pointing
     // at our immediate value.
     uint8_t imm = mem_read(state, state->pc);
@@ -335,7 +339,7 @@ void op_ani(struct CPUState *state)
 
     // Adjust Carry and Aux Carry
     state->flags.c = 0;
-    state->flags.ac = 1;
+    state->flags.ac = ((acc | imm) & 0x08) != 0;
 
     // ANI is a two byte instruction, so increment
     // PC one more time.
