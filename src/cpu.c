@@ -5,6 +5,7 @@
 #include "arithmetic.h"
 #include "transfer.h"
 #include "logic.h"
+#include "stack.h"
 
 #include <stdio.h>
 
