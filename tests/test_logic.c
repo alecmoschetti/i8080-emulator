@@ -655,7 +655,7 @@ void test_cmp_e_noborrow(void)
 }
 
 // Test 4: Operand is H. A=0x18 (0001 1000b). H=0x09 (0000 1001b).
-//  Result (unstored) shoudl be 0x09 (000 1001b) AC borrow without
+//  Result (unstored) shoudl be 0x0F (000 1111b) AC borrow without
 //  full borrow. CY and AC will start cleared; computation should
 //  leave CY cleared but set AC. S, Z should start cleared,
 //  remain cleared. P should start set, remain set.
@@ -912,11 +912,229 @@ void test_ori_bitgrowth(void)
 }
 
 /*------------------------------------------------------------*/
-//  ORI 8-bit immediate (second byte of instruction) is logically
-//    ANDed with the contents of A. Result placed in A. Z, S, P
-//    calculated from result. CY cleared. AC calculated by ORing
-//    bit 3 of the accumulator and other operand.
+//  XRI 8-bit immediate (second byte of instruction) is exclusively
+//    ORed with the contents of A. Result placed in A. Z, S, P
+//    calculated from result. CY and AC cleared.
 /*------------------------------------------------------------*/
+
+// Test 1: Imm is 0x00. A=0x6A (0110 1010b). Result is 0x6A
+//  (A unchanged). To test flag computation, flags will be initialized opposite
+//  to their result value.  AC, CY, Z, S will start set, be cleared. P will
+//  start cleared, be set.
+//      Tests: PC behavior, Identity behavior, Flag computation.
+void test_xri_identity(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 1;
+    cpu.flags.z = 1;
+    cpu.flags.p = 0;
+    cpu.a = 0x6A;
+    cpu.memory[1] = 0x00;
+    op_xri(&cpu);
+    TEST_ASSERT_EQUAL(2, cpu.pc);
+    TEST_ASSERT_EQUAL(0x6A, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 2: Imm is 0xFF (1111 1111b). A=0x6A (0110 1010b). Result is
+//  0x95 (1001, 0101b). S starts cleared, becomes set. CY, AC, Z start cleared,
+//  stay cleared. P starts set, stays set.
+//      Tests: A XOR 0xFF = ~A; Setting S
+void test_xri_complement_acc(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x6A;
+    cpu.memory[1] = 0xFF;
+    op_xri(&cpu);
+    TEST_ASSERT_EQUAL(0x95, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 3: Imm = A = 0xAA (1010 1010b). Result is 0x00.
+//  Z starts cleared, becomes set. S starts set, becomes
+//  cleared. AC, CY start cleared, stay cleared. P starts
+//  set, stays set.
+//      Tests: zero result; setting
+//        Z, clearing S.
+void test_xri_zeroresult(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 1;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0xAA;
+    cpu.memory[1] = 0xAA;
+    op_xri(&cpu);
+    TEST_ASSERT_EQUAL(0x00, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(1, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 4: Imm = 0x0F (0000 1111b). A = 0x3C (0011 1100b).
+//  Result is 0x33 (0011 0011b). P starts set, stays set.
+//  AC, CY, S, Z start cleared, stay cleared.
+//      Tests: Arbitrary non-zero XOR
+void test_xri_nonzero(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x3C;
+    cpu.memory[1] = 0x0F;
+    op_xri(&cpu);
+    TEST_ASSERT_EQUAL(0x33, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+/*------------------------------------------------------------*/
+//  CPI 8-bit immediate is subtracted from accumulator. Accumulator
+//    remains unchanged. Flags are set based on the result of the
+//    subtraction.
+/*------------------------------------------------------------*/
+
+// Test 1: Imm = A = 0x42 (0100 0010b). Result (unstored) is 0x00.
+//  Z starts cleared, becomes set. AC, CY will start set and become cleared
+//  (no borrow). S starts cleared, stays cleared. P starts set, stays set.
+//      Tests: Zero result; no borrow; setting Z; clearing CY and AC (no borrow)
+//          PC behavior; no change to A.
+void test_cpi_zeroresult(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 1;
+    cpu.flags.ac = 1;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x42;
+    cpu.memory[1] = 0x42;
+    op_cpi(&cpu);
+    TEST_ASSERT_EQUAL(2, cpu.pc);
+    TEST_ASSERT_EQUAL(0x42, cpu.a);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(1, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 2: Imm=0x09 (0000 1000b). A=0x18 (0001 1001b). Result (unstored) is 0x0F
+// (0000 1111b).
+//  CY, S, Z start cleared, stay cleared. AC starts cleared, becomes set (borrow
+//  in low nibble). P will also start cleared, become set.
+//      Tests: AC borrow without full borrow; setting P
+void test_cpi_ac_no_cy(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x18;
+    cpu.memory[1] = 0x09;
+    op_cpi(&cpu);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(1, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 3: Imm=0x30 (0011 0010b). A=0x20 (0010 0000). Result (unstored) is 0xF0
+// (1111 0000b).
+//  AC, Z start cleared, stay cleared. P, CY and S start cleared, become set
+//  (full borrow).
+//      Tests: Full borrow without AC borrow; setting S; no arbitrary flag
+//      changes, setting P
+//          and CY.
+void test_cpi_cy_no_ac(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 0;
+    cpu.a = 0x20;
+    cpu.memory[1] = 0x30;
+    op_cpi(&cpu);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 4: Imm=0x01 (0000 0001b). A=0x00 (0000 0000b). Z starts set, becomes
+// cleared.
+//  S, CY, AC start cleared, become set. P starts set, stays set.
+//      Tests: clearing Z, setting S, CY, AC; full borrow and AC borrow both.
+void test_cpi_cy_and_ac(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 1;
+    cpu.flags.p = 1;
+    cpu.a = 0x00;
+    cpu.memory[1] = 0x01;
+    op_cpi(&cpu);
+    TEST_ASSERT_EQUAL(1, cpu.flags.c);
+    TEST_ASSERT_EQUAL(1, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(1, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(1, cpu.flags.p);
+}
+
+// Test 5: Imm=0x10 (0001 0000b). A=0x50 (0101 0000b). Result (unstored) is
+//  0x40 (0100 0000b). CY, AC, S start cleared, stay cleared. Z starts cleared,
+//  stays cleared. P starts set, becomes cleared.
+//      Tests: clearing P; no borrow with nonzero result
+void test_cpi_nonzero(void)
+{
+    cpu.pc = 1;
+    cpu.flags.c = 0;
+    cpu.flags.ac = 0;
+    cpu.flags.s = 0;
+    cpu.flags.z = 0;
+    cpu.flags.p = 1;
+    cpu.a = 0x50;
+    cpu.memory[1] = 0x10;
+    op_cpi(&cpu);
+    TEST_ASSERT_EQUAL(0, cpu.flags.c);
+    TEST_ASSERT_EQUAL(0, cpu.flags.ac);
+    TEST_ASSERT_EQUAL(0, cpu.flags.s);
+    TEST_ASSERT_EQUAL(0, cpu.flags.z);
+    TEST_ASSERT_EQUAL(0, cpu.flags.p);
+}
 
 /*------------------------------------------------------------*/
 // MAIN
@@ -980,6 +1198,17 @@ int main(void)
     RUN_TEST(test_ori_immFF);
     RUN_TEST(test_ori_zeroresult);
     RUN_TEST(test_ori_bitgrowth);
+
+    RUN_TEST(test_xri_identity);
+    RUN_TEST(test_xri_complement_acc);
+    RUN_TEST(test_xri_zeroresult);
+    RUN_TEST(test_xri_nonzero);
+
+    RUN_TEST(test_cpi_zeroresult);
+    RUN_TEST(test_cpi_ac_no_cy);
+    RUN_TEST(test_cpi_cy_no_ac);
+    RUN_TEST(test_cpi_cy_and_ac);
+    RUN_TEST(test_cpi_nonzero);
 
     return UNITY_END();
 }
