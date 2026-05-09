@@ -10,6 +10,15 @@
 #define MASK_2_BITS 0x03
 #define MASK_3_BITS 0x07
 
+#define SIGN_BIT    0x07
+#define ZERO_BIT    0x06
+#define PAD5_BIT    0x05
+#define AC_BIT      0x04
+#define PAD3_BIT    0x03
+#define PAR_BIT     0x02
+#define PAD1_BIT    0x01
+#define CAR_BIT     0x00
+
 #define SHIFT_DST   0x03
 #define SHIFT_SRC   0x00
 #define SHIFT_BYTE  0x08
@@ -27,6 +36,7 @@
 #define REG_DE      0x01
 #define REG_HL      0x02
 #define REG_SP      0x03
+#define REG_PSW     0x03
 
 uint16_t get_addr_from_operands(struct CPUState *cpu);
 uint16_t get_bc(struct CPUState *cpu);

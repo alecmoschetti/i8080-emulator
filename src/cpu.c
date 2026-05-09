@@ -5,6 +5,7 @@
 #include "arithmetic.h"
 #include "transfer.h"
 #include "logic.h"
+#include "stack.h"
 
 #include <stdio.h>
 
@@ -84,10 +85,7 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_pop)
-OP_STUB(op_push)
 OP_STUB(op_rst)
-
 OP_STUB(op_call)
 OP_STUB(op_jump)
 OP_STUB(op_return)
@@ -103,8 +101,6 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_xthl)
-OP_STUB(op_sphl)
 OP_STUB(op_pchl)
 
 OP_STUB(op_cnc)
