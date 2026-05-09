@@ -9,10 +9,10 @@
 #define PUSHH   0xE5
 #define PUSHPSW 0xF5
 
-#define POPC    0xC1;
-#define POPD    0xD1;
-#define POPH    0xE1;
-#define POPPSW  0xF1;
+#define POPC    0xC1
+#define POPD    0xD1
+#define POPH    0xE1
+#define POPPSW  0xF1
 
 void op_pop(struct CPUState *state);
 void op_push(struct CPUState *state);
