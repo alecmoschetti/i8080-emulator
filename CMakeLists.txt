@@ -61,6 +61,7 @@ add_library(emulator_lib STATIC
     src/arithmetic.c
     src/transfer.c
     src/stack.c
+    src/io.c
 )
 
 # Set the include directory as a public interface for dependencies
@@ -107,6 +108,7 @@ add_executable(test_op_sub tests/test_op_sub.c)
 add_executable(test_op_sbb tests/test_op_sbb.c)
 add_executable(test_transfer tests/test_transfer.c)
 add_executable(test_stack tests/test_stack.c)
+add_executable(test_io tests/test_io.c)
 
 target_link_libraries(test_disas
     Unity
@@ -153,6 +155,11 @@ target_link_libraries(test_stack
     emulator_lib
 )
 
+target_link_libraries(test_io
+    Unity
+    emulator_lib
+)
+
 add_correct_compile_flags(test_disas)
 add_correct_compile_flags(test_mem)
 add_correct_compile_flags(test_parity)
@@ -162,6 +169,7 @@ add_correct_compile_flags(test_op_sub)
 add_correct_compile_flags(test_op_sbb)
 add_correct_compile_flags(test_transfer)
 add_correct_compile_flags(test_stack)
+add_correct_compile_flags(test_io)
 
 # Register tests with ctest
 add_test(NAME test_disas COMMAND test_disas)
@@ -173,3 +181,4 @@ add_test(NAME test_op_sub COMMAND test_op_sub)
 add_test(NAME test_op_sbb COMMAND test_op_sbb)
 add_test(NAME test_transfer COMMAND test_transfer)
 add_test(NAME test_stack COMMAND test_stack)
+add_test(NAME test_io COMMAND test_io)
