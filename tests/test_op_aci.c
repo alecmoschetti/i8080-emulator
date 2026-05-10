@@ -32,7 +32,7 @@ void test_aci(void)
 {
     uint8_t test_data_a[] = {0xA3, 0x00, 0x88};
     uint8_t test_data_imm[] = {0x3B, 0x00, 0x87};
-    // We will test ADC with the following current carry flag values
+    // We will test ACI with the following current carry flag values
     uint8_t test_data_carry[] = {1, 0, 1};
     uint8_t expected_result[] = {0xDF, 0x00, 0x10};
     uint8_t expected_s_flag[] = {1, 0, 0};

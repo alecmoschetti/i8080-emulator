@@ -32,12 +32,12 @@ void test_dcr_b(void)
 {
     // Write the test instruction to RAM memory
     mem_write(&cpu, RAM_START, 0x05);
-    uint8_t test_data_b[] = {0x40, 0x00, 0xFF, 0x7F};
-    uint8_t expected_result[] = {0x3F, 0xFF, 0xFE, 0x7E};
-    uint8_t expected_s_flag[] = {0, 1, 1, 0};
-    uint8_t expected_z_flag[] = {0, 0, 0, 0};
-    uint8_t expected_ac_flag[] = {0, 0, 1, 1};
-    bool expected_p_flag[] = {1, 1, 0, 1};
+    uint8_t test_data_b[] = {0x40, 0x00, 0xFF, 0x7F, 0x01};
+    uint8_t expected_result[] = {0x3F, 0xFF, 0xFE, 0x7E, 0x00};
+    uint8_t expected_s_flag[] = {0, 1, 1, 0, 0};
+    uint8_t expected_z_flag[] = {0, 0, 0, 0, 1};
+    uint8_t expected_ac_flag[] = {0, 0, 1, 1, 1};
+    bool expected_p_flag[] = {1, 1, 0, 1, 1};
     int num_tests = sizeof(test_data_b) / sizeof(test_data_b[0]);
     for (int i = 0; i < num_tests; i++)
     {
