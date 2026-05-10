@@ -78,3 +78,6 @@ Session.vim
 CMakeUserPresets.json
 compile_commands.json
 .cache/
+
+# ctags
+tags
