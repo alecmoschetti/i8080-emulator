@@ -63,6 +63,7 @@ add_library(emulator_lib STATIC
     src/transfer.c
     src/stack.c
 )
+target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib

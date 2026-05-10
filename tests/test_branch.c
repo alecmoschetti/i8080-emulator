@@ -44,7 +44,7 @@ void tearDown()
 void test_ret_unconditional(void)
 {
     cpu.pc = 0x0100;
-    cpu.sp = 0x2000;
+    cpu.sp = RAM_START + 2;
 
     // Set RE opcode
     cpu.memory[cpu.pc] = 0xC9;
@@ -56,13 +56,13 @@ void test_ret_unconditional(void)
     emulate(&cpu);
 
     TEST_ASSERT_EQUAL_HEX16(0x1234, cpu.pc);
-    TEST_ASSERT_EQUAL_HEX16(0x2002, cpu.sp);
+    TEST_ASSERT_EQUAL_HEX16(0x2004, cpu.sp);
 }
 
 void test_rz_should_return_when_zero_set(void)
 {
     cpu.pc = 0x0100;
-    cpu.sp = 0x2000;
+    cpu.sp = RAM_START + 2;
 
     // Set RZ opcode
     cpu.memory[cpu.pc] = 0xC8;
@@ -77,13 +77,13 @@ void test_rz_should_return_when_zero_set(void)
     emulate(&cpu);
 
     TEST_ASSERT_EQUAL_HEX16(0x5678, cpu.pc);
-    TEST_ASSERT_EQUAL_HEX16(0x2002, cpu.sp);
+    TEST_ASSERT_EQUAL_HEX16(0x2004, cpu.sp);
 }
 
 void test_rz_should_not_return_when_zero_clear(void)
 {
     cpu.pc = 0x0100;
-    cpu.sp = 0x2000;
+    cpu.sp = RAM_START + 2;
 
     // Set RZ opcode
     cpu.memory[cpu.pc] = 0xC8;
@@ -94,7 +94,7 @@ void test_rz_should_not_return_when_zero_clear(void)
     emulate(&cpu);
 
     TEST_ASSERT_EQUAL_HEX16(0x0101, cpu.pc);
-    TEST_ASSERT_EQUAL_HEX16(0x2000, cpu.sp);
+    TEST_ASSERT_EQUAL_HEX16(0x2002, cpu.sp);
 }
 
 void test_jmp_unconditional(void)
@@ -151,7 +151,7 @@ void test_jz_should_not_jump_when_zero_clear(void)
 void test_call_unconditional(void)
 {
     cpu.pc = 0x0100;
-    cpu.sp = 0x2000;
+    cpu.sp = RAM_START + 2;
 
     // CALL opcode
     cpu.memory[cpu.pc] = 0xCD;
@@ -166,11 +166,12 @@ void test_call_unconditional(void)
     TEST_ASSERT_EQUAL_HEX16(0x3456, cpu.pc);
 
     // SP should decrease by 2
-    TEST_ASSERT_EQUAL_HEX16(0x1FFE, cpu.sp);
+    TEST_ASSERT_EQUAL_HEX16(0x2000, cpu.sp);
 
     // Return address should be 0x0103
-    TEST_ASSERT_EQUAL_HEX8(0x01, cpu.memory[0x1FFF]); // high byte
-    TEST_ASSERT_EQUAL_HEX8(0x03, cpu.memory[0x1FFE]); // low byte
+    TEST_ASSERT_EQUAL_HEX8(0x03, cpu.memory[cpu.sp]);       // low byte
+    TEST_ASSERT_EQUAL_HEX8(0x01, cpu.memory[cpu.sp + 1]);   // high byte
+
 }
 
 void test_cz_should_call_when_zero_set(void)
@@ -199,7 +200,7 @@ void test_cz_should_call_when_zero_set(void)
 void test_cz_should_not_call_when_zero_clear(void)
 {
     cpu.pc = 0x0100;
-    cpu.sp = 0x2000;
+    cpu.sp = RAM_START + 2;
     cpu.flags.z = 0;
 
     // CZ opcode
@@ -215,7 +216,7 @@ void test_cz_should_not_call_when_zero_clear(void)
     TEST_ASSERT_EQUAL_HEX16(0x0103, cpu.pc);
 
     // Stack unchanged
-    TEST_ASSERT_EQUAL_HEX16(0x2000, cpu.sp);
+    TEST_ASSERT_EQUAL_HEX16(0x2002, cpu.sp);
 }
 
 void test_pchl_sets_pc_from_hl(void)
