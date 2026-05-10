@@ -7,5 +7,5 @@ void op_nop(struct CPUState *state)
 
 void op_hlt(struct CPUState *state)
 {
-	state->halted = true;
+    state->halted = true;
 }

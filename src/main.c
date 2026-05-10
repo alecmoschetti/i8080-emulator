@@ -89,7 +89,7 @@ int main(int argc, char *argv[])
 
     // Emulate space invaders instructions from ROM memory
     printf("\nEntering emulation...\n\n");
-	while (!state.halted)
+    while (!state.halted)
     {
         emulate(&state);
     }
