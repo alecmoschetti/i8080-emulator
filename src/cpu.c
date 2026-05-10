@@ -5,6 +5,7 @@
 #include "arithmetic.h"
 #include "transfer.h"
 #include "logic.h"
+#include "control.h"
 #include "stack.h"
 #include "io.h"
 #include "branch.h"
@@ -70,12 +71,6 @@ void cpu_init(void)
 // temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
 
-static void op_nop(struct CPUState *state)
-{
-    (void)state;
-    // NOP//
-}
-
 static void op_unknown(struct CPUState *state)
 {
     unimplemented_instruction(state);
@@ -86,21 +81,15 @@ static void op_unknown(struct CPUState *state)
     {                                                                          \
         unimplemented_instruction(state);                                      \
     }
+
 // Here are the actual stubs needed for build_opcode_table
 // Make sure to delete the STUB as you implement the corresponding function
-OP_STUB(op_inx)
-OP_STUB(op_inr)
-OP_STUB(op_dcr)
-OP_STUB(op_dad)
-OP_STUB(op_dcx)
-
-OP_STUB(op_adi)
-OP_STUB(op_aci)
-OP_STUB(op_sui)
-OP_STUB(op_sbi)
-
-OP_STUB(op_hlt)
-
+OP_STUB(op_cnc)
+OP_STUB(op_cpo)
+OP_STUB(op_cp)
+OP_STUB(op_cc)
+OP_STUB(op_cpe)
+OP_STUB(op_cm)
 // End of stubbing and resumption of real code again
 
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
@@ -318,9 +307,9 @@ static void build_opcode_table(void)
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
-    printf("----------------------------------------\n");
-    printf("Printing current CPU state...\n\n");
-    printf("---------- 8-bit Registers ----------\n");
+    printf("(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
+    printf("------- Printing current CPU state -------\n\n");
+    printf("---------- 8-bit Registers -----------\n");
     printf("Reg A:\t\t\t%02x\n", state->a);
     printf("Reg B:\t\t\t%02x\n", state->b);
     printf("Reg C:\t\t\t%02x\n", state->c);
@@ -328,12 +317,12 @@ void print_CPUState(struct CPUState *state)
     printf("Reg E:\t\t\t%02x\n", state->e);
     printf("Reg H:\t\t\t%02x\n", state->h);
     printf("Reg L:\t\t\t%02x\n", state->l);
-    printf("\n---------- 16-bit PC & SP ----------\n");
+    printf("\n---------- 16-bit PC & SP ------------\n");
     printf("Program Counter:\t%04x\n", state->pc);
     printf("Stack Pointer:\t\t%04x\n", state->sp);
-    printf("\n---------- Memory at PC ----------\n");
+    printf("\n------------ Memory at PC ------------\n");
     printf("memory[pc]:\t\t%02x\n", state->memory[state->pc]);
-    printf("\n---------- Status Register ----------\n\n");
+    printf("\n---------- Status Register -----------\n\n");
     printf("  7   6   5   4    3   2   1   0\n");
     printf("----------------------------------\n");
     printf("| S | Z | 0 | AC | 0 | P | 1 | C |\n");
@@ -351,7 +340,16 @@ void print_CPUState(struct CPUState *state)
     {
         printf("Interrupt:\t\tOFF\n");
     }
-    printf("----------------------------------------\n");
+    printf("\n------------- CPU Halted -------------\n");
+    if (state->halted)
+    {
+        printf("Halted:\t\t\tYES\n");
+    }
+    else
+    {
+        printf("Halted:\t\t\tNO\n");
+    }
+    printf("\n(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
 }
 
 // This function counts the set bits in result
@@ -412,9 +410,13 @@ bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand, uint8_t carry)
 }
 // NOLINTEND(readability-magic-numbers)
 
-// This helper function sets the status flags for a calculated addition-based
-// result
-void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry)
+// Helper functions to set individual flags
+// Note: These all still contain the NULL ptr guard since they may be called
+// individually by certain instructions
+// Takes a current CPU state and calculation result
+// Sets the sign flag if result is negative
+// Clears the sign flag if result is non-negative
+void set_sign_flag(struct CPUState *state, uint16_t result)
 {
     // Guard for possibility of state being a NULL pointer
     if (state)
@@ -422,14 +424,108 @@ void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry)
         // Check if bit 7 is set, if so, the result is negative and we set the
         // sign flag
         state->flags.s = ((result & 0x80) != 0);
-        // Checks if the result is 0, if so, the zero flag is set
+        return;
+    }
+
+    printf(
+        "set_sign_flag: Could not set sign flag. CPUState pointer is NULL.\n");
+}
+
+// Takes a current CPU state and calculation result
+// Sets the zero flag if result is zero
+// Clears the zero flag if result is non-zero
+void set_zero_flag(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
         state->flags.z = ((result & 0xFF) == 0);
-        // Checks if result overflowed 1 byte, if so, there was a carry
+        return;
+    }
+
+    printf(
+        "set_zero_flag: Could not set zero flag. CPUState pointer is NULL.\n");
+}
+
+// Takes a current CPU state and calculation result
+// Sets the carry flag if result overflowed 1 byte
+// Clears the carry flag otherwise
+void set_carry_flag_add(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
         state->flags.c = (result > 0xFF);
-        // Update aux carry flag
+        return;
+    }
+
+    printf("set_carry_flag_add: Could not set carry flag. CPUState pointer is "
+           "NULL.\n");
+}
+
+// Takes a current CPU state and calculation result
+// Sets the carry flag if a borrow occurred (no carry out of the highest-order
+// bit)
+// Clears the carry flag is result overflowed 1 byte
+void set_carry_flag_sub(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        state->flags.c = (result <= 0xFF);
+        return;
+    }
+
+    printf("set_carry_flag_sub: Could not set carry flag. CPUState pointer is "
+           "NULL.\n");
+}
+
+// Takes a current CPU state and Boolean aux_carry
+// Sets the aux carry flag is aux_carry is True
+// Resets the aux carry flag otherwise
+// Made this a separate function since some instructions may set this flag but
+// not others
+void set_aux_carry_flag(struct CPUState *state, bool aux_carry)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
         state->flags.ac = aux_carry;
-        // Checks parity, if parity is even(true) set the flag bit
+        return;
+    }
+
+    printf("set_aux_carry_flag: Could not set aux carry flag. CPUState pointer "
+           "is NULL.\n");
+}
+
+// Takes a current CPU state and calculation result
+// Sets the parity flag if result has even parity
+// Clears the parity flag if result has uneven parity
+void set_parity_flag(struct CPUState *state, uint16_t result)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
         state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_parity_flag: Could not set parity flag. CPUState pointer is "
+           "NULL.\n");
+}
+
+// This helper function sets the status flags for a calculated addition-based
+// result
+void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        set_sign_flag(state, result);
+        set_zero_flag(state, result);
+        set_carry_flag_add(state, result);
+        set_aux_carry_flag(state, aux_carry);
+        set_parity_flag(state, result);
         return;
     }
 
@@ -443,20 +539,11 @@ void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry)
     // Guard for possibility of state being a NULL pointer
     if (state)
     {
-        // Check if bit 7 is set, if so, the result is negative and we set the
-        // sign flag
-        state->flags.s = ((result & 0x80) != 0);
-        // Checks if the result is 0, if so, the zero flag is set
-        state->flags.z = ((result & 0xFF) == 0);
-        // If there is NO carry out of the high-order bit, a borrow occurred and
-        // the carry bit must be SET
-        // If there is a carry out of the high-order bit, the carry bit must be
-        // cleared for subtraction operations
-        state->flags.c = (result <= 0xFF);
-        // Update aux carry flag
-        state->flags.ac = aux_carry;
-        // Checks parity, if parity is even(true) set the flag bit
-        state->flags.p = parity(result);
+        set_sign_flag(state, result);
+        set_zero_flag(state, result);
+        set_carry_flag_sub(state, result);
+        set_aux_carry_flag(state, aux_carry);
+        set_parity_flag(state, result);
         return;
     }
 
@@ -468,7 +555,7 @@ void unimplemented_instruction(struct CPUState *state)
     // Decrement the program counter
     state->pc--;
     printf("Error: Unimplemented instruction\n");
-    exit(1);
+    op_hlt(state);
 }
 
 void emulate(struct CPUState *state)

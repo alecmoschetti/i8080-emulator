@@ -49,6 +49,12 @@ bool parity(uint16_t result);
 bool aux_carry_add(uint8_t first_operand, uint8_t second_operand);
 bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand,
                    uint8_t carry);
+void set_sign_flag(struct CPUState *state, uint16_t result);
+void set_zero_flag(struct CPUState *state, uint16_t result);
+void set_carry_flag_add(struct CPUState *state, uint16_t result);
+void set_carry_flag_sub(struct CPUState *state, uint16_t result);
+void set_aux_carry_flag(struct CPUState *state, bool aux_carry);
+void set_parity_flag(struct CPUState *state, uint16_t result);
 void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry);
 void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry);
 void unimplemented_instruction(struct CPUState *state);
