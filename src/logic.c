@@ -138,8 +138,8 @@ void op_ana(struct CPUState *state)
     // Set flags, then clear Carry.
     // Currently setting AC  *** MAY NOT NEED TO IF THE ORIGINAL FUNCTION
     // EVENTUALLY DOES SO ***
-    set_flags(state, (uint16_t)state->a);
-    state->flags.ac = 1;
+    set_flags_add(state, (uint16_t)state->a, 1);
+    // state->flags.ac = 1;
     state->flags.c = 0;
 }
 
@@ -191,8 +191,8 @@ void op_xra(struct CPUState *state)
     // Set flags, then clear Carry.
     // Currently clearing AC  *** MAY NOT NEED TO DEPENDING ON ORIGINAL
     // FUNCTION***
-    set_flags(state, (uint16_t)state->a);
-    state->flags.ac = 0;
+    set_flags_add(state, (uint16_t)state->a, 0);
+    // state->flags.ac = 0;
     state->flags.c = 0;
 }
 
@@ -242,8 +242,8 @@ void op_ora(struct CPUState *state)
     // Set flags, then clear Carry.
     // Currently clearing AC  *** MAY NOT NEED TO DEPENDING ON ORIGINAL
     // FUNCTION***
-    set_flags(state, (uint16_t)state->a);
-    state->flags.ac = 0;
+    set_flags_add(state, (uint16_t)state->a, 0);
+    // state->flags.ac = 0;
     state->flags.c = 0;
 }
 
