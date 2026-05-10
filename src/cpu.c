@@ -7,8 +7,12 @@
 #include "logic.h"
 #include "control.h"
 #include "stack.h"
+#include "io.h"
+#include "branch.h"
 
 #include <stdio.h>
+
+static void build_opcode_table(void);
 
 /* These helper functions for getting register contents
  * assume that the cpu state is not NULL since they are called
@@ -56,6 +60,11 @@ void set_pseudoreg_m_val(struct CPUState *cpu, uint8_t val)
 typedef void (*opcode_router)(struct CPUState *state);
 static opcode_router opcode_table[256];
 
+void cpu_init(void)
+{
+    build_opcode_table();
+}
+
 // One of the biggest errors right now is the opcode_table
 // calling a bunch of functions that do not yet exist.
 // This next section of code is going to build
@@ -80,29 +89,10 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_rst)
-OP_STUB(op_call)
-OP_STUB(op_jump)
-OP_STUB(op_return)
-
 OP_STUB(op_adi)
 OP_STUB(op_aci)
 OP_STUB(op_sui)
 OP_STUB(op_sbi)
-
-OP_STUB(op_out)
-OP_STUB(op_in)
-OP_STUB(op_di)
-OP_STUB(op_ei)
-
-OP_STUB(op_pchl)
-
-OP_STUB(op_cnc)
-OP_STUB(op_cpo)
-OP_STUB(op_cp)
-OP_STUB(op_cc)
-OP_STUB(op_cpe)
-OP_STUB(op_cm)
 
 // End of stubbing and resumption of real code again
 
@@ -303,13 +293,13 @@ static void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
-    // Unique Call Functions
-    opcode_table[0xD4] = op_cnc;
-    opcode_table[0xE4] = op_cpo;
-    opcode_table[0xF4] = op_cp;
-    opcode_table[0xDC] = op_cc;
-    opcode_table[0xEC] = op_cpe;
-    opcode_table[0xFC] = op_cm;
+    // More Call Functions
+    opcode_table[0xD4] = op_call;
+    opcode_table[0xE4] = op_call;
+    opcode_table[0xF4] = op_call;
+    opcode_table[0xDC] = op_call;
+    opcode_table[0xEC] = op_call;
+    opcode_table[0xFC] = op_call;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
