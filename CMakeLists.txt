@@ -110,6 +110,41 @@ add_executable(test_transfer tests/test_transfer.c)
 add_executable(test_stack tests/test_stack.c)
 add_executable(test_branch tests/test_branch.c)
 
+target_link_libraries(test_parity
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_op_add
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_op_adc
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_op_sub
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_op_sbb
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_transfer
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_stack
+    Unity
+    emulator_lib
+)
+
 target_link_libraries(test_disas
     Unity
     emulator_lib

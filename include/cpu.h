@@ -53,5 +53,6 @@ void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry);
 void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry);
 void unimplemented_instruction(struct CPUState *state);
 void emulate(struct CPUState *state);
+void cpu_init(void);
 
 #endif

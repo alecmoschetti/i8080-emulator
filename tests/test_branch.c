@@ -21,7 +21,7 @@ void setUp()
 
     if (!initialized)
     {
-        build_opcode_table();
+        cpu_init();
         initialized = 1;
     }
     
