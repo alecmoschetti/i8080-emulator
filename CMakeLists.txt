@@ -61,6 +61,7 @@ add_library(emulator_lib STATIC
     src/logic.c
     src/arithmetic.c
     src/transfer.c
+    src/control.c
     src/stack.c
     src/io.c
 )
@@ -97,112 +98,38 @@ target_include_directories(Unity PUBLIC
     third_party/Unity/src
 )
 
-# Test target
-# For other tests in the future, add separate executable as shown below
-# Should have one executable per test source file
-# because each will have its own main function
-add_executable(test_disas tests/test_disas.c)
-add_executable(test_mem tests/test_mem.c)
-add_executable(test_parity tests/test_parity.c)
-add_executable(test_op_add tests/test_op_add.c)
-add_executable(test_op_adc tests/test_op_adc.c)
-add_executable(test_op_sub tests/test_op_sub.c)
-add_executable(test_op_sbb tests/test_op_sbb.c)
-add_executable(test_transfer tests/test_transfer.c)
-add_executable(test_logic tests/test_logic.c)
-add_executable(test_stack tests/test_stack.c)
-add_executable(test_branch tests/test_branch.c)
-add_executable(test_io tests/test_io.c)
+# Function that sets up a new test
+function(add_emulator_test test_name test_file)
+    add_executable(${test_name} ${test_file})
+    target_link_libraries(${test_name}
+        Unity
+        emulator_lib
+    )
+    add_correct_compile_flags(${test_name})
+    add_test(NAME ${test_name} COMMAND ${test_name})
+endfunction()
 
-target_link_libraries(test_disas
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_mem
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_parity
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_op_add
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_op_adc
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_op_sub
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_op_sbb
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_transfer
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_logic
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_stack
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_io
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_mem
-    Unity
-    emulator_lib
-)
-
-target_link_libraries(test_branch
-	Unity
-	emulator_lib
-)
-
-add_correct_compile_flags(test_disas)
-add_correct_compile_flags(test_mem)
-add_correct_compile_flags(test_parity)
-add_correct_compile_flags(test_op_add)
-add_correct_compile_flags(test_op_adc)
-add_correct_compile_flags(test_op_sub)
-add_correct_compile_flags(test_op_sbb)
-add_correct_compile_flags(test_transfer)
-add_correct_compile_flags(test_logic)
-add_correct_compile_flags(test_stack)
-add_correct_compile_flags(test_io)
-add_correct_compile_flags(test_branch)
-
-
-# Register tests with ctest
-add_test(NAME test_disas COMMAND test_disas)
-add_test(NAME test_mem COMMAND test_mem)
-add_test(NAME test_parity COMMAND test_parity)
-add_test(NAME test_op_add COMMAND test_op_add)
-add_test(NAME test_op_adc COMMAND test_op_adc)
-add_test(NAME test_op_sub COMMAND test_op_sub)
-add_test(NAME test_op_sbb COMMAND test_op_sbb)
-add_test(NAME test_transfer COMMAND test_transfer)
-add_test(NAME test_logic COMMAND test_logic)
-add_test(NAME test_stack COMMAND test_stack)
-add_test(NAME test_io COMMAND test_io)
-add_test(NAME test_branch COMMAND test_branch)
+# To add a new test, call the function here:
+add_emulator_test(test_disas tests/test_disas.c)
+add_emulator_test(test_mem tests/test_mem.c)
+add_emulator_test(test_parity tests/test_parity.c)
+add_emulator_test(test_aux_carry tests/test_aux_carry.c)
+add_emulator_test(test_op_add tests/test_op_add.c)
+add_emulator_test(test_op_adc tests/test_op_adc.c)
+add_emulator_test(test_op_sub tests/test_op_sub.c)
+add_emulator_test(test_op_sbb tests/test_op_sbb.c)
+add_emulator_test(test_transfer tests/test_transfer.c)
+add_emulator_test(test_stack tests/test_stack.c)
+add_emulator_test(test_control tests/test_control.c)
+add_emulator_test(test_branch tests/test_branch.c)
+add_emulator_test(test_io tests/test_io.c)
+add_emulator_test(test_op_inx tests/test_op_inx.c)
+add_emulator_test(test_op_dcx tests/test_op_dcx.c)
+add_emulator_test(test_op_inr tests/test_op_inr.c)
+add_emulator_test(test_op_dcr tests/test_op_dcr.c)
+add_emulator_test(test_op_dad tests/test_op_dad.c)
+add_emulator_test(test_op_adi tests/test_op_adi.c)
+add_emulator_test(test_op_aci tests/test_op_aci.c)
+add_emulator_test(test_op_sui tests/test_op_sui.c)
+add_emulator_test(test_op_sbi tests/test_op_sbi.c)
+add_emulator_test(test_logic tests/test_logic.c)
