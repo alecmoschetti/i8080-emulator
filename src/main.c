@@ -55,8 +55,12 @@ int main(int argc, char *argv[])
         {
             char *e1;
             char *e2;
-            unsigned long start = strtoul(argv[3], &e1, 10);
-            unsigned long stop = strtoul(argv[4], &e2, 10);
+
+            // if base is zero, the string may include 0x as a prefix
+            // and the number will be read in base 16;
+            // otherwise a zero base is taken as 10.
+            unsigned long start = strtoul(argv[3], &e1, 0);
+            unsigned long stop = strtoul(argv[4], &e2, 0);
 
             if (*e1 == '\0' && *e2 == '\0' && start <= stop &&
                 stop < (unsigned long)file_size)
@@ -78,6 +82,9 @@ int main(int argc, char *argv[])
                 pc += disassemble_opcode(state.memory, pc);
             }
         }
+
+        mem_free(&state);
+        return 0;
     }
 
     // Emulate space invaders instructions from ROM memory

@@ -6,6 +6,7 @@
 #include "transfer.h"
 #include "logic.h"
 #include "control.h"
+#include "stack.h"
 
 #include <stdio.h>
 
@@ -79,14 +80,7 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_adc)
-OP_STUB(op_sub)
-OP_STUB(op_sbb)
-
-OP_STUB(op_pop)
-OP_STUB(op_push)
 OP_STUB(op_rst)
-
 OP_STUB(op_call)
 OP_STUB(op_jump)
 OP_STUB(op_return)
@@ -101,8 +95,6 @@ OP_STUB(op_in)
 OP_STUB(op_di)
 OP_STUB(op_ei)
 
-OP_STUB(op_xthl)
-OP_STUB(op_sphl)
 OP_STUB(op_pchl)
 
 OP_STUB(op_cnc)
@@ -394,8 +386,47 @@ bool parity(uint16_t result)
     return (count % 2 == 0);
 }
 
-// This helper function sets the status flags for a calculated result
-void set_flags(struct CPUState *state, uint16_t result)
+// NOLINTBEGIN(readability-magic-numbers)
+// This function checks if an auxiliary carry occurred when adding
+// the two given operands
+// If yes, returns True, otherwise False
+bool aux_carry_add(uint8_t first_operand, uint8_t second_operand)
+{
+    // Calculate aux result and capture in a full byte to capture potential
+    // aux carry
+    uint8_t result = 0;
+
+    // Get the lower nibble of each operand
+    uint8_t first_nibble = first_operand & 0x0F;
+    uint8_t second_nibble = second_operand & 0x0F;
+
+    result = first_nibble + second_nibble;
+    // If the result overflows the lower 4 bits, there was an aux carry
+    return (result > 0x0F);
+}
+
+// This function checks if an auxiliary carry occurred when adding
+// the two given operands plus the current value of the carry flag
+// If yes, returns True, otherwise False
+bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand, uint8_t carry)
+{
+    // Calculate aux result and capture in a full byte to capture potential
+    // aux carry
+    uint8_t result = 0;
+
+    // Get the lower nibble of each operand
+    uint8_t first_nibble = first_operand & 0x0F;
+    uint8_t second_nibble = second_operand & 0x0F;
+
+    result = first_nibble + second_nibble + carry;
+    // If the result overflows the lower 4 bits, there was an aux carry
+    return (result > 0x0F);
+}
+// NOLINTEND(readability-magic-numbers)
+
+// This helper function sets the status flags for a calculated addition-based
+// result
+void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry)
 {
     // Guard for possibility of state being a NULL pointer
     if (state)
@@ -405,16 +436,43 @@ void set_flags(struct CPUState *state, uint16_t result)
         state->flags.s = ((result & 0x80) != 0);
         // Checks if the result is 0, if so, the zero flag is set
         state->flags.z = ((result & 0xFF) == 0);
-        // Checks if result overflowed 1 bytes, if so, there was a carry
-        // TODO: Overflow check only works for ADD. Needs borrow check for SUB.
+        // Checks if result overflowed 1 byte, if so, there was a carry
         state->flags.c = (result > 0xFF);
-        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
+        // Update aux carry flag
+        state->flags.ac = aux_carry;
         // Checks parity, if parity is even(true) set the flag bit
         state->flags.p = parity(result);
         return;
     }
 
-    printf("set_flags: Could not set flags. CPUState pointer is NULL.\n");
+    printf("set_flags_add: Could not set flags. CPUState pointer is NULL.\n");
+}
+
+// This helper function sets the status flags for a calculated subtraction-based
+// result
+void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        // Check if bit 7 is set, if so, the result is negative and we set the
+        // sign flag
+        state->flags.s = ((result & 0x80) != 0);
+        // Checks if the result is 0, if so, the zero flag is set
+        state->flags.z = ((result & 0xFF) == 0);
+        // If there is NO carry out of the high-order bit, a borrow occurred and
+        // the carry bit must be SET
+        // If there is a carry out of the high-order bit, the carry bit must be
+        // cleared for subtraction operations
+        state->flags.c = (result <= 0xFF);
+        // Update aux carry flag
+        state->flags.ac = aux_carry;
+        // Checks parity, if parity is even(true) set the flag bit
+        state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_flags_sub: Could not set flags. CPUState pointer is NULL.\n");
 }
 
 void unimplemented_instruction(struct CPUState *state)
