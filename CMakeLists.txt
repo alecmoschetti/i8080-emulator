@@ -62,6 +62,7 @@ add_library(emulator_lib STATIC
     src/arithmetic.c
     src/transfer.c
     src/stack.c
+    src/io.c
 )
 target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
@@ -110,6 +111,17 @@ add_executable(test_op_sbb tests/test_op_sbb.c)
 add_executable(test_transfer tests/test_transfer.c)
 add_executable(test_stack tests/test_stack.c)
 add_executable(test_branch tests/test_branch.c)
+add_executable(test_io tests/test_io.c)
+
+target_link_libraries(test_disas
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_mem
+    Unity
+    emulator_lib
+)
 
 target_link_libraries(test_parity
     Unity
@@ -146,7 +158,7 @@ target_link_libraries(test_stack
     emulator_lib
 )
 
-target_link_libraries(test_disas
+target_link_libraries(test_io
     Unity
     emulator_lib
 )
@@ -170,6 +182,7 @@ add_correct_compile_flags(test_op_sub)
 add_correct_compile_flags(test_op_sbb)
 add_correct_compile_flags(test_transfer)
 add_correct_compile_flags(test_stack)
+add_correct_compile_flags(test_io)
 add_correct_compile_flags(test_branch)
 
 # Register tests with ctest
@@ -182,4 +195,5 @@ add_test(NAME test_op_sub COMMAND test_op_sub)
 add_test(NAME test_op_sbb COMMAND test_op_sbb)
 add_test(NAME test_transfer COMMAND test_transfer)
 add_test(NAME test_stack COMMAND test_stack)
+add_test(NAME test_io COMMAND test_io)
 add_test(NAME test_branch COMMAND test_branch)

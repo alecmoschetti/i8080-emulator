@@ -6,6 +6,7 @@
 #include "transfer.h"
 #include "logic.h"
 #include "stack.h"
+#include "io.h"
 #include "branch.h"
 
 #include <stdio.h>
@@ -99,10 +100,6 @@ OP_STUB(op_sui)
 OP_STUB(op_sbi)
 
 OP_STUB(op_hlt)
-OP_STUB(op_out)
-OP_STUB(op_in)
-OP_STUB(op_di)
-OP_STUB(op_ei)
 
 // End of stubbing and resumption of real code again
 

@@ -24,7 +24,7 @@ void setUp()
         cpu_init();
         initialized = 1;
     }
-    
+
     // set the cpu fields to zero
     mem_init(&cpu);
 
@@ -169,9 +169,8 @@ void test_call_unconditional(void)
     TEST_ASSERT_EQUAL_HEX16(0x2000, cpu.sp);
 
     // Return address should be 0x0103
-    TEST_ASSERT_EQUAL_HEX8(0x03, cpu.memory[cpu.sp]);       // low byte
-    TEST_ASSERT_EQUAL_HEX8(0x01, cpu.memory[cpu.sp + 1]);   // high byte
-
+    TEST_ASSERT_EQUAL_HEX8(0x03, cpu.memory[cpu.sp]);     // low byte
+    TEST_ASSERT_EQUAL_HEX8(0x01, cpu.memory[cpu.sp + 1]); // high byte
 }
 
 void test_cz_should_call_when_zero_set(void)
@@ -276,12 +275,11 @@ void test_rst_7(void)
     TEST_ASSERT_EQUAL_HEX8(0x35, cpu.memory[0x3FFE]);
 }
 
-
 // Starts unity and runs the tests
 int main(void)
 {
     UNITY_BEGIN();
-    
+
     RUN_TEST(test_ret_unconditional);
     RUN_TEST(test_rz_should_return_when_zero_set);
     RUN_TEST(test_rz_should_not_return_when_zero_clear);
