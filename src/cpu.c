@@ -355,14 +355,14 @@ void print_CPUState(struct CPUState *state)
         printf("Interrupt:\t\tOFF\n");
     }
     printf("\n------------- CPU Halted -------------\n");
-	if (state->halted)
-	{
-		printf("Halted:\t\t\tYES\n");
-	}
-	else
-	{
-		printf("Halted:\t\t\tNO\n");
-	}
+    if (state->halted)
+    {
+        printf("Halted:\t\t\tYES\n");
+    }
+    else
+    {
+        printf("Halted:\t\t\tNO\n");
+    }
     printf("\n(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
 }
 
@@ -480,7 +480,7 @@ void unimplemented_instruction(struct CPUState *state)
     // Decrement the program counter
     state->pc--;
     printf("Error: Unimplemented instruction\n");
-	op_hlt(state);
+    op_hlt(state);
 }
 
 void emulate(struct CPUState *state)

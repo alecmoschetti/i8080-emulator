@@ -78,8 +78,8 @@ struct CPUState
     // ----- Interrupt Handler -----
     uint8_t enable_interrupt;
 
-	// ----- halted flag of op_hlt and emulate loop -----
-	bool halted;
+    // ----- halted flag of op_hlt and emulate loop -----
+    bool halted;
 };
 
 #endif
