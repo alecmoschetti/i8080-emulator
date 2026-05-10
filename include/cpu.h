@@ -1,7 +1,6 @@
 #ifndef CPU_H
 #define CPU_H
 
-#include <stdbool.h>
 #include "types.h"
 
 // Masking flags and bitwise shifting constants
