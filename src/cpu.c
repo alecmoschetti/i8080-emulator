@@ -65,41 +65,9 @@ void cpu_init(void)
     build_opcode_table();
 }
 
-// One of the biggest errors right now is the opcode_table
-// calling a bunch of functions that do not yet exist.
-// This next section of code is going to build
-// temporary stubs using a macro.
-// Stubs should be removed as functions are implemented.
-
-static void op_unknown(struct CPUState *state)
-{
-    unimplemented_instruction(state);
-}
-
-#define OP_STUB(name)                                                          \
-    static void name(struct CPUState *state)                                   \
-    {                                                                          \
-        unimplemented_instruction(state);                                      \
-    }
-
-// Here are the actual stubs needed for build_opcode_table
-// Make sure to delete the STUB as you implement the corresponding function
-OP_STUB(op_cnc)
-OP_STUB(op_cpo)
-OP_STUB(op_cp)
-OP_STUB(op_cc)
-OP_STUB(op_cpe)
-OP_STUB(op_cm)
-// End of stubbing and resumption of real code again
-
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
 static void build_opcode_table(void)
 {
-    // Initial population of the table
-    for (unsigned i = 0; i < 256; i++)
-    {
-        opcode_table[i] = op_unknown;
-    }
     // NOP Functions
     opcode_table[0x00] = op_nop;
     opcode_table[0x10] = op_nop;
