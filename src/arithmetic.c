@@ -7,7 +7,7 @@
 void op_add(struct CPUState *state)
 {
     // Uses 16 bits to capture any carry
-    uint16_t result = 0;
+    uint16_t sum = 0;
     uint16_t addend = 0;
     // Get opcode to determine REG
     uint8_t op = mem_read(state, state->pc - 1);
@@ -47,8 +47,190 @@ void op_add(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
-    result = (uint16_t)state->a + addend;
-    set_flags(state, result);
-    state->a = result & 0xFF;
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_add(state->a, addend);
+    sum = (uint16_t)state->a + addend;
+    set_flags_add(state, sum, aux_carry);
+    state->a = sum & 0xFF;
+}
+
+// ADC REG
+// Adds REG to accumulator A with carry
+// A + REG + Carry
+// Note: Decided not to call op_add to compute A + REG to prevent flags register
+// from being updated before finalizing this operation
+void op_adc(struct CPUState *state)
+{
+    uint16_t sum = 0;
+    uint16_t addend = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Get current value of the carry flag
+    uint8_t carry = state->flags.c;
+    // Extract lower 4 bits
+    switch (op & 0x0F)
+    {
+    case 8: // ADC B
+        addend = state->b;
+        break;
+    case 9: // ADC C
+        addend = state->c;
+        break;
+    case 0xA: // ADC D
+        addend = state->d;
+        break;
+    case 0xB: // ADC E
+        addend = state->e;
+        break;
+    case 0xC: // ADC H
+        addend = state->h;
+        break;
+    case 0xD: // ADC L
+        addend = state->l;
+        break;
+    case 0xE: // ADC M
+    {
+        addend = get_pseudoreg_m_val(state);
+        break;
+    }
+    case 0xF: // ADC A
+        addend = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Check if there will be an aux carry
+    bool aux_carry = aux_carry_adc(state->a, addend, carry);
+    sum = (uint16_t)state->a + addend + carry;
+    set_flags_add(state, sum, aux_carry);
+    state->a = sum & 0xFF;
+}
+
+// SUB REG
+// Subtract REG from accumulator A
+// Note about the carry flag:
+// If there is NO carry out of the high-order bit, a borrow occured and the
+// carry bit must be SET
+// Can be used to reset the carry bit and zero the accumulator
+void op_sub(struct CPUState *state)
+{
+    // Uses 16 bits to capture any carry
+    uint16_t difference = 0;
+    uint16_t subtrahend = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Extract lower 4 bits
+    switch (op & 0x0F)
+    {
+    case 0: // SUB B
+        subtrahend = state->b;
+        break;
+    case 1: // SUB C
+        subtrahend = state->c;
+        break;
+    case 2: // SUB D
+        subtrahend = state->d;
+        break;
+    case 3: // SUB E
+        subtrahend = state->e;
+        break;
+    case 4: // SUB H
+        subtrahend = state->h;
+        break;
+    case 5: // SUB L
+        subtrahend = state->l;
+        break;
+    case 6: // SUB M
+    {
+        subtrahend = get_pseudoreg_m_val(state);
+        break;
+    }
+    case 7: // SUB A (zero the accum)
+        subtrahend = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Use two's complement arithmetic to compute the difference
+    // Bit-wise negate the subtrahend and add 1
+    uint8_t twos_complement = ~subtrahend;
+    twos_complement++;
+
+    // Check if there will be an aux carry
+    // Can use same helper function since we are adding the two's complement
+    bool aux_carry = aux_carry_add(state->a, twos_complement);
+
+    difference = (uint16_t)state->a + twos_complement;
+    set_flags_sub(state, difference, aux_carry);
+    state->a = difference & 0xFF;
+}
+
+// SBB REG
+// Subtract REG from accumulator A with borrow
+// The carry bit is internally added to REG which is then subtracted from A
+// Steps:
+// Compute REG + borrow (carry flag)
+// Compute two's complement of the resulting value
+// Add the two's complement to the accumulator A
+// Carry and aux carry flags are set the same as for SUB REG
+void op_sbb(struct CPUState *state)
+{
+    // Uses 16 bits to capture any carry
+    uint16_t difference = 0;
+    uint16_t subtrahend = 0;
+    // Get opcode to determine REG
+    uint8_t op = mem_read(state, state->pc - 1);
+    // Get current value of the carry flag (considered a borrow here)
+    uint8_t borrow = state->flags.c;
+    // Extract lower 4 bits
+    switch (op & 0x0F)
+    {
+    case 8: // SBB B
+        subtrahend = state->b;
+        break;
+    case 9: // SBB C
+        subtrahend = state->c;
+        break;
+    case 0xA: // SBB D
+        subtrahend = state->d;
+        break;
+    case 0xB: // SBB E
+        subtrahend = state->e;
+        break;
+    case 0xC: // SBB H
+        subtrahend = state->h;
+        break;
+    case 0xD: // SBB L
+        subtrahend = state->l;
+        break;
+    case 0xE: // SBB M
+    {
+        subtrahend = get_pseudoreg_m_val(state);
+        break;
+    }
+    case 0xF: // SBB A
+        subtrahend = state->a;
+        break;
+    default:
+        unimplemented_instruction(state);
+    }
+
+    // Add borrow to subtrahend
+    subtrahend = subtrahend + borrow;
+
+    // Use two's complement arithmetic to compute the difference
+    // Bit-wise negate the subtrahend and add 1
+    uint8_t twos_complement = ~subtrahend;
+    twos_complement++;
+
+    // Check if there will be an aux carry
+    // Can use same helper function since we are adding the two's complement
+    bool aux_carry = aux_carry_add(state->a, twos_complement);
+
+    difference = (uint16_t)state->a + twos_complement;
+    set_flags_sub(state, difference, aux_carry);
+    state->a = difference & 0xFF;
 }
 // NOLINTEND(readability-magic-numbers)

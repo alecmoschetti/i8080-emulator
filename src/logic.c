@@ -2,7 +2,7 @@
 #include "mem.h"
 #include "cpu.h"
 
-// NOLINTBEGIN(readability-magic-numbers
+// NOLINTBEGIN(readability-magic-numbers)
 
 // STC: Set Carry
 // Sets the carry bit to 1
@@ -146,7 +146,7 @@ void op_ana(struct CPUState *state)
     state->a = acc & operand;
 
     // Set flags (CY and AC will be adjusted later)
-    set_flags(state, (uint16_t)state->a);
+    set_flags_add(state, (uint16_t)state->a, false);
 
     // clear CY and compute AC
     state->flags.ac = ((acc | operand) & 0x08) != 0;
@@ -196,10 +196,8 @@ void op_xra(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
-    // Set flags, then clear Carry.
-    // Currently clearing AC  *** MAY NOT NEED TO DEPENDING ON ORIGINAL
-    // FUNCTION***
-    set_flags(state, (uint16_t)state->a);
+    // Set flags, then clear Carry and Aux Carry
+    set_flags_add(state, (uint16_t)state->a, false);
     state->flags.ac = 0;
     state->flags.c = 0;
 }
@@ -245,10 +243,8 @@ void op_ora(struct CPUState *state)
         unimplemented_instruction(state);
     }
 
-    // Set flags, then clear Carry.
-    // Currently clearing AC  *** MAY NOT NEED TO DEPENDING ON ORIGINAL
-    // FUNCTION***
-    set_flags(state, (uint16_t)state->a);
+    // Set flags, then clear Carry and Aux Carry
+    set_flags_add(state, (uint16_t)state->a, false);
     state->flags.ac = 0;
     state->flags.c = 0;
 }
@@ -300,17 +296,14 @@ void op_cmp(struct CPUState *state)
     // Compute result
     uint16_t result = (uint16_t)state->a - (uint16_t)operand;
 
-    // Set flags based on Result.
-    // Carry may not be correct after this, and Aux Carry not currently computed
-    // by set_flags function, so those are corrected after set_flags is run.
-    // Revisit if/when set_flags changes.
-    set_flags(state, result);
+    // Set flags based on Result. CY and AC will be adjusted after.
+    set_flags_add(state, result, false);
 
-    // maybe temporarily - compute Carry here.
+    // compute Carry here.
     // if A < operand, borrow needed (Carry is set)
     state->flags.c = (state->a < operand);
 
-    // maybe temporarily - compute Aux Carry here.
+    // compute Aux Carry
     // isolate lower 4 bits of A and operand
     uint8_t low_a = state->a & 0x0F;
     uint8_t low_operand = operand & 0x0F;
@@ -337,7 +330,7 @@ void op_ani(struct CPUState *state)
 
     // Set flags (Carry and Aux Carry will be corrected
     // after)
-    set_flags(state, (uint16_t)state->a);
+    set_flags_add(state, (uint16_t)state->a, false);
 
     // Adjust Carry and Aux Carry
     state->flags.c = 0;
@@ -361,7 +354,7 @@ void op_xri(struct CPUState *state)
 
     // Set flags (Carry and Aux Carry will be corrected
     // after)
-    set_flags(state, (uint16_t)state->a);
+    set_flags_add(state, (uint16_t)state->a, false);
 
     // Adjust Carry and Aux Carry
     state->flags.c = 0;
@@ -385,7 +378,7 @@ void op_ori(struct CPUState *state)
 
     // Set flags (Carry and Aux Carry will be corrected
     // after)
-    set_flags(state, (uint16_t)state->a);
+    set_flags_add(state, (uint16_t)state->a, false);
 
     // Adjust Carry and Aux Carry
     state->flags.c = 0;
@@ -408,16 +401,14 @@ void op_cpi(struct CPUState *state)
     uint16_t result = state->a - imm;
 
     // Set flags based on Result.
-    // Carry may not be correct after this, and Aux Carry not currently computed
-    // by set_flags function, so those are corrected after set_flags is run.
-    // Revisit if/when set_flags changes.
-    set_flags(state, result);
+    // AC and CY will be adjusted after this
+    set_flags_add(state, result, false);
 
-    // maybe temporarily - compute Carry here.
+    // Compute Carry here.
     // if A < operand, borrow needed (Carry is set)
     state->flags.c = (state->a < imm);
 
-    // maybe temporarily - compute Aux Carry here.
+    // Compute Aux Carry here.
     // isolate lower 4 bits of A and imm
     uint8_t low_a = state->a & 0x0F;
     uint8_t low_imm = imm & 0x0F;
@@ -470,7 +461,7 @@ void op_daa(struct CPUState *state)
     }
 
     // Set flags (Carry and Aux Carry will be adjusted after)
-    set_flags(state, (uint16_t)state->a);
+    set_flags_add(state, (uint16_t)state->a, false);
 
     // Adjust Aux Carry and Carry
     state->flags.ac = ac_out;
