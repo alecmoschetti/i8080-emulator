@@ -1,5 +1,4 @@
 #include "types.h"
-#include "cpu.h"
 #include "mem.h"
 #include "logic.h"
 #include "unity.h"
@@ -20,6 +19,7 @@
 static struct CPUState cpu;
 
 // this is shamelessly copied from Alec's code :)
+// NOLINTBEGIN(readability-magic-numbers)
 void setUp()
 {
     // set the cpu fields to zero
@@ -1269,6 +1269,7 @@ void test_daa_cy_high_adjust(void)
     TEST_ASSERT_EQUAL(0, cpu.flags.ac);
 }
 
+// NOLINTEND(readability-magic-numbers)
 /*------------------------------------------------------------*/
 // MAIN
 /*------------------------------------------------------------*/
