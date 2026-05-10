@@ -63,8 +63,9 @@ To run the disassembler:
 ```
 ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
 ```
-`start_opbyte` and `stop_opbyte`: optional decimal integer values, indicating starting opbyte
-and stopping opbyte, inclusive. `0` is the first opbyte.
+`start_opbyte` and `stop_opbyte`: optional values which can be entered in decimal (normally as integers) or in hexadecimal (by prefacing them with `0x`), indicating starting opbyte and stopping opbyte, inclusive. `0` is the first opbyte.
+
+
 
 NOTE:
 * If your `start_opbyte` value is in the middle of an instruction, the disassembler will not account for this (it will start translating at the start opbyte, which could result in a frameshift). Use the map [here](https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html) to find exact starting points, if needed.
