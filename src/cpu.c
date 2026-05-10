@@ -5,6 +5,7 @@
 #include "arithmetic.h"
 #include "transfer.h"
 #include "logic.h"
+#include "control.h"
 #include "stack.h"
 #include "io.h"
 #include "branch.h"
@@ -70,12 +71,6 @@ void cpu_init(void)
 // temporary stubs using a macro.
 // Stubs should be removed as functions are implemented.
 
-static void op_nop(struct CPUState *state)
-{
-    (void)state;
-    // NOP//
-}
-
 static void op_unknown(struct CPUState *state)
 {
     unimplemented_instruction(state);
@@ -98,8 +93,6 @@ OP_STUB(op_adi)
 OP_STUB(op_aci)
 OP_STUB(op_sui)
 OP_STUB(op_sbi)
-
-OP_STUB(op_hlt)
 
 // End of stubbing and resumption of real code again
 
@@ -318,9 +311,9 @@ static void build_opcode_table(void)
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
-    printf("----------------------------------------\n");
-    printf("Printing current CPU state...\n\n");
-    printf("---------- 8-bit Registers ----------\n");
+    printf("(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
+    printf("------- Printing current CPU state -------\n\n");
+    printf("---------- 8-bit Registers -----------\n");
     printf("Reg A:\t\t\t%02x\n", state->a);
     printf("Reg B:\t\t\t%02x\n", state->b);
     printf("Reg C:\t\t\t%02x\n", state->c);
@@ -328,12 +321,12 @@ void print_CPUState(struct CPUState *state)
     printf("Reg E:\t\t\t%02x\n", state->e);
     printf("Reg H:\t\t\t%02x\n", state->h);
     printf("Reg L:\t\t\t%02x\n", state->l);
-    printf("\n---------- 16-bit PC & SP ----------\n");
+    printf("\n---------- 16-bit PC & SP ------------\n");
     printf("Program Counter:\t%04x\n", state->pc);
     printf("Stack Pointer:\t\t%04x\n", state->sp);
-    printf("\n---------- Memory at PC ----------\n");
+    printf("\n------------ Memory at PC ------------\n");
     printf("memory[pc]:\t\t%02x\n", state->memory[state->pc]);
-    printf("\n---------- Status Register ----------\n\n");
+    printf("\n---------- Status Register -----------\n\n");
     printf("  7   6   5   4    3   2   1   0\n");
     printf("----------------------------------\n");
     printf("| S | Z | 0 | AC | 0 | P | 1 | C |\n");
@@ -351,7 +344,16 @@ void print_CPUState(struct CPUState *state)
     {
         printf("Interrupt:\t\tOFF\n");
     }
-    printf("----------------------------------------\n");
+    printf("\n------------- CPU Halted -------------\n");
+    if (state->halted)
+    {
+        printf("Halted:\t\t\tYES\n");
+    }
+    else
+    {
+        printf("Halted:\t\t\tNO\n");
+    }
+    printf("\n(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
 }
 
 // This function counts the set bits in result
@@ -468,7 +470,7 @@ void unimplemented_instruction(struct CPUState *state)
     // Decrement the program counter
     state->pc--;
     printf("Error: Unimplemented instruction\n");
-    exit(1);
+    op_hlt(state);
 }
 
 void emulate(struct CPUState *state)
