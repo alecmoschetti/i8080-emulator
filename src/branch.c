@@ -43,12 +43,12 @@ bool condition_is_true(uint8_t opcode, struct CPUState *state)
 void op_return(struct CPUState *state)
 {
     // Grab the opcode. Emulate has already incremented PC.
-    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t opcode = mem_read(state, state->pc - 1);
 
     if (condition_is_true(opcode, state))
     {
-        uint16_t low = state->memory[state->sp];
-        uint16_t high = state->memory[state->sp + 1];
+        uint16_t low = (uint16_t)mem_read(state, state->sp);
+        uint16_t high = (uint16_t)mem_read(state, state->sp + 1);
 
         state->pc = (high << 8) | low;
         state->sp += 2;
@@ -58,10 +58,10 @@ void op_return(struct CPUState *state)
 void op_jump(struct CPUState *state)
 {
     // Grab the opcode. Emulate has already incremented PC.
-    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t opcode = mem_read(state, state->pc - 1);
 
-    uint16_t low = state->memory[state->pc];
-    uint16_t high = state->memory[state->pc + 1];
+    uint16_t low = (uint16_t)mem_read(state, state->pc);
+    uint16_t high = (uint16_t)mem_read(state, state->pc + 1);
     uint16_t target = (high << 8) | low;
 
     if (condition_is_true(opcode, state))
@@ -78,10 +78,10 @@ void op_jump(struct CPUState *state)
 void op_call(struct CPUState *state)
 {
     // Grab the opcode. Emulate has already incremented PC.
-    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t opcode = mem_read(state, state->pc - 1);
 
-    uint16_t low = state->memory[state->pc];
-    uint16_t high = state->memory[state->pc + 1];
+    uint16_t low = (uint16_t)mem_read(state, state->pc);
+    uint16_t high = (uint16_t)mem_read(state, state->pc + 1);
     uint16_t target = (high << 8) | low;
 
     if (condition_is_true(opcode, state))
@@ -91,9 +91,9 @@ void op_call(struct CPUState *state)
 
         // Push return address onto stack (high byte first)
         state->sp -= 1;
-        state->memory[state->sp] = (return_address >> 8) & 0xFF;
+        mem_write(state, state->sp, (return_address >> 8) & 0xFF);
         state->sp -= 1;
-        state->memory[state->sp] = return_address & 0xFF;
+        mem_write(state, state->sp, return_address & 0xFF);
 
         // Jump to target
         state->pc = target;
@@ -107,14 +107,13 @@ void op_call(struct CPUState *state)
 
 void op_pchl(struct CPUState *state)
 {
-    uint16_t hl = (state->h << 8) | state->l;
-    state->pc = hl;
+    state->pc = get_hl(state);
 }
 
 void op_rst(struct CPUState *state)
 {
     // Grab the opcode. Emulate has already incremented PC.
-    uint8_t opcode = state->memory[state->pc - 1];
+    uint8_t opcode = mem_read(state, state->pc - 1);
 
     // Extract RST number (bits 5–3)
     uint8_t rst_num = (opcode >> 3) & 0x07;
@@ -125,9 +124,9 @@ void op_rst(struct CPUState *state)
 
     // Push return address
     state->sp -= 1;
-    state->memory[state->sp] = (return_address >> 8) & 0xFF;
+    mem_write(state, state->sp, (return_address >> 8) & 0xFF);
     state->sp -= 1;
-    state->memory[state->sp] = return_address & 0xFF;
+    mem_write(state, state->sp, return_address & 0xFF);
 
     // Jump to restart vector
     state->pc = target;
