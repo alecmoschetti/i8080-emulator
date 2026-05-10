@@ -54,6 +54,7 @@ endfunction()
 # Creating a library for our emulator code allows both our main driver and the
 # unit test application access to the emulator code
 add_library(emulator_lib STATIC
+    src/branch.c
     src/disas.c
     src/cpu.c
     src/mem.c
@@ -63,6 +64,7 @@ add_library(emulator_lib STATIC
     src/stack.c
     src/io.c
 )
+target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
@@ -108,6 +110,7 @@ add_executable(test_op_sub tests/test_op_sub.c)
 add_executable(test_op_sbb tests/test_op_sbb.c)
 add_executable(test_transfer tests/test_transfer.c)
 add_executable(test_stack tests/test_stack.c)
+add_executable(test_branch tests/test_branch.c)
 add_executable(test_io tests/test_io.c)
 
 target_link_libraries(test_disas
@@ -160,6 +163,16 @@ target_link_libraries(test_io
     emulator_lib
 )
 
+target_link_libraries(test_mem
+    Unity
+    emulator_lib
+)
+
+target_link_libraries(test_branch
+	Unity
+	emulator_lib
+)
+
 add_correct_compile_flags(test_disas)
 add_correct_compile_flags(test_mem)
 add_correct_compile_flags(test_parity)
@@ -170,6 +183,7 @@ add_correct_compile_flags(test_op_sbb)
 add_correct_compile_flags(test_transfer)
 add_correct_compile_flags(test_stack)
 add_correct_compile_flags(test_io)
+add_correct_compile_flags(test_branch)
 
 # Register tests with ctest
 add_test(NAME test_disas COMMAND test_disas)
@@ -182,3 +196,4 @@ add_test(NAME test_op_sbb COMMAND test_op_sbb)
 add_test(NAME test_transfer COMMAND test_transfer)
 add_test(NAME test_stack COMMAND test_stack)
 add_test(NAME test_io COMMAND test_io)
+add_test(NAME test_branch COMMAND test_branch)
