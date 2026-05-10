@@ -248,6 +248,7 @@ void op_inx(struct CPUState *state)
     switch (op & 0xF0)
     {
     case 0x00: // INX B(C)
+    {
         // Combine registers into one register pair
         uint16_t bc_reg_pair = (uint16_t)state->b << 8 | (uint16_t)state->c;
         // Increment the value
@@ -256,18 +257,23 @@ void op_inx(struct CPUState *state)
         state->b = (bc_reg_pair & 0xFF00) >> 8;
         state->c = bc_reg_pair & 0x00FF;
         break;
+    }
     case 0x10: // INX D(E)
+    {
         uint16_t de_reg_pair = (uint16_t)state->d << 8 | (uint16_t)state->e;
         de_reg_pair++;
         state->d = (de_reg_pair & 0xFF00) >> 8;
         state->e = de_reg_pair & 0x00FF;
         break;
+    }
     case 0x20: // INX H(L)
+    {
         uint16_t hl_reg_pair = (uint16_t)state->h << 8 | (uint16_t)state->l;
         hl_reg_pair++;
         state->h = (hl_reg_pair & 0xFF00) >> 8;
         state->l = hl_reg_pair & 0x00FF;
         break;
+    }
     case 0x30: // INX SP
         state->sp++;
         break;
@@ -289,6 +295,7 @@ void op_dcx(struct CPUState *state)
     switch (op & 0xF0)
     {
     case 0x00: // DCX B(C)
+    {
         // Combine registers into one register pair
         uint16_t bc_reg_pair = (uint16_t)state->b << 8 | (uint16_t)state->c;
         // Decrement the value
@@ -297,18 +304,23 @@ void op_dcx(struct CPUState *state)
         state->b = (bc_reg_pair & 0xFF00) >> 8;
         state->c = bc_reg_pair & 0x00FF;
         break;
+    }
     case 0x10: // DCX D(E)
+    {
         uint16_t de_reg_pair = (uint16_t)state->d << 8 | (uint16_t)state->e;
         de_reg_pair--;
         state->d = (de_reg_pair & 0xFF00) >> 8;
         state->e = de_reg_pair & 0x00FF;
         break;
+    }
     case 0x20: // DCX H(L)
+    {
         uint16_t hl_reg_pair = (uint16_t)state->h << 8 | (uint16_t)state->l;
         hl_reg_pair--;
         state->h = (hl_reg_pair & 0xFF00) >> 8;
         state->l = hl_reg_pair & 0x00FF;
         break;
+    }
     case 0x30: // DCX SP
         state->sp--;
         break;
