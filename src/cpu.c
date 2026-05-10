@@ -98,11 +98,6 @@ OP_STUB(op_cmp)
 
 OP_STUB(op_pop)
 OP_STUB(op_push)
-// OP_STUB(op_rst) No longer needed
-
-// OP_STUB(op_call) No longer needed
-// OP_STUB(op_jump) No longer needed
-// OP_STUB(op_return) No longer needed
 
 OP_STUB(op_adi)
 OP_STUB(op_aci)
@@ -132,7 +127,6 @@ OP_STUB(op_lda)
 OP_STUB(op_xthl)
 OP_STUB(op_xchg)
 OP_STUB(op_sphl)
-// OP_STUB(op_pchl) No longer needed
 
 // End of stubbing and resumption of real code again
 

@@ -1,5 +1,6 @@
 #include "cpu.h" // Need this to set and check state
 #include "branch.h"
+#include "mem.h"
 #include "unity.h"
 
 #include <stdlib.h>
@@ -8,8 +9,6 @@
 #ifndef BRANCH_H
 #error "ERROR! branch.h was not included!"
 #endif
-
-#define TOTAL_MEM 0x10000
 
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
 
@@ -27,8 +26,8 @@ void setUp()
     }
     
     // set the cpu fields to zero
-    memset(&cpu, 0, sizeof(cpu));
-    cpu.memory = (uint8_t *)malloc(TOTAL_MEM);
+    mem_init(&cpu);
+
     // allocates memory for cpu and zero's the state.
     memset(cpu.memory, 0, TOTAL_MEM);
 }
@@ -37,7 +36,7 @@ void setUp()
 void tearDown()
 {
     // Free the previous memory so we start with a fresh state on next setUp()
-    free(cpu.memory);
+    mem_free(&cpu);
 }
 
 // End set up, tear down, and helper functions
