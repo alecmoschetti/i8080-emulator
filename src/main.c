@@ -1,8 +1,10 @@
+#include "disas.h"
+#include "cpu.h"
+#include "mem.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include "disas.h"
 
 #define DISASSY_LIMIT 100 // Defines how many instructions to print out
 
@@ -17,66 +19,57 @@ int main(int argc, char *argv[])
         printf("Usage: program_name file_path_to_rom (optional: -d to run "
                "disassembler) (optional: disassembler start pos) (optional: "
                "disassembler stop pos)\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Initialize machine state
+    printf("Initializing machine state...\n");
+    struct CPUState state = {0};
+    // Initialize the padding bit that is set
+    state.flags.pad_1 = 1;
+
+    if (!mem_init(&state))
+    {
+        exit(EXIT_FAILURE);
+    }
+
+    printf("Machine state successfully initialized. Ready to fetch "
+           "instructions!\n\n");
+    printf("Initial machine state:\n\n");
+    print_CPUState(&state);
+
+    long file_size = mem_load(&state, argv[1]);
+    if (file_size == -ERR_ROM_LOAD)
+    {
+        fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
+        free(state.memory);
         exit(1);
     }
 
-    // Open rom file
-    FILE *f = fopen(argv[1], "rb"); // NOLINT(readability-identifier-length)
-    if (f == NULL)
-    {
-        printf("Error: Could not open %s\n", argv[1]);
-        exit(1);
-    }
-
-    // Get file size
-    fseek(f, 0L, SEEK_END);
-    // Using long to store the results of ftell
-    long file_size = ftell(f);
-
-    if (file_size < 0)
-    {
-        perror("ftell");
-        fclose(f);
-        return 1;
-    }
-    fseek(f, 0L, SEEK_SET);
-
-    unsigned char *buffer = malloc(file_size);
-    if (buffer == NULL)
-    {
-        perror("malloc");
-        fclose(f);
-        exit(1);
-    }
-
-    if ((fread(buffer, file_size, 1, f)) != 1)
-    {
-        perror("fread");
-        fclose(f);
-        exit(1);
-    }
-
-    // Close file
-    fclose(f);
-
+    // Run the disassembler if user requested
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
+        printf("Running disassembler...\n\n");
         unsigned pc = 0;
         if (argc > 4)
         {
             char *e1;
             char *e2;
-            unsigned long start = strtoul(argv[3], &e1, 10);
-            unsigned long stop = strtoul(argv[4], &e2, 10);
 
-            if (*e1 == '\0' && *e2 == '\0' && start <= stop && start >= 0 &&
+            // if base is zero, the string may include 0x as a prefix
+            // and the number will be read in base 16;
+            // otherwise a zero base is taken as 10.
+            unsigned long start = strtoul(argv[3], &e1, 0);
+            unsigned long stop = strtoul(argv[4], &e2, 0);
+
+            if (*e1 == '\0' && *e2 == '\0' && start <= stop &&
                 stop < (unsigned long)file_size)
             {
                 // start translating directly at start (even if mid-instruction)
                 pc = start;
                 while (pc <= stop)
                 {
-                    pc += disassemble_opcode(buffer, pc);
+                    pc += disassemble_opcode(state.memory, pc);
                 }
             }
         }
@@ -86,10 +79,22 @@ int main(int argc, char *argv[])
             // Printing out first 100 instructions for now
             while (pc < DISASSY_LIMIT) // file_size)
             {
-                pc += disassemble_opcode(buffer, pc);
+                pc += disassemble_opcode(state.memory, pc);
             }
         }
+
+        mem_free(&state);
+        return 0;
     }
-    free(buffer);
-    return 0;
+
+    // Emulate space invaders instructions from ROM memory
+    printf("\nEntering emulation...\n\n");
+    while (!state.halted)
+    {
+        emulate(&state);
+    }
+
+    // Free any dynamically allocated memory
+    mem_free(&state);
+    exit(EXIT_SUCCESS);
 }

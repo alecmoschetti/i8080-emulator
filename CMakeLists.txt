@@ -54,8 +54,18 @@ endfunction()
 # Creating a library for our emulator code allows both our main driver and the
 # unit test application access to the emulator code
 add_library(emulator_lib STATIC
+    src/branch.c
     src/disas.c
+    src/cpu.c
+    src/mem.c
+    src/logic.c
+    src/arithmetic.c
+    src/transfer.c
+    src/control.c
+    src/stack.c
+    src/io.c
 )
+target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
@@ -88,18 +98,38 @@ target_include_directories(Unity PUBLIC
     third_party/Unity/src
 )
 
-# Test target
-# For other tests in the future, add separate executable as shown below
-# Should have one executable per test source file
-# because each will have its own main function
-add_executable(test_disas tests/test_disas.c)
+# Function that sets up a new test
+function(add_emulator_test test_name test_file)
+    add_executable(${test_name} ${test_file})
+    target_link_libraries(${test_name}
+        Unity
+        emulator_lib
+    )
+    add_correct_compile_flags(${test_name})
+    add_test(NAME ${test_name} COMMAND ${test_name})
+endfunction()
 
-target_link_libraries(test_disas
-    Unity
-    emulator_lib
-)
-
-add_correct_compile_flags(test_disas)
-
-# Register tests with ctest
-add_test(NAME test_disas COMMAND test_disas)
+# To add a new test, call the function here:
+add_emulator_test(test_disas tests/test_disas.c)
+add_emulator_test(test_mem tests/test_mem.c)
+add_emulator_test(test_parity tests/test_parity.c)
+add_emulator_test(test_aux_carry tests/test_aux_carry.c)
+add_emulator_test(test_op_add tests/test_op_add.c)
+add_emulator_test(test_op_adc tests/test_op_adc.c)
+add_emulator_test(test_op_sub tests/test_op_sub.c)
+add_emulator_test(test_op_sbb tests/test_op_sbb.c)
+add_emulator_test(test_transfer tests/test_transfer.c)
+add_emulator_test(test_stack tests/test_stack.c)
+add_emulator_test(test_control tests/test_control.c)
+add_emulator_test(test_branch tests/test_branch.c)
+add_emulator_test(test_io tests/test_io.c)
+add_emulator_test(test_op_inx tests/test_op_inx.c)
+add_emulator_test(test_op_dcx tests/test_op_dcx.c)
+add_emulator_test(test_op_inr tests/test_op_inr.c)
+add_emulator_test(test_op_dcr tests/test_op_dcr.c)
+add_emulator_test(test_op_dad tests/test_op_dad.c)
+add_emulator_test(test_op_adi tests/test_op_adi.c)
+add_emulator_test(test_op_aci tests/test_op_aci.c)
+add_emulator_test(test_op_sui tests/test_op_sui.c)
+add_emulator_test(test_op_sbi tests/test_op_sbi.c)
+add_emulator_test(test_logic tests/test_logic.c)
