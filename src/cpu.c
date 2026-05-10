@@ -5,8 +5,13 @@
 #include "arithmetic.h"
 #include "transfer.h"
 #include "logic.h"
+#include "stack.h"
+#include "io.h"
+#include "branch.h"
 
 #include <stdio.h>
+
+static void build_opcode_table(void);
 
 /* These helper functions for getting register contents
  * assume that the cpu state is not NULL since they are called
@@ -54,6 +59,11 @@ void set_pseudoreg_m_val(struct CPUState *cpu, uint8_t val)
 typedef void (*opcode_router)(struct CPUState *state);
 static opcode_router opcode_table[256];
 
+void cpu_init(void)
+{
+    build_opcode_table();
+}
+
 // One of the biggest errors right now is the opcode_table
 // calling a bunch of functions that do not yet exist.
 // This next section of code is going to build
@@ -84,39 +94,12 @@ OP_STUB(op_dcr)
 OP_STUB(op_dad)
 OP_STUB(op_dcx)
 
-OP_STUB(op_adc)
-OP_STUB(op_sub)
-OP_STUB(op_sbb)
-
-OP_STUB(op_pop)
-OP_STUB(op_push)
-OP_STUB(op_rst)
-
-OP_STUB(op_call)
-OP_STUB(op_jump)
-OP_STUB(op_return)
-
 OP_STUB(op_adi)
 OP_STUB(op_aci)
 OP_STUB(op_sui)
 OP_STUB(op_sbi)
 
 OP_STUB(op_hlt)
-OP_STUB(op_out)
-OP_STUB(op_in)
-OP_STUB(op_di)
-OP_STUB(op_ei)
-
-OP_STUB(op_xthl)
-OP_STUB(op_sphl)
-OP_STUB(op_pchl)
-
-OP_STUB(op_cnc)
-OP_STUB(op_cpo)
-OP_STUB(op_cp)
-OP_STUB(op_cc)
-OP_STUB(op_cpe)
-OP_STUB(op_cm)
 
 // End of stubbing and resumption of real code again
 
@@ -317,13 +300,13 @@ static void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
-    // Unique Call Functions
-    opcode_table[0xD4] = op_cnc;
-    opcode_table[0xE4] = op_cpo;
-    opcode_table[0xF4] = op_cp;
-    opcode_table[0xDC] = op_cc;
-    opcode_table[0xEC] = op_cpe;
-    opcode_table[0xFC] = op_cm;
+    // More Call Functions
+    opcode_table[0xD4] = op_call;
+    opcode_table[0xE4] = op_call;
+    opcode_table[0xF4] = op_call;
+    opcode_table[0xDC] = op_call;
+    opcode_table[0xEC] = op_call;
+    opcode_table[0xFC] = op_call;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
@@ -391,8 +374,47 @@ bool parity(uint16_t result)
     return (count % 2 == 0);
 }
 
-// This helper function sets the status flags for a calculated result
-void set_flags(struct CPUState *state, uint16_t result)
+// NOLINTBEGIN(readability-magic-numbers)
+// This function checks if an auxiliary carry occurred when adding
+// the two given operands
+// If yes, returns True, otherwise False
+bool aux_carry_add(uint8_t first_operand, uint8_t second_operand)
+{
+    // Calculate aux result and capture in a full byte to capture potential
+    // aux carry
+    uint8_t result = 0;
+
+    // Get the lower nibble of each operand
+    uint8_t first_nibble = first_operand & 0x0F;
+    uint8_t second_nibble = second_operand & 0x0F;
+
+    result = first_nibble + second_nibble;
+    // If the result overflows the lower 4 bits, there was an aux carry
+    return (result > 0x0F);
+}
+
+// This function checks if an auxiliary carry occurred when adding
+// the two given operands plus the current value of the carry flag
+// If yes, returns True, otherwise False
+bool aux_carry_adc(uint8_t first_operand, uint8_t second_operand, uint8_t carry)
+{
+    // Calculate aux result and capture in a full byte to capture potential
+    // aux carry
+    uint8_t result = 0;
+
+    // Get the lower nibble of each operand
+    uint8_t first_nibble = first_operand & 0x0F;
+    uint8_t second_nibble = second_operand & 0x0F;
+
+    result = first_nibble + second_nibble + carry;
+    // If the result overflows the lower 4 bits, there was an aux carry
+    return (result > 0x0F);
+}
+// NOLINTEND(readability-magic-numbers)
+
+// This helper function sets the status flags for a calculated addition-based
+// result
+void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry)
 {
     // Guard for possibility of state being a NULL pointer
     if (state)
@@ -402,16 +424,43 @@ void set_flags(struct CPUState *state, uint16_t result)
         state->flags.s = ((result & 0x80) != 0);
         // Checks if the result is 0, if so, the zero flag is set
         state->flags.z = ((result & 0xFF) == 0);
-        // Checks if result overflowed 1 bytes, if so, there was a carry
-        // TODO: Overflow check only works for ADD. Needs borrow check for SUB.
+        // Checks if result overflowed 1 byte, if so, there was a carry
         state->flags.c = (result > 0xFF);
-        // TODO: Set aux carry flag. Different for ADD and SUB instructions.
+        // Update aux carry flag
+        state->flags.ac = aux_carry;
         // Checks parity, if parity is even(true) set the flag bit
         state->flags.p = parity(result);
         return;
     }
 
-    printf("set_flags: Could not set flags. CPUState pointer is NULL.\n");
+    printf("set_flags_add: Could not set flags. CPUState pointer is NULL.\n");
+}
+
+// This helper function sets the status flags for a calculated subtraction-based
+// result
+void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry)
+{
+    // Guard for possibility of state being a NULL pointer
+    if (state)
+    {
+        // Check if bit 7 is set, if so, the result is negative and we set the
+        // sign flag
+        state->flags.s = ((result & 0x80) != 0);
+        // Checks if the result is 0, if so, the zero flag is set
+        state->flags.z = ((result & 0xFF) == 0);
+        // If there is NO carry out of the high-order bit, a borrow occurred and
+        // the carry bit must be SET
+        // If there is a carry out of the high-order bit, the carry bit must be
+        // cleared for subtraction operations
+        state->flags.c = (result <= 0xFF);
+        // Update aux carry flag
+        state->flags.ac = aux_carry;
+        // Checks parity, if parity is even(true) set the flag bit
+        state->flags.p = parity(result);
+        return;
+    }
+
+    printf("set_flags_sub: Could not set flags. CPUState pointer is NULL.\n");
 }
 
 void unimplemented_instruction(struct CPUState *state)
