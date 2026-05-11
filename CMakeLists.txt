@@ -133,3 +133,13 @@ add_emulator_test(test_op_aci tests/test_op_aci.c)
 add_emulator_test(test_op_sui tests/test_op_sui.c)
 add_emulator_test(test_op_sbi tests/test_op_sbi.c)
 add_emulator_test(test_logic tests/test_logic.c)
+
+if (DEFINED CPUDIAG)
+    # Creates a preprocessor define var of the relative path
+    # for the cpudiag.bin test file to be made available in test_cpudiag.c
+    # https://cmake.org/cmake/help/latest/prop_tgt/COMPILE_DEFINITIONS.html
+    add_emulator_test(test_cpudiag tests/test_cpudiag.c)
+    target_compile_definitions(test_cpudiag PRIVATE
+        CPUDIAG_BIN_PATH="${CMAKE_SOURCE_DIR}/tests/cpudiag.bin"
+    )
+endif()

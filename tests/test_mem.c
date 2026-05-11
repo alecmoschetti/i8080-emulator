@@ -185,6 +185,10 @@ void test_mem_read_rom_amount(void)
     remove(TMP_ROM);
 }
 
+// The following tests rely on the spaceinvader ROM guard
+// behavior to be active, thus need to make sure the
+// CPUDIAG is NOT defined since that disables those guards.
+#ifndef CPUDIAG
 void test_mem_read_addr_mask(void)
 {
     uint8_t data[TOTAL_MEM];
@@ -256,7 +260,7 @@ void test_mem_write_addr_mask(void)
 
     remove(TMP_ROM);
 }
-
+#endif
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
@@ -280,10 +284,11 @@ int main(void)
     RUN_TEST(test_mem_read_one);
     RUN_TEST(test_mem_read_many);
     RUN_TEST(test_mem_read_rom_amount);
+#ifndef CPUDIAG
     RUN_TEST(test_mem_read_addr_mask);
     RUN_TEST(test_mem_write_ram);
     RUN_TEST(test_mem_write_guard);
     RUN_TEST(test_mem_write_addr_mask);
-
+#endif
     return UNITY_END();
 }

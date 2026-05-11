@@ -69,11 +69,6 @@
       "displayName": "Windows - Debug",
       "inherits": "default",
       "generator": "Ninja",
-      "$comment": [
-        "If that isn't the right generator for the VS installed C compiler",
-        "please change that! I was just going off of this article:",
-        "https://learn.microsoft.com/en-us/cpp/build/cmake-presets-vs?view=msvc-170#select-your-generator"
-      ],
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-cl",
         "CMAKE_BUILD_TYPE": "Debug"
@@ -87,6 +82,30 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-cl",
         "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "cpudiag-linux",
+      "inherits": "linux-debug",
+      "cacheVariables": {
+        "CPUDIAG": "ON",
+        "CMAKE_C_FLAGS": "-DCPUDIAG"
+      }
+    },
+    {
+      "name": "cpudiag-mac",
+      "inherits": "mac-debug",
+      "cacheVariables": {
+        "CPUDIAG": "ON",
+        "CMAKE_C_FLAGS": "-DCPUDIAG"
+      }
+    },
+    {
+      "name": "cpudiag-win",
+      "inherits": "win-debug",
+      "cacheVariables": {
+        "CPUDIAG": "ON",
+        "CMAKE_C_FLAGS": "-DCPUDIAG"
       }
     }
   ]
