@@ -570,12 +570,6 @@ void emulate(struct CPUState *state)
 				is_cpudiag_passed = true;
 			}
 		}
-		//else if (state->c == 2)
-		//{
-			// Kevin says this is never called ...
-			// Do we need it then?
-		//	printf("print char routine called\n");
-		//}
 
 		// Essentially the op_return function here!
 		// Pop the return address off of the stack
