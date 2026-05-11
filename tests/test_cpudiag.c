@@ -13,43 +13,43 @@ static struct CPUState cpu;
 
 long mem_load_test_bin(struct CPUState *cpu)
 {
-	// CPUDIAG_BIN_PATH is a compile time constant defined
-	// in the CMakeLists.txt via the target_compile_definitions() function
-	FILE *fp = fopen(CPUDIAG_BIN_PATH, "rb");
-	if (!fp)
-	{
-		printf("ERROR: COULD NOT OPEN CPUDIAG BIN\n");
-		return -1;
-	}
+    // CPUDIAG_BIN_PATH is a compile time constant defined
+    // in the CMakeLists.txt via the target_compile_definitions() function
+    FILE *fp = fopen(CPUDIAG_BIN_PATH, "rb");
+    if (!fp)
+    {
+        printf("ERROR: COULD NOT OPEN CPUDIAG BIN\n");
+        return -1;
+    }
 
-	fseek(fp, 0L, SEEK_END);
-	long file_size = ftell(fp);
+    fseek(fp, 0L, SEEK_END);
+    long file_size = ftell(fp);
 
-	if (file_size < 0)
-	{
-		perror("ftell");
-		fclose(fp);
-		return -1;
-	}
+    if (file_size < 0)
+    {
+        perror("ftell");
+        fclose(fp);
+        return -1;
+    }
 
-	if (file_size > ((long)(TOTAL_MEM - 0x0100)))
-	{
-		printf("ERROR: CPUDIAG BIN TOO BIG\n");
-		fclose(fp);
-		return -1;
-	}
+    if (file_size > ((long)(TOTAL_MEM - 0x0100)))
+    {
+        printf("ERROR: CPUDIAG BIN TOO BIG\n");
+        fclose(fp);
+        return -1;
+    }
 
-	fseek(fp, 0L, SEEK_SET);
+    fseek(fp, 0L, SEEK_SET);
 
-	if ((fread(cpu->memory + 0x0100, file_size, 1, fp)) != 1)
-	{
-		perror("fread");
-		fclose(fp);
-		return -1;
-	}
+    if ((fread(cpu->memory + 0x0100, file_size, 1, fp)) != 1)
+    {
+        perror("fread");
+        fclose(fp);
+        return -1;
+    }
 
-	fclose(fp);
-	return file_size;
+    fclose(fp);
+    return file_size;
 }
 
 void setUp()
@@ -73,19 +73,19 @@ void tearDown()
 
 void test_cpudiag(void)
 {
-	long rc = mem_load_test_bin(&cpu);
-	if (rc < 0)
-	{
-		TEST_FAIL_MESSAGE("Failed to load the cpudiag test binary!!!");
-	}
+    long rc = mem_load_test_bin(&cpu);
+    if (rc < 0)
+    {
+        TEST_FAIL_MESSAGE("Failed to load the cpudiag test binary!!!");
+    }
 
-	cpu.pc = 0x0100;
-	while (cpu.pc != 0x0000)
-	{
-		emulate(&cpu);
-	}
+    cpu.pc = 0x0100;
+    while (cpu.pc != 0x0000)
+    {
+        emulate(&cpu);
+    }
 
-	TEST_ASSERT_TRUE(get_is_cpudiag_passed());
+    TEST_ASSERT_TRUE(get_is_cpudiag_passed());
 }
 
 // NOLINTEND(readability-magic-numbers)
@@ -95,7 +95,7 @@ int main(void)
 {
     UNITY_BEGIN();
 
-	RUN_TEST(test_cpudiag);
+    RUN_TEST(test_cpudiag);
 
     return UNITY_END();
 }

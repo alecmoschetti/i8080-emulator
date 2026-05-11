@@ -20,7 +20,7 @@ static bool is_cpudiag_passed = false;
 
 bool get_is_cpudiag_passed(void)
 {
-	return is_cpudiag_passed;
+    return is_cpudiag_passed;
 }
 #endif
 
@@ -549,37 +549,37 @@ void emulate(struct CPUState *state)
     }
 
 #ifdef CPUDIAG
-	// Needed for cpudiag printing routine
-	// Taken from Kevin's (emulator101 author) full emulation page
-	if (state->pc == PRINT_ADDR)
-	{
-		if (state->c == 9)
-		{
-			unsigned char msg_buffer[0x100] = {0};
-			unsigned idx = 0;
-			uint16_t offset = get_de(state) + 3;  // skip prefix bytes
-			while (mem_read(state, offset) != '$')
-			{
-				printf("%c", mem_read(state, offset));
-				msg_buffer[idx++] = mem_read(state, offset++);
-			}
-			printf("\n");
+    // Needed for cpudiag printing routine
+    // Taken from Kevin's (emulator101 author) full emulation page
+    if (state->pc == PRINT_ADDR)
+    {
+        if (state->c == 9)
+        {
+            unsigned char msg_buffer[0x100] = {0};
+            unsigned idx = 0;
+            uint16_t offset = get_de(state) + 3; // skip prefix bytes
+            while (mem_read(state, offset) != '$')
+            {
+                printf("%c", mem_read(state, offset));
+                msg_buffer[idx++] = mem_read(state, offset++);
+            }
+            printf("\n");
 
-			if (strstr((const char *)msg_buffer, "CPU IS OPERATIONAL"))
-			{
-				is_cpudiag_passed = true;
-			}
-		}
+            if (strstr((const char *)msg_buffer, "CPU IS OPERATIONAL"))
+            {
+                is_cpudiag_passed = true;
+            }
+        }
 
-		// Essentially the op_return function here!
-		// Pop the return address off of the stack
-		uint8_t low = mem_read(state, state->sp++);
-		uint8_t high = mem_read(state, state->sp++);
+        // Essentially the op_return function here!
+        // Pop the return address off of the stack
+        uint8_t low = mem_read(state, state->sp++);
+        uint8_t high = mem_read(state, state->sp++);
 
-		// Set PC to that return address
-		state->pc = ((uint16_t)high << 8) | low;
-		return;
-	}
+        // Set PC to that return address
+        state->pc = ((uint16_t)high << 8) | low;
+        return;
+    }
 #endif
 
     // state->pc++ increments PC after it's value is passed in

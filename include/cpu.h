@@ -39,7 +39,7 @@
 
 #ifdef CPUDIAG
 // PC address for printing routine in cpudiag.asm
-#define PRINT_ADDR	0x0005
+#define PRINT_ADDR 0x0005
 
 bool get_is_cpudiag_passed(void);
 

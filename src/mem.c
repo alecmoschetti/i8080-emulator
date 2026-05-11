@@ -89,7 +89,7 @@ void mem_free(struct CPUState *cpu)
 uint8_t mem_read(struct CPUState *cpu, uint16_t addr)
 {
 #ifndef CPUDIAG
-	addr &= ADDR_MASK;
+    addr &= ADDR_MASK;
 #endif
     return cpu->memory[addr];
 }
