@@ -14,6 +14,8 @@
 
 #ifdef CPUDIAG
 
+#include <string.h>
+
 static bool is_cpudiag_passed = false;
 
 bool get_is_cpudiag_passed(void)
