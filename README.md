@@ -84,6 +84,22 @@ ctest --test-dir build/mac-debug -V
 The `-V` flag (verbose) will output all tests ran by `RUN_TEST()`
 not just how many files were ran.
 
+#### The `cpudiag.asm` Test
+
+We added a new preset for a build directory for the `cpudiag.asm` test.
+In order to run that test via `ctest`, you need to build that specified preset.
+
+```
+cmake --preset cpudiag-mac
+cmake --build build/cpudiag-mac
+ctest --test-dir build/cpudiag-mac -V
+```
+
+Just know that if you try to run the executable,
+it's not going to work properly since `emulate()`'s
+normal flow has been disrupted.
+This preset exist just to run the `cpudiag` test.
+
 ### Cleaning
 
 You can just delete the target preset build directory if you want a clean build again.
