@@ -24,11 +24,11 @@ int main(int argc, char *argv[])
 
     // Initialize machine state
     printf("Initializing machine state...\n");
-    struct CPUState state = {0};
+    struct Cabinet cabinet = {0};
     // Initialize the padding bit that is set
-    state.flags.pad_1 = 1;
+    cabinet.cpu.flags.pad_1 = 1;
 
-    if (!mem_init(&state))
+    if (!mem_init(&cabinet.cpu))
     {
         exit(EXIT_FAILURE);
     }
@@ -36,13 +36,13 @@ int main(int argc, char *argv[])
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
     printf("Initial machine state:\n\n");
-    print_CPUState(&state);
+    print_CPUState(&cabinet.cpu);
 
-    long file_size = mem_load(&state, argv[1]);
+    long file_size = mem_load(&cabinet.cpu, argv[1]);
     if (file_size == -ERR_ROM_LOAD)
     {
         fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
-        free(state.memory);
+        free(cabinet.cpu.memory);
         exit(1);
     }
 
@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
                 pc = start;
                 while (pc <= stop)
                 {
-                    pc += disassemble_opcode(state.memory, pc);
+                    pc += disassemble_opcode(cabinet.cpu.memory, pc);
                 }
             }
         }
@@ -79,22 +79,22 @@ int main(int argc, char *argv[])
             // Printing out first 100 instructions for now
             while (pc < DISASSY_LIMIT) // file_size)
             {
-                pc += disassemble_opcode(state.memory, pc);
+                pc += disassemble_opcode(cabinet.cpu.memory, pc);
             }
         }
 
-        mem_free(&state);
+        mem_free(&cabinet.cpu);
         return 0;
     }
 
     // Emulate space invaders instructions from ROM memory
     printf("\nEntering emulation...\n\n");
-    while (!state.halted)
+    while (!cabinet.cpu.halted)
     {
-        emulate(&state);
+        emulate(&cabinet.cpu);
     }
 
     // Free any dynamically allocated memory
-    mem_free(&state);
+    mem_free(&cabinet.cpu);
     exit(EXIT_SUCCESS);
 }
