@@ -37,6 +37,14 @@
 #define REG_SP      0x03
 #define REG_PSW     0x03
 
+#ifdef CPUDIAG
+// PC address for printing routine in cpudiag.asm
+#define PRINT_ADDR 0x0005
+
+bool get_is_cpudiag_passed(void);
+
+#endif
+
 uint16_t get_addr_from_operands(struct CPUState *cpu);
 uint16_t get_bc(struct CPUState *cpu);
 uint16_t get_de(struct CPUState *cpu);
@@ -57,7 +65,7 @@ void set_parity_flag(struct CPUState *state, uint16_t result);
 void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry);
 void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry);
 void unimplemented_instruction(struct CPUState *state);
-void emulate(struct CPUState *state);
+uint8_t emulate(struct CPUState *state);
 void cpu_init(void);
 
 #endif
