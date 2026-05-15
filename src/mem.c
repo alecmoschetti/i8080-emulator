@@ -88,7 +88,10 @@ void mem_free(struct CPUState *cpu)
 // mem_read cannot fail, it can only be failed. ( •̀ ᴖ •́ )
 uint8_t mem_read(struct CPUState *cpu, uint16_t addr)
 {
-    return cpu->memory[addr & ADDR_MASK];
+#ifndef CPUDIAG
+    addr &= ADDR_MASK;
+#endif
+    return cpu->memory[addr];
 }
 
 // mem_write is the main way to write values to memory in our program.
@@ -100,6 +103,7 @@ uint8_t mem_read(struct CPUState *cpu, uint16_t addr)
 // out at 0xFFFF and our array can index up to 0x10000
 void mem_write(struct CPUState *cpu, uint16_t addr, uint8_t value)
 {
+#ifndef CPUDIAG
     addr &= ADDR_MASK; // To ensure address doesn't pass 16KiB memory space.
 
     if (addr < RAM_START) // NO WRITING TO READ ONLY MEM
@@ -108,6 +112,7 @@ void mem_write(struct CPUState *cpu, uint16_t addr, uint8_t value)
                 addr);
         return;
     }
+#endif
 
     cpu->memory[addr] = value;
 }

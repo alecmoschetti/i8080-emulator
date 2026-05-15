@@ -1,5 +1,6 @@
 #include "disas.h"
 #include "cpu.h"
+#include "hardware.h"
 #include "mem.h"
 
 #include <stdio.h>
@@ -7,7 +8,6 @@
 #include <string.h>
 #include <time.h>
 
-#define DISASSY_LIMIT           100 // Defines how many instructions to print out
 #define CPU_FREQUENCY           2000000 // 2 MHz speed of original 8080 processor
 #define INTERRUPTS_PER_SECOND   120 // 60 Hz screen refresh rate and 2 interrupts per
 #define CYCLES_PER_INTERRUPT    (CPU_FREQUENCY / INTERRUPTS_PER_SECOND)
@@ -20,11 +20,10 @@ double get_time()
     return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
-int main(int argc, char *argv[])
+// This function exits the program if the ROM filepath is not supplied
+void error_check_argc(int argc)
 {
-    printf("8080 emulator main driver!\n");
-
-    // Check proper command line argument
+	// Check proper command line argument
     if (argc < 2)
     {
         printf("Error: Too few arguments.\n");
@@ -33,14 +32,20 @@ int main(int argc, char *argv[])
                "disassembler stop pos)\n");
         exit(EXIT_FAILURE);
     }
+}
 
+int main(int argc, char *argv[])
+{
+	error_check_argc(argc);
+
+    printf("8080 emulator main driver!\n");
     // Initialize machine state
     printf("Initializing machine state...\n");
-    struct CPUState state = {0};
+    struct Cabinet cabinet = {0};
     // Initialize the padding bit that is set
-    state.flags.pad_1 = 1;
+    cabinet.cpu.flags.pad_1 = 1;
 
-    if (!mem_init(&state))
+    if (!mem_init(&cabinet.cpu))
     {
         exit(EXIT_FAILURE);
     }
@@ -48,54 +53,21 @@ int main(int argc, char *argv[])
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
     printf("Initial machine state:\n\n");
-    print_CPUState(&state);
+    print_CPUState(&cabinet.cpu);
 
-    long file_size = mem_load(&state, argv[1]);
+    long file_size = mem_load(&cabinet.cpu, argv[1]);
     if (file_size == -ERR_ROM_LOAD)
     {
         fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
-        free(state.memory);
+        free(cabinet.cpu.memory);
         exit(1);
     }
 
     // Run the disassembler if user requested
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
-        printf("Running disassembler...\n\n");
-        unsigned pc = 0;
-        if (argc > 4)
-        {
-            char *e1;
-            char *e2;
-
-            // if base is zero, the string may include 0x as a prefix
-            // and the number will be read in base 16;
-            // otherwise a zero base is taken as 10.
-            unsigned long start = strtoul(argv[3], &e1, 0);
-            unsigned long stop = strtoul(argv[4], &e2, 0);
-
-            if (*e1 == '\0' && *e2 == '\0' && start <= stop &&
-                stop < (unsigned long)file_size)
-            {
-                // start translating directly at start (even if mid-instruction)
-                pc = start;
-                while (pc <= stop)
-                {
-                    pc += disassemble_opcode(state.memory, pc);
-                }
-            }
-        }
-        else
-        {
-            pc = 0;
-            // Printing out first 100 instructions for now
-            while (pc < DISASSY_LIMIT) // file_size)
-            {
-                pc += disassemble_opcode(state.memory, pc);
-            }
-        }
-
-        mem_free(&state);
+		disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc, argv);
+        mem_free(&cabinet.cpu);
         return 0;
     }
 
@@ -110,9 +82,9 @@ int main(int argc, char *argv[])
     double start_time = get_time();
     long total_cycles = 0;
 
-    while (!state.halted)
+    while (!cabinet.cpu.halted)
     {
-        int cycles = emulate(&state);
+        uint8_t cycles = emulate(&cabinet.cpu);
 
         total_cycles += cycles;
         interrupt_cycles += cycles;
@@ -121,22 +93,18 @@ int main(int argc, char *argv[])
         {
             interrupt_cycles -= CYCLES_PER_INTERRUPT;
 
-            if (state.enable_interrupt)
+			if (identify_interrupt == 1)
             {
-                send_interrupt(&state, identify_interrupt);
-                if (identify_interrupt == 1)
-                {
-                    send_interrupt(&state, RST_1);
-                    identify_interrupt = 2;
-                }
-                else
-                {
-                    send_interrupt(&state, RST_2);
-                    identify_interrupt = 1;
-                }
+				send_interrupt(&cabinet.cpu, RST_1);
+				identify_interrupt = 2;
+			}
+			else
+			{
+				send_interrupt(&cabinet.cpu, RST_2);
+				identify_interrupt = 1;
+			}
 
-            }
-        }
+		}
         // Timing throttle
         double expected_time = (double)total_cycles / CPU_FREQUENCY;
         double actual_time = get_time() - start_time;
@@ -154,6 +122,6 @@ int main(int argc, char *argv[])
     }
 
     // Free any dynamically allocated memory
-    mem_free(&state);
+    mem_free(&cabinet.cpu);
     exit(EXIT_SUCCESS);
 }
