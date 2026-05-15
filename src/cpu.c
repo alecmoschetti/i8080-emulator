@@ -206,6 +206,12 @@ static void build_opcode_table(void)
     opcode_table[0xFD] = op_call;
     opcode_table[0xC4] = op_call;
     opcode_table[0xCC] = op_call;
+    opcode_table[0xD4] = op_call;
+    opcode_table[0xE4] = op_call;
+    opcode_table[0xF4] = op_call;
+    opcode_table[0xDC] = op_call;
+    opcode_table[0xEC] = op_call;
+    opcode_table[0xFC] = op_call;
     // Immedidate Arithmitic and Logic Functions
     opcode_table[0xC6] = op_adi;
     opcode_table[0xD6] = op_sui;
@@ -257,13 +263,6 @@ static void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
-    // More Call Functions
-    opcode_table[0xD4] = op_call;
-    opcode_table[0xE4] = op_call;
-    opcode_table[0xF4] = op_call;
-    opcode_table[0xDC] = op_call;
-    opcode_table[0xEC] = op_call;
-    opcode_table[0xFC] = op_call;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
@@ -526,7 +525,7 @@ void unimplemented_instruction(struct CPUState *state)
     op_hlt(state);
 }
 
-void emulate(struct CPUState *state)
+int emulate(struct CPUState *state)
 {
     static int init = 0;
 
@@ -542,4 +541,6 @@ void emulate(struct CPUState *state)
 
     // Dispatch Table to route op-codes to execution functions.
     opcode_table[opcode](state);
+
+    return 4; // Temporary place holder that returns 4 cycles
 }
