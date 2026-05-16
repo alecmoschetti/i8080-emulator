@@ -8,22 +8,23 @@
 #include <string.h>
 #include <time.h>
 
-#define CPU_FREQUENCY           2000000 // 2 MHz speed of original 8080 processor
-#define INTERRUPTS_PER_SECOND   120 // 60 Hz screen refresh rate and 2 interrupts per
-#define CYCLES_PER_INTERRUPT    (CPU_FREQUENCY / INTERRUPTS_PER_SECOND)
+#define CPU_FREQUENCY         2000000L // 2 MHz speed of original 8080 processor
+#define INTERRUPTS_PER_SECOND 120L     // 60 Hz screen rate and 2 interrupts per
+#define NS_PER_SEC            1000000000L
+#define CYCLES_PER_INTERRUPT  (CPU_FREQUENCY / INTERRUPTS_PER_SECOND)
 
 double get_time()
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
 
-    return ts.tv_sec + ts.tv_nsec / 1e9;
+    return (double)ts.tv_sec + ((double)ts.tv_nsec / (double)NS_PER_SEC);
 }
 
 // This function exits the program if the ROM filepath is not supplied
 void error_check_argc(int argc)
 {
-	// Check proper command line argument
+    // Check proper command line argument
     if (argc < 2)
     {
         printf("Error: Too few arguments.\n");
@@ -36,7 +37,7 @@ void error_check_argc(int argc)
 
 int main(int argc, char *argv[])
 {
-	error_check_argc(argc);
+    error_check_argc(argc);
 
     printf("8080 emulator main driver!\n");
     // Initialize machine state
@@ -66,7 +67,7 @@ int main(int argc, char *argv[])
     // Run the disassembler if user requested
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
-		disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc, argv);
+        disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc, argv);
         mem_free(&cabinet.cpu);
         return 0;
     }
@@ -77,7 +78,6 @@ int main(int argc, char *argv[])
     // Initialize cycles and interrupt
     int interrupt_cycles = 0;
     int identify_interrupt = 1;
-
 
     double start_time = get_time();
     long total_cycles = 0;
@@ -93,29 +93,28 @@ int main(int argc, char *argv[])
         {
             interrupt_cycles -= CYCLES_PER_INTERRUPT;
 
-			if (identify_interrupt == 1)
+            if (identify_interrupt == 1)
             {
-				send_interrupt(&cabinet.cpu, RST_1);
-				identify_interrupt = 2;
-			}
-			else
-			{
-				send_interrupt(&cabinet.cpu, RST_2);
-				identify_interrupt = 1;
-			}
-
-		}
+                send_interrupt(&cabinet.cpu, RST_1);
+                identify_interrupt = 2;
+            }
+            else
+            {
+                send_interrupt(&cabinet.cpu, RST_2);
+                identify_interrupt = 1;
+            }
+        }
         // Timing throttle
         double expected_time = (double)total_cycles / CPU_FREQUENCY;
         double actual_time = get_time() - start_time;
-      
+
         if (expected_time > actual_time)
         {
             double sleep_time = expected_time - actual_time;
 
             struct timespec ts;
             ts.tv_sec = (time_t)sleep_time;
-            ts.tv_nsec = (sleep_time - ts.tv_sec) * 1e9;
+            ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
 
             nanosleep(&ts, NULL);
         }
