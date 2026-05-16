@@ -39,7 +39,6 @@ void test_interrupt(void)
 {
 }
 
-
 // NOLINTEND(readability-magic-numbers)
 // End unit test functions ////////////////////////////////////////////////////
 
