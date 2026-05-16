@@ -74,10 +74,8 @@ target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 target_include_directories(emulator_lib PUBLIC include)
 
 # Main build executable
-# Add source files to this as needed!
-# Modern CMake guide said we shouldn't GLOB files but instead
-# explicitly list the source files.
 add_executable(emulator src/main.c)
+target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
 target_link_libraries(emulator emulator_lib)
 add_correct_compile_flags(emulator)
 
