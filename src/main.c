@@ -3,10 +3,13 @@
 #include "hardware.h"
 #include "mem.h"
 
+#include <time.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 #define CPU_FREQUENCY         2000000L // 2 MHz speed of original 8080 processor
 #define INTERRUPTS_PER_SECOND 120L     // 60 Hz screen rate and 2 interrupts per
@@ -15,10 +18,16 @@
 
 double get_time()
 {
+#ifdef _WIN32
+    LARGE_INTEGER freq, counter;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&counter);
+    return (double)counter.QuadPart / freq.QuadPart;
+#else
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-
     return (double)ts.tv_sec + ((double)ts.tv_nsec / (double)NS_PER_SEC);
+#endif
 }
 
 // This function exits the program if the ROM filepath is not supplied
@@ -116,7 +125,11 @@ int main(int argc, char *argv[])
             ts.tv_sec = (time_t)sleep_time;
             ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
 
+#ifdef _WIN32
+            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+#else
             nanosleep(&ts, NULL);
+#endif
         }
     }
 
