@@ -65,6 +65,7 @@ add_library(emulator_lib STATIC
     src/stack.c
     src/io.c
     src/hardware.c
+    src/timing.c
 )
 target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
@@ -133,6 +134,7 @@ add_emulator_test(test_op_sui tests/test_op_sui.c)
 add_emulator_test(test_op_sbi tests/test_op_sbi.c)
 add_emulator_test(test_logic tests/test_logic.c)
 add_emulator_test(test_interrupt tests/test_interrupt.c)
+add_emulator_test(test_interrupts tests/test_interrupts.c)
 
 if (DEFINED CPUDIAG)
     # Creates a preprocessor define var of the relative path
