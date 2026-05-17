@@ -1,9 +1,16 @@
+#define _POSIX_C_SOURCE 199309L
+
 #include "disas.h"
 #include "cpu.h"
 #include "hardware.h"
 #include "mem.h"
 
-#include <threads.h>
+#include <time.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,9 +23,16 @@
 
 double get_time()
 {
+#ifdef _WIN32
+    LARGE_INTEGER freq, counter;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&counter);
+    return (double)counter.QuadPart / freq.QuadPart;
+#else
     struct timespec ts;
-    timespec_get(&ts, TIME_UTC);
+    clock_gettime(CLOCK_MONOTONIC, &ts);
     return (double)ts.tv_sec + ((double)ts.tv_nsec / (double)NS_PER_SEC);
+#endif
 }
 
 // This function exits the program if the ROM filepath is not supplied
@@ -116,7 +130,11 @@ int main(int argc, char *argv[])
             ts.tv_sec = (time_t)sleep_time;
             ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
 
-            thrd_sleep(&ts, NULL);
+#ifdef _WIN32
+            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+#else
+            nanosleep(&ts, NULL);
+#endif
         }
     }
 
