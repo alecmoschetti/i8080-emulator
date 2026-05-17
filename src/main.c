@@ -44,6 +44,65 @@ void error_check_argc(int argc)
     }
 }
 
+void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
+{
+    uint64_t interrupt_cycles = 0;
+    uint8_t identify_interrupt = 1;
+    uint64_t total_cycles = 0;
+    double start_time = get_time();
+
+    while (!cabinet->cpu.halted)
+    {
+        uint8_t cycles = emulate(&cabinet->cpu);
+
+        total_cycles += cycles;
+        interrupt_cycles += cycles;
+
+        // Interrupt handling
+        if (interrupt_cycles >= CYCLES_PER_INTERRUPT)
+        {
+            interrupt_cycles -= CYCLES_PER_INTERRUPT;
+
+            if (identify_interrupt == 1)
+            {
+                send_interrupt(&cabinet->cpu, RST_1);
+                identify_interrupt = 2;
+            }
+            else
+            {
+                send_interrupt(&cabinet->cpu, RST_2);
+                identify_interrupt = 1;
+            }
+        }
+
+        // Timing throttle
+        double expected_time = (double)total_cycles / CPU_FREQUENCY;
+        double actual_time = get_time() - start_time;
+
+        if (expected_time > actual_time)
+        {
+            double sleep_time = expected_time - actual_time;
+            struct timespec ts;
+
+            ts.tv_sec = (time_t)sleep_time;
+            ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
+
+#ifdef _WIN32
+            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+#else
+            nanosleep(&ts, NULL);
+#endif
+        }
+
+        // Mode 1: stop at target PC
+        // Mode 2: step ONE instruction
+        if ((mode == 1 && cabinet->cpu.pc == target_pc) || mode == 2)
+        {
+            break;
+        }
+    }
+}
+
 int main(int argc, char *argv[])
 {
     error_check_argc(argc);
@@ -78,9 +137,62 @@ int main(int argc, char *argv[])
     }
 
     // Run the disassembler if user requested
+
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
         disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc, argv);
+
+        mem_free(&cabinet.cpu);
+        return 0;
+    }
+
+    // Run stepthrough debugger if '-s' flag entered.
+    if (argc > 2 && strcmp(argv[2], "-s") == 0)
+    {
+        uint16_t target_pc;
+
+        // Default to 0 if no address provided
+        if (argc < 4)
+        {
+            target_pc = 0;
+            printf("No start address provided. Defaulting to 0x0000\n");
+        }
+        else
+        {
+            target_pc = (uint16_t)strtol(argv[3], NULL, 0);
+            printf("Starting step mode near 0x%04x\n", target_pc);
+        }
+
+        // Run normally until we reach the target_pc
+        run_emulation_until(&cabinet, target_pc, 1);
+
+        // Enter Step Mode!!
+        printf("\n--- Entering step mode ---\n");
+
+        // Stepping Loop
+
+        while (!cabinet.cpu.halted)
+        {
+            print_CPUState(&cabinet.cpu);
+
+            printf("Press ENTER to step (q to quit)...\n");
+
+            int input = getchar();
+            if (input == 'q')
+            {
+                printf("Exiting step mode\n");
+                break;
+            }
+
+            if (input != '\n')
+            {
+                getchar();
+            }
+
+            // one instruction with full emulator logic
+            run_emulation_until(&cabinet, 0, 2);
+        }
+
         mem_free(&cabinet.cpu);
         return 0;
     }
@@ -88,54 +200,7 @@ int main(int argc, char *argv[])
     // Emulate space invaders instructions from ROM memory
     printf("\nEntering emulation...\n\n");
 
-    // Initialize cycles and interrupt
-    int interrupt_cycles = 0;
-    int identify_interrupt = 1;
-
-    double start_time = get_time();
-    long total_cycles = 0;
-
-    while (!cabinet.cpu.halted)
-    {
-        uint8_t cycles = emulate(&cabinet.cpu);
-
-        total_cycles += cycles;
-        interrupt_cycles += cycles;
-
-        if (interrupt_cycles >= CYCLES_PER_INTERRUPT)
-        {
-            interrupt_cycles -= CYCLES_PER_INTERRUPT;
-
-            if (identify_interrupt == 1)
-            {
-                send_interrupt(&cabinet.cpu, RST_1);
-                identify_interrupt = 2;
-            }
-            else
-            {
-                send_interrupt(&cabinet.cpu, RST_2);
-                identify_interrupt = 1;
-            }
-        }
-        // Timing throttle
-        double expected_time = (double)total_cycles / CPU_FREQUENCY;
-        double actual_time = get_time() - start_time;
-
-        if (expected_time > actual_time)
-        {
-            double sleep_time = expected_time - actual_time;
-
-            struct timespec ts;
-            ts.tv_sec = (time_t)sleep_time;
-            ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
-
-#ifdef _WIN32
-            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-#else
-            nanosleep(&ts, NULL);
-#endif
-        }
-    }
+    run_emulation_until(&cabinet, 0, 0);
 
     // Free any dynamically allocated memory
     mem_free(&cabinet.cpu);
