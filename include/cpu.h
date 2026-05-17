@@ -68,4 +68,6 @@ void unimplemented_instruction(struct CPUState *state);
 uint8_t emulate(struct CPUState *state);
 void cpu_init(void);
 
+uint8_t get_opcode_cycles(uint8_t opcode);
+
 #endif

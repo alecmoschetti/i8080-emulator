@@ -46,6 +46,11 @@ static const uint8_t opcode_cycles[OPCODE_COUNT] = {
 	/* 0xE */	5, 10,  10,18, 11, 11,  7, 11,  5,  5,  10, 5, 11, 17,  7, 11,
 	/* 0xF */	5, 10,  10, 4, 11, 11,  7, 11,  5,  5,  10, 4, 11, 17,  7, 11,
 };
+
+uint8_t get_opcode_cycles(uint8_t opcode)
+{
+    return opcode_cycles[opcode];
+}
 // clang-format on
 
 static void build_opcode_table(void);
