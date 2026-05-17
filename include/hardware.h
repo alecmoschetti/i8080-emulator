@@ -21,5 +21,4 @@ uint8_t shift_read(struct Hardware *hw);
 void shift_set_offset(struct Hardware *hw, uint8_t val);
 void shift_write(struct Hardware *hw, uint8_t val);
 
-
 #endif
