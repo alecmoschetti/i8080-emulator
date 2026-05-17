@@ -82,4 +82,19 @@ struct CPUState
     bool halted;
 };
 
+struct ShiftRegister
+{
+};
+
+struct Hardware
+{
+    struct ShiftRegister shift;
+};
+
+struct Cabinet
+{
+    struct CPUState cpu;
+    struct Hardware hardware;
+};
+
 #endif
