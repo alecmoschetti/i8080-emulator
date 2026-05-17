@@ -44,6 +44,74 @@ void error_check_argc(int argc)
     }
 }
 
+void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
+{
+    int interrupt_cycles = 0;
+    int identify_interrupt = 1;
+    long total_cycles = 0;
+    double start_time = get_time();
+    uint16_t start_pc;
+
+    while (!cabinet->cpu.halted)
+    {
+        start_pc = cabinet->cpu.pc;
+        uint8_t cycles = emulate(&cabinet->cpu);
+
+        total_cycles += cycles;
+        interrupt_cycles += cycles;
+
+        // Interrupt handling
+        if (interrupt_cycles >= CYCLES_PER_INTERRUPT)
+        {
+            interrupt_cycles -= CYCLES_PER_INTERRUPT;
+
+            if (identify_interrupt == 1)
+            {
+                send_interrupt(&cabinet->cpu, RST_1);
+                identify_interrupt = 2;
+            }
+            else
+            {
+                send_interrupt(&cabinet->cpu, RST_2);
+                identify_interrupt = 1;
+            }
+        }
+
+        // Timing throttle
+        double expected_time = (double)total_cycles / CPU_FREQUENCY;
+        double actual_time = get_time() - start_time;
+
+        if (expected_time > actual_time)
+        {
+            double sleep_time = expected_time - actual_time;
+            struct timespec ts;
+
+            ts.tv_sec = (time_t)sleep_time;
+            ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
+
+#ifdef _WIN32
+            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+#else
+            nanosleep(&ts, NULL);
+#endif
+        }
+
+        
+        // Mode 1: stop at target PC
+        if (mode == 1 && cabinet->cpu.pc == target_pc)
+        {
+            break;
+        }
+
+        // Mode 2: step ONE instruction
+        if (mode == 2)
+        {
+            break;
+        }
+
+    }
+}
+
 int main(int argc, char *argv[])
 {
     error_check_argc(argc);
@@ -100,16 +168,14 @@ int main(int argc, char *argv[])
             printf("Starting step mode near 0x%04x\n", target_pc);
         }
 
-        // Run normally until we reach the target instruction
-        while (!cabinet.cpu.halted && cabinet.cpu.pc < target_pc)
-        {
-            emulate(&cabinet.cpu);
-        }
+        // Run normally until we reach the target_pc
+        run_emulation_until(&cabinet, target_pc, 1);
 
         // Enter Step Mode!!
         printf("\n--- Entering step mode ---\n");
 
         // Stepping Loop
+
         while (!cabinet.cpu.halted)
         {
             print_CPUState(&cabinet.cpu);
@@ -123,14 +189,14 @@ int main(int argc, char *argv[])
                 break;
             }
 
-            // Consume leftover newline if needed
             if (input != '\n')
             {
                 getchar();
             }
 
-            emulate(&cabinet.cpu);
+            run_emulation_until(&cabinet, 0, 2);  // one instruction with full emulator logic
         }
+
 
         mem_free(&cabinet.cpu);
         return 0;
@@ -146,47 +212,7 @@ int main(int argc, char *argv[])
     double start_time = get_time();
     long total_cycles = 0;
 
-    while (!cabinet.cpu.halted)
-    {
-        uint8_t cycles = emulate(&cabinet.cpu);
-
-        total_cycles += cycles;
-        interrupt_cycles += cycles;
-
-        if (interrupt_cycles >= CYCLES_PER_INTERRUPT)
-        {
-            interrupt_cycles -= CYCLES_PER_INTERRUPT;
-
-            if (identify_interrupt == 1)
-            {
-                send_interrupt(&cabinet.cpu, RST_1);
-                identify_interrupt = 2;
-            }
-            else
-            {
-                send_interrupt(&cabinet.cpu, RST_2);
-                identify_interrupt = 1;
-            }
-        }
-        // Timing throttle
-        double expected_time = (double)total_cycles / CPU_FREQUENCY;
-        double actual_time = get_time() - start_time;
-
-        if (expected_time > actual_time)
-        {
-            double sleep_time = expected_time - actual_time;
-
-            struct timespec ts;
-            ts.tv_sec = (time_t)sleep_time;
-            ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
-
-#ifdef _WIN32
-            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-#else
-            nanosleep(&ts, NULL);
-#endif
-        }
-    }
+    run_emulation_until(&cabinet, 0, 0);
 
     // Free any dynamically allocated memory
     mem_free(&cabinet.cpu);

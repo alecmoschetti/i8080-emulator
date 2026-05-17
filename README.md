@@ -95,7 +95,9 @@ Running the program with `-s` as a flag will enter Stepthrough mode.
 ./build/mac-debug/emulator roms/invaders/invaders.rom -s <start_opbyte>
 ```
 
-The emulator will run until it reaches the `start_opbyte` or shortly before (depending on whether the address given is in the middle of an instruction). Then it will enter Stepthrough mode, in which the user can press `Enter` to step through the instruction execution. The CPU state will be printed after each instruction is executed. Press `q` to quit. `start_opbyte` defaults to `0` if none is provided.
+The emulator will run until it reaches the `start_opbyte`. Then it will enter Stepthrough mode, in which the user can press `Enter` to step through the instruction execution. The CPU state will be printed after each instruction is executed. Press `q` to quit. `start_opbyte` defaults to `0` if none is provided.
+
+NOTE: Currently the implementation will not be able to tell that the instruction you asked for was in the middle of a different instruction, so if that is the case, it will never "reach" that instruction. This will be updated at a later time. 
 
 
 ## Testing
