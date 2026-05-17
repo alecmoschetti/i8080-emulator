@@ -133,6 +133,7 @@ add_emulator_test(test_op_sui tests/test_op_sui.c)
 add_emulator_test(test_op_sbi tests/test_op_sbi.c)
 add_emulator_test(test_logic tests/test_logic.c)
 add_emulator_test(test_interrupts tests/test_interrupts.c)
+add_emulator_test(test_shift tests/test_shift.c)
 
 if (DEFINED CPUDIAG)
     # Creates a preprocessor define var of the relative path
