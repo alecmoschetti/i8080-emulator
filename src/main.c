@@ -1,20 +1,15 @@
-#define _POSIX_C_SOURCE 199309L
-
 #include "disas.h"
 #include "cpu.h"
 #include "hardware.h"
 #include "mem.h"
 
 #include <time.h>
-
 #ifdef _WIN32
 #include <windows.h>
 #endif
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 #define CPU_FREQUENCY         2000000L // 2 MHz speed of original 8080 processor
 #define INTERRUPTS_PER_SECOND 120L     // 60 Hz screen rate and 2 interrupts per
