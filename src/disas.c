@@ -323,40 +323,40 @@ void disassemble(uint8_t *mem, unsigned long fsize, int argc, char *argv[])
     unsigned long start = 0;
     unsigned long stop;
 
-    // Case 1: -d only (print first 100 op-bytes)
-    if (argc == 3)
-    {
-        stop = DISASSY_LIMIT;
-    }
-
-    // Case 2: -d <stop>
-    else if (argc == 4)
+    // Case: -d <stop>
+    if (argc == 4)
     {
         start = 0;
         stop = strtoul(argv[3], NULL, 0);
     }
 
-    // Case 3: -d <start> <stop>
+    // Case: -d <start> <stop>
     else if (argc >= 5)
     {
         start = strtoul(argv[3], NULL, 0);
         stop = strtoul(argv[4], NULL, 0);
     }
-    else
+    else // Case: -d only (print first 100 op-bytes)
     {
         stop = DISASSY_LIMIT;
     }
 
     // Make sure start and stop are within bounds
     if (start > fsize)
+    {
         start = fsize;
+    }
 
     if (stop > fsize)
+    {
         stop = fsize;
+    }
 
     // Check for valid range
     if (stop < start)
+    {
         return;
+    }
 
     pc = start;
 
