@@ -1,6 +1,25 @@
 # Intel 8080 Emulator
 
-Hi team, just setting up a bare-bones git repository to share so we can start our project collaboration.
+## Table of Contents
+
+- [Building](#building)
+- [Running the Program](#running-the-program)
+  - [Run Normally](#running-the-program-normally)
+  - [Disassembler](#run-the-disassembler)
+  - [Stepthrough Debugger](#run-the-stepthrough-debugger)
+- [Testing](#testing)
+  - [Cleaning](#cleaning)
+  - [Overriding Presets](#overriding-presets)
+- [Formatting](#formatting)
+- [Linting](#linting)
+- [Git Workflows](#git-workflows)
+  - [New Work](#new-work)
+  - [Merging New Work](#merging-new-work)
+  - [Reviewing and Adding Edits](#reviewing-and-adding-edits)
+  - [Merging Dev into Main](#merging-dev-into-main)
+- [Space Invaders](#space-invaders)
+
+
 
 ## Building
 
@@ -288,3 +307,9 @@ Then we're ready for our final deliverable, we can use major version 1.
 ```
 v1.0.0 <- final-deliverable
 ```
+
+## Space Invaders
+
+This emulator will (first?) target the original Space Invaders arcade hardware.
+
+👉 See [full documentation here](./docs/SPACE_INVADERS.md).
