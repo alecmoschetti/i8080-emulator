@@ -606,7 +606,7 @@ uint8_t emulate(struct CPUState *state)
 
         // Set PC to that return address
         state->pc = ((uint16_t)high << 8) | low;
-        return;
+        return 0;
     }
 #endif
 
