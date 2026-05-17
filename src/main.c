@@ -96,7 +96,6 @@ void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
 #endif
         }
 
-        
         // Mode 1: stop at target PC
         if (mode == 1 && cabinet->cpu.pc == target_pc)
         {
@@ -108,7 +107,6 @@ void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
         {
             break;
         }
-
     }
 }
 
@@ -194,9 +192,9 @@ int main(int argc, char *argv[])
                 getchar();
             }
 
-            run_emulation_until(&cabinet, 0, 2);  // one instruction with full emulator logic
+            run_emulation_until(&cabinet, 0,
+                                2); // one instruction with full emulator logic
         }
-
 
         mem_free(&cabinet.cpu);
         return 0;
