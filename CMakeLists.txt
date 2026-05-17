@@ -65,7 +65,6 @@ add_library(emulator_lib STATIC
     src/stack.c
     src/io.c
     src/hardware.c
-    src/timing.c
 )
 target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
