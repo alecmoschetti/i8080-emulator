@@ -126,6 +126,10 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
+    // Connect hardware to cpu
+    cabinet.cpu.hardware = &cabinet.hardware;
+    build_io_tables(&cabinet.cpu);
+
     printf("Machine state successfully initialized. Ready to fetch "
            "instructions!\n\n");
     printf("Initial machine state:\n\n");

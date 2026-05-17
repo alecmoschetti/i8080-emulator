@@ -5,6 +5,21 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#define IO_PORT_COUNT 256
+
+// Need to forward declare the Hardware type so the following typedefs know it
+// exists
+struct Hardware;
+
+// Input receives a value from a hardware port and stores it in the CPU (in
+// accumulator A)
+// Returns the value that was stored
+typedef uint8_t (*input_router)(struct Hardware *);
+
+// Output sends value from the CPU (from accumulator A) to a hardware port
+// Does not return anything
+typedef void (*output_router)(struct Hardware *, uint8_t);
+
 // Order of bits match the original format of the flags byte
 //   7   6   5   4    3   2   1   0
 // ----------------------------------
@@ -70,6 +85,15 @@ struct CPUState
     // $4000 -      : RAM mirror
     uint8_t *memory;
 
+    // CPU needs to be aware of the hardware it is connected to
+    struct Hardware *hardware;
+
+    // These are dispatch tables for I/O ports to their specific implementation
+    // functions for the hardware (similar to our opcode router table)
+    // Indexed by port number
+    input_router input_table[IO_PORT_COUNT];
+    output_router output_table[IO_PORT_COUNT];
+
     // ----- Flags -----
     // Note: Accumulator register A and flags together are called PSW (Program
     // Status Word), can be pushed to or popped from the stack
@@ -89,6 +113,8 @@ struct ShiftRegister
 struct Hardware
 {
     struct ShiftRegister shift;
+    // For demonstration purposes -- used in hardware.c functions
+    uint8_t test_val;
 };
 
 struct Cabinet
