@@ -26,3 +26,41 @@ void send_interrupt(struct CPUState *state, enum RSTVector rst)
         state->pc = (uint16_t)rst;
     }
 }
+
+// Install I/O functions into the I/O router tables
+void build_io_tables(struct CPUState *cpu)
+{
+    // Storing at the end of the table for now, for demonstration purposes
+    // For Space Invaders, we will only use input ports 0, 1, 2, and 3 and
+    // output ports 2, 3, 4, 5, and 6 as described by Computer Archeology:
+    // Read
+    // 00       INPUTS
+    // 01       INPUTS
+    // 02       INPUTS
+    // 03       bit shift register read
+    // Write
+    // 02       shift amount (3bits)
+    // 03       sounds bits
+    // 04       shift data
+    // 05       sound bits
+    // 06       watch-dog
+    // ------------------------------------------
+    cpu->input_table[255] = input_test;
+    cpu->output_table[255] = output_test;
+}
+
+// ----------------------------------------
+// Hardware I/O peripheral functions
+// ----------------------------------------
+//
+// For example, add appropriate functions to implement the shift register
+//
+uint8_t input_test(struct Hardware *hardware)
+{
+    return hardware->test_val;
+}
+
+void output_test(struct Hardware *hardware, uint8_t val)
+{
+    hardware->test_val = val;
+}

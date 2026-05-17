@@ -14,5 +14,8 @@ enum RSTVector
 };
 
 void send_interrupt(struct CPUState *state, enum RSTVector rst);
+void build_io_tables(struct CPUState *cpu);
+uint8_t input_test(struct Hardware *hardware);
+void output_test(struct Hardware *hardware, uint8_t val);
 
 #endif

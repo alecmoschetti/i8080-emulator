@@ -1,5 +1,6 @@
 #include "types.h"
 #include "cpu.h"
+#include "hardware.h"
 #include "mem.h"
 #include "io.h"
 #include "unity.h"
@@ -12,6 +13,7 @@
 #endif
 
 static struct CPUState cpu;
+static struct Hardware hardware;
 
 // Set up, tear down, and helper functions for staging ////////////////////////
 // NOLINTBEGIN(readability-magic-numbers)
@@ -23,6 +25,10 @@ void setUp()
     cpu.memory = (uint8_t *)malloc(TOTAL_MEM);
     // allocates memory for cpu and zero's the state.
     memset(cpu.memory, 0, TOTAL_MEM);
+    // Connects CPU to a hardware
+    cpu.hardware = &hardware;
+    // Initialize the input output tables
+    build_io_tables(&cpu);
 }
 
 void tearDown()
@@ -34,6 +40,33 @@ void tearDown()
 // End set up, tear down, and helper functions ////////////////////////////////
 
 // Unit test functions below here /////////////////////////////////////////////
+void test_out()
+{
+    mem_write(&cpu, RAM_END, OUT);
+    // Testing with port operand 255
+    mem_write(&cpu, RAM_END + 1, 0xFF);
+    cpu.pc = RAM_END;
+    cpu.a = 0x55;
+
+    emulate(&cpu);
+
+    // Should put the value from register A into the port
+    TEST_ASSERT_EQUAL_HEX(cpu.hardware->test_val, 0x55);
+}
+
+void test_in()
+{
+    mem_write(&cpu, RAM_END, IN);
+    // Testing with port operand 255
+    mem_write(&cpu, RAM_END + 1, 0xFF);
+    cpu.pc = RAM_END;
+    cpu.a = 0;
+
+    emulate(&cpu);
+
+    // Should store the port number in register A
+    TEST_ASSERT_EQUAL_HEX(cpu.a, 0x55);
+}
 
 void test_ei(void)
 {
@@ -133,6 +166,11 @@ void test_di_no_side_effects(void)
 int main(void)
 {
     UNITY_BEGIN();
+    // OUT TESTS ///////////////////////////////////////////////////////////////
+    RUN_TEST(test_out);
+
+    // IN TESTS ///////////////////////////////////////////////////////////////
+    RUN_TEST(test_in);
 
     // EI TESTS ///////////////////////////////////////////////////////////////
     RUN_TEST(test_ei);
