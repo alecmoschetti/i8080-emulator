@@ -108,6 +108,9 @@ struct CPUState
 
 struct ShiftRegister
 {
+    uint16_t value; // holds shift register (16-bit value - 8 bits written or
+                    // read at a time)
+    uint8_t offset; // shift offset (range 0-7)
 };
 
 struct Hardware

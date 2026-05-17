@@ -45,6 +45,9 @@ void build_io_tables(struct CPUState *cpu)
     // 05       sound bits
     // 06       watch-dog
     // ------------------------------------------
+    cpu->input_table[3] = shift_read;
+    cpu->output_table[2] = shift_set_offset;
+    cpu->output_table[4] = shift_write;
     cpu->input_table[255] = input_test;
     cpu->output_table[255] = output_test;
 }
@@ -63,4 +66,28 @@ uint8_t input_test(struct Hardware *hardware)
 void output_test(struct Hardware *hardware, uint8_t val)
 {
     hardware->test_val = val;
+}
+
+// OUT 4: An 8-bit value is moved into the 16-bit shift register. The current
+// highest byte of the shift register are moved to the low byte,
+//  while the new 8-bit value is written into the high byte.
+void shift_write(struct Hardware *hw, uint8_t val)
+{
+    hw->shift.value = (hw->shift.value >> 8) | (val << 8);
+}
+
+// OUT 2: An 8-bit value is taken in by the function, and the lowest three bits
+// are stored in shift.offset.
+void shift_set_offset(struct Hardware *hw, uint8_t val)
+{
+    hw->shift.offset = val & 0x07;
+}
+
+// IN 3: 8 bits of the 16-bit shift register are returned. These 8 bits will be
+// the high byte, offset by the number of bits stored in shift.offset.
+//  An offset of 0 returns the high byte. An offset of 4 returns the low nibble
+//  of the high byte and the high nibble of the low byte.
+uint8_t shift_read(struct Hardware *hw)
+{
+    return (hw->shift.value >> (8 - hw->shift.offset)) & 0xFF;
 }
