@@ -4,11 +4,10 @@
 #include <time.h>
 #include "unity.h"
 
-
 #include <stdlib.h>
 #include <string.h>
 
-#define CPU_FREQUENCY         2000000L
+#define CPU_FREQUENCY 2000000L
 
 #ifndef HARDWARE_H
 #error "ERROR! hardware.h was not included!"
@@ -63,7 +62,6 @@ void test_interrupt_behavior_RST1(void)
     uint16_t ret = (high << 8) | low;
 
     TEST_ASSERT_EQUAL_HEX16(0x2000, ret);
-
 }
 
 void test_interrupt_behavior_RST2(void)
@@ -96,16 +94,14 @@ void test_interrupt_alternation(void)
 
     next = (next == RST_1) ? RST_2 : RST_1;
     TEST_ASSERT_EQUAL(RST_1, next);
-
 }
 
 void test_cycle_table(void)
 {
 
-    TEST_ASSERT_EQUAL(4, get_opcode_cycles(0x00));   // NOP
-    TEST_ASSERT_EQUAL(10, get_opcode_cycles(0xC3));  // JMP
-    TEST_ASSERT_EQUAL(17, get_opcode_cycles(0xCD));  // CALL
-
+    TEST_ASSERT_EQUAL(4, get_opcode_cycles(0x00));  // NOP
+    TEST_ASSERT_EQUAL(10, get_opcode_cycles(0xC3)); // JMP
+    TEST_ASSERT_EQUAL(17, get_opcode_cycles(0xCD)); // CALL
 }
 
 void test_emulate_cycles(void)
@@ -117,7 +113,6 @@ void test_emulate_cycles(void)
     int cycles = emulate(&cpu);
 
     TEST_ASSERT_EQUAL(4, cycles);
-
 }
 
 void test_interrupt_trigger(void)
@@ -152,7 +147,6 @@ void test_timing(void)
     TEST_ASSERT_TRUE(cycles >= target_cycles);
 }
 
-
 // Starts unity and runs the tests
 int main(void)
 {
@@ -168,6 +162,5 @@ int main(void)
 
     return UNITY_END();
 }
-
 
 // NOLINTEND(readability-function-size, readability-magic-numbers)

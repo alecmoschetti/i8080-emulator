@@ -126,6 +126,10 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
+    // Initialize shift register and offset
+    cabinet.hardware.shift.value = 0;
+    cabinet.hardware.shift.offset = 0;
+
     // Connect hardware to cpu
     cabinet.cpu.hardware = &cabinet.hardware;
     build_io_tables(&cabinet.cpu);

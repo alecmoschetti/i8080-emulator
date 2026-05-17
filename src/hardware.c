@@ -45,6 +45,9 @@ void build_io_tables(struct CPUState *cpu)
     // 05       sound bits
     // 06       watch-dog
     // ------------------------------------------
+    cpu->input_table[3] = shift_read;
+    cpu->output_table[2] = shift_set_offset;
+    cpu->output_table[4] = shift_write;
     cpu->input_table[255] = input_test;
     cpu->output_table[255] = output_test;
 }
@@ -63,4 +66,22 @@ uint8_t input_test(struct Hardware *hardware)
 void output_test(struct Hardware *hardware, uint8_t val)
 {
     hardware->test_val = val;
+}
+
+// OUT 4: Shift Register Value
+void shift_write(struct Hardware *hw, uint8_t val)
+{
+    hw->shift.value = (hw->shift.value >> 8) | (val << 8);
+}
+
+// OUT 2: Shift Offset
+void shift_set_offset(struct Hardware *hw, uint8_t val)
+{
+    hw->shift.offset = val & 0x07;
+}
+
+// IN 3: Read shift register
+uint8_t shift_read(struct Hardware *hw)
+{
+    return (hw->shift.value >> (8 - hw->shift.offset)) & 0xFF;
 }
