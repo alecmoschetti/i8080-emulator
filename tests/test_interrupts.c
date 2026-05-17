@@ -1,5 +1,4 @@
 #include "cpu.h" // Need this to set and check state
-#include "branch.h"
 #include "mem.h"
 #include "hardware.h"
 #include <time.h>
@@ -11,8 +10,8 @@
 
 #define CPU_FREQUENCY         2000000L
 
-#ifndef BRANCH_H
-#error "ERROR! branch.h was not included!"
+#ifndef HARDWARE_H
+#error "ERROR! hardware.h was not included!"
 #endif
 
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
