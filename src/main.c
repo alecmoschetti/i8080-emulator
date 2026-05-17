@@ -3,6 +3,7 @@
 #include "hardware.h"
 #include "mem.h"
 
+#include <threads.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,8 +17,7 @@
 double get_time()
 {
     struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-
+    timespec_get(&ts, TIME_UTC);
     return (double)ts.tv_sec + ((double)ts.tv_nsec / (double)NS_PER_SEC);
 }
 
@@ -116,7 +116,7 @@ int main(int argc, char *argv[])
             ts.tv_sec = (time_t)sleep_time;
             ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
 
-            nanosleep(&ts, NULL);
+            thrd_sleep(&ts, NULL);
         }
     }
 
