@@ -64,6 +64,7 @@ add_library(emulator_lib STATIC
     src/control.c
     src/stack.c
     src/io.c
+    src/hardware.c
 )
 target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
@@ -73,10 +74,8 @@ target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 target_include_directories(emulator_lib PUBLIC include)
 
 # Main build executable
-# Add source files to this as needed!
-# Modern CMake guide said we shouldn't GLOB files but instead
-# explicitly list the source files.
 add_executable(emulator src/main.c)
+target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
 target_link_libraries(emulator emulator_lib)
 add_correct_compile_flags(emulator)
 
@@ -133,6 +132,7 @@ add_emulator_test(test_op_aci tests/test_op_aci.c)
 add_emulator_test(test_op_sui tests/test_op_sui.c)
 add_emulator_test(test_op_sbi tests/test_op_sbi.c)
 add_emulator_test(test_logic tests/test_logic.c)
+add_emulator_test(test_interrupt tests/test_interrupt.c)
 
 if (DEFINED CPUDIAG)
     # Creates a preprocessor define var of the relative path

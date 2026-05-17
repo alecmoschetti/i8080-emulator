@@ -12,6 +12,8 @@
 
 #include <stdio.h>
 
+#define OPCODE_COUNT 256
+
 #ifdef CPUDIAG
 
 #include <string.h>
@@ -23,6 +25,28 @@ bool get_is_cpudiag_passed(void)
     return is_cpudiag_passed;
 }
 #endif
+
+// clang-format off
+static const uint8_t opcode_cycles[OPCODE_COUNT] = {
+	/*			0,	1,	2,	3,	4,	5,	6,	7,	8,	9,	A,	B,	C,	D,	E,	F */
+	/* 0x0 */	4, 10,  7,  5,  5,  5,  7,  4,  4, 10,  7,  5,  5,  5, 	7, 	4,
+	/* 0x1 */	4, 10,  7,  5,  5,  5,  7,  4,  4, 10,  7,  5,  5,  5,  7,  4,
+	/* 0x2 */	4, 10,  16, 5,  5,  5,  7,  4,  4, 10,  16, 5,  5,  5,  7,  4,
+	/* 0x3 */	4, 10,	13, 5, 10, 10, 10,  4,  4, 10,  13, 5,  5,  5,  7,  4,
+	/* 0x4 */	5,  5,   5, 5,  5,  5,  7,  5,  5,  5,   5, 5,  5,  5,  7,  5,
+	/* 0x5 */	5,	5,	 5, 5,  5,  5,  7,  5,  5,  5,   5, 5,  5,  5,  7,  5,
+	/* 0x6 */	5,	5,	 5, 5,  5,  5,  7,  5,  5,  5,   5, 5,  5,  5,  7,  5,
+	/* 0x7 */	7,	7,	 7, 7,	7,	7,	7,	7,	5,	5,	 5,	5,	5,	5,	7,	5,
+	/* 0x8 */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0x9 */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0xA */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0xB */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0xC */	5, 10,	10,10, 11, 11,  7, 11,  5, 10,  10,10, 11, 17,  7, 11,
+	/* 0xD */	5, 10,	10,10, 11, 11,  7, 11,  5, 10,  10,10, 11, 17,  7, 11,
+	/* 0xE */	5, 10,  10,18, 11, 11,  7, 11,  5,  5,  10, 5, 11, 17,  7, 11,
+	/* 0xF */	5, 10,  10, 4, 11, 11,  7, 11,  5,  5,  10, 4, 11, 17,  7, 11,
+};
+// clang-format on
 
 static void build_opcode_table(void);
 
@@ -70,7 +94,7 @@ void set_pseudoreg_m_val(struct CPUState *cpu, uint8_t val)
 }
 
 typedef void (*opcode_router)(struct CPUState *state);
-static opcode_router opcode_table[256];
+static opcode_router opcode_table[OPCODE_COUNT];
 
 void cpu_init(void)
 {
@@ -218,6 +242,12 @@ static void build_opcode_table(void)
     opcode_table[0xFD] = op_call;
     opcode_table[0xC4] = op_call;
     opcode_table[0xCC] = op_call;
+    opcode_table[0xD4] = op_call;
+    opcode_table[0xE4] = op_call;
+    opcode_table[0xF4] = op_call;
+    opcode_table[0xDC] = op_call;
+    opcode_table[0xEC] = op_call;
+    opcode_table[0xFC] = op_call;
     // Immedidate Arithmitic and Logic Functions
     opcode_table[0xC6] = op_adi;
     opcode_table[0xD6] = op_sui;
@@ -269,13 +299,6 @@ static void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
-    // More Call Functions
-    opcode_table[0xD4] = op_call;
-    opcode_table[0xE4] = op_call;
-    opcode_table[0xF4] = op_call;
-    opcode_table[0xDC] = op_call;
-    opcode_table[0xEC] = op_call;
-    opcode_table[0xFC] = op_call;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
@@ -538,7 +561,7 @@ void unimplemented_instruction(struct CPUState *state)
     op_hlt(state);
 }
 
-void emulate(struct CPUState *state)
+uint8_t emulate(struct CPUState *state)
 {
     static int init = 0;
 
@@ -587,4 +610,6 @@ void emulate(struct CPUState *state)
 
     // Dispatch Table to route op-codes to execution functions.
     opcode_table[opcode](state);
+
+    return opcode_cycles[opcode];
 }
