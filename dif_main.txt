@@ -1,0 +1,63 @@
+diff --git a/src/main.c b/src/main.c
+index 93f1986..e4fdff5 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -46,15 +46,13 @@ void error_check_argc(int argc)
+ 
+ void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
+ {
+-    int interrupt_cycles = 0;
+-    int identify_interrupt = 1;
+-    long total_cycles = 0;
++    uint64_t interrupt_cycles = 0;
++    uint8_t identify_interrupt = 1;
++    uint64_t total_cycles = 0;
+     double start_time = get_time();
+-    uint16_t start_pc;
+ 
+     while (!cabinet->cpu.halted)
+     {
+-        start_pc = cabinet->cpu.pc;
+         uint8_t cycles = emulate(&cabinet->cpu);
+ 
+         total_cycles += cycles;
+@@ -97,13 +95,8 @@ void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
+         }
+ 
+         // Mode 1: stop at target PC
+-        if (mode == 1 && cabinet->cpu.pc == target_pc)
+-        {
+-            break;
+-        }
+-
+         // Mode 2: step ONE instruction
+-        if (mode == 2)
++        if ((mode == 1 && cabinet->cpu.pc == target_pc) || mode == 2)
+         {
+             break;
+         }
+@@ -196,8 +189,8 @@ int main(int argc, char *argv[])
+                 getchar();
+             }
+ 
+-            run_emulation_until(&cabinet, 0,
+-                                2); // one instruction with full emulator logic
++            // one instruction with full emulator logic
++            run_emulation_until(&cabinet, 0, 2);
+         }
+ 
+         mem_free(&cabinet.cpu);
+@@ -207,13 +200,6 @@ int main(int argc, char *argv[])
+     // Emulate space invaders instructions from ROM memory
+     printf("\nEntering emulation...\n\n");
+ 
+-    // Initialize cycles and interrupt
+-    int interrupt_cycles = 0;
+-    int identify_interrupt = 1;
+-
+-    double start_time = get_time();
+-    long total_cycles = 0;
+-
+     run_emulation_until(&cabinet, 0, 0);
+ 
+     // Free any dynamically allocated memory
