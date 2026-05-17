@@ -43,3 +43,11 @@ Executing the OUT instruction to port 2 writes an 8 bit value from the Accumulat
 Executing the IN instruction from port 3 reads a shifted value from within the 16-bit shift register. The offset (0-7) indicates how many bits down from bit 15 should represent the highest bit "read"; reading continues for 8 bits total, and that value is returned and read into the Accumulator.
 
 ![Reading from Shift Register](../images/shift%20reg%203.png).
+
+## References
+
+1. Internet Archive. (2011-2020). Emulator 101. Wayback Machine. Retrieved April 5, 2026, from https://web.archive.org/web/20240718053956/http://emulator101.com/
+
+2. Internet Archive. (2011-2020). Computer Archaeology. Wayback Machine. Retrieved April 13, 2026, from https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html 
+
+3. Intel Corporation. (1975, September). Intel 8080 microcomputer systems user’s manual. Intel Corporation.
