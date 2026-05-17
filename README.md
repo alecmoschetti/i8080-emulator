@@ -51,29 +51,54 @@ In my case, I would use the following command:
 
 `cmake --build build/mac-debug`
 
-I would then run that created executable like running any executable
+## Running the program
+
+Run the executable from the step above like running any executable
 by typing in the path. (Note that you will have to supply the file path to the ROM as an argument.)
+
+There are some optional flags that can be run for debugging or code visualization.
+
+### Run the program normally
+
+To run the program normally, enter the following command (with `mac` replaced by `win` if appropriate.)
+Note: Right now this doesn't really do anything exciting, but eventually this will hopefully run the game!
 
 ```
 ./build/mac-debug/emulator roms/invaders/invaders.rom
 ```
+### Run the disassembler
 
-To run the disassembler:
+The disassembler will translate the opcodes into their mnemonics and do very basic parsing of their arguments. This is useful for seeing what a particular section of code is supposed to be doing, or to compare the translation output with published maps of a particular ROM.
 
 ```
 ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
 ```
 `start_opbyte` and `stop_opbyte`: optional values which can be entered in decimal (normally as integers) or in hexadecimal (by prefacing them with `0x`), indicating starting opbyte and stopping opbyte, inclusive. `0` is the first opbyte.
 
+If you want to start at `0` and run until at or near a certain opbyte, enter only one argument to the flag.
 
+```
+./build/mac-debug/emulator roms/invaders/invaders.rom -d <stop_opbyte>
+```
 
 NOTE:
 * If your `start_opbyte` value is in the middle of an instruction, the disassembler will not account for this (it will start translating at the start opbyte, which could result in a frameshift). Use the map [here](https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html) to find exact starting points, if needed.
 * If your `stop_opbyte` is in the middle of an instruction, it will finish that instruction and then stop.
 * Using the `-d` flag while leaving off the `start_opbyte` and `stop_opbyte` values will print the first 100 opbytes of the ROM, by default.
+* If the `stop_opbyte` is past the end of the ROM ($1FFF for Space Invaders), the disassembler will run to the end of the ROM and then stop.
+
+### Run the Stepthrough Debugger
+
+Running the program with `-s` as a flag will enter Stepthrough mode.
+
+```
+./build/mac-debug/emulator roms/invaders/invaders.rom -s <start_opbyte>
+```
+
+The emulator will run until it reaches the `start_opbyte` or shortly before (depending on whether the address given is in the middle of an instruction). Then it will enter Stepthrough mode, in which the user can press `Enter` to step through the instruction execution. The CPU state will be printed after each instruction is executed. Press `q` to quit. `start_opbyte` defaults to `0` if none is provided.
 
 
-### Testing
+## Testing
 
 After building the project, run the following command to automatically run all tests:
 

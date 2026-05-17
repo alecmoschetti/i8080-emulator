@@ -74,9 +74,64 @@ int main(int argc, char *argv[])
     }
 
     // Run the disassembler if user requested
+
     if (argc > 2 && strcmp(argv[2], "-d") == 0)
     {
         disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc, argv);
+
+        mem_free(&cabinet.cpu);
+        return 0;
+    }
+
+    // Run stepthrough debugger if '-s' flag entered.
+    if (argc > 2 && strcmp(argv[2], "-s") == 0)
+    {
+        uint16_t target_pc;
+
+        // Default to 0 if no address provided
+        if (argc < 4)
+        {
+            target_pc = 0;
+            printf("No start address provided. Defaulting to 0x0000\n");
+        }
+        else
+        {
+            target_pc = (uint16_t)strtol(argv[3], NULL, 0);
+            printf("Starting step mode near 0x%04x\n", target_pc);
+        }
+
+        // Run normally until we reach the target instruction
+        while (!cabinet.cpu.halted && cabinet.cpu.pc < target_pc)
+        {
+            emulate(&cabinet.cpu);
+        }
+
+        // Enter Step Mode!!
+        printf("\n--- Entering step mode ---\n");
+
+        // Stepping Loop
+        while (!cabinet.cpu.halted)
+        {
+            print_CPUState(&cabinet.cpu);
+
+            printf("Press ENTER to step (q to quit)...\n");
+
+            int input = getchar();
+            if (input == 'q')
+            {
+                printf("Exiting step mode\n");
+                break;
+            }
+
+            // Consume leftover newline if needed
+            if (input != '\n')
+            {
+                getchar();
+            }
+
+            emulate(&cabinet.cpu);
+        }
+
         mem_free(&cabinet.cpu);
         return 0;
     }

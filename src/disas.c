@@ -319,34 +319,49 @@ void disassemble(uint8_t *mem, unsigned long fsize, int argc, char *argv[])
 {
     printf("Running disassembler...\n\n");
     unsigned pc = 0;
-    if (argc > 4)
+
+    unsigned long start = 0;
+    unsigned long stop;
+
+    // Case 1: -d only (print first 100 op-bytes)
+    if (argc == 3)
     {
-        char *e1;
-        char *e2;
+        stop = DISASSY_LIMIT;
+    }
 
-        // if base is zero, the string may include 0x as a prefix
-        // and the number will be read in base 16;
-        // otherwise a zero base is taken as 10.
-        unsigned long start = strtoul(argv[3], &e1, 0);
-        unsigned long stop = strtoul(argv[4], &e2, 0);
+    // Case 2: -d <stop>
+    else if (argc == 4)
+    {
+        start = 0;
+        stop = strtoul(argv[3], NULL, 0);
+    }
 
-        if (*e1 == '\0' && *e2 == '\0' && start <= stop && stop < fsize)
-        {
-            // start translating directly at start (even if mid-instruction)
-            pc = start;
-            while (pc <= stop)
-            {
-                pc += disassemble_opcode(mem, pc);
-            }
-        }
+    // Case 3: -d <start> <stop>
+    else if (argc >= 5)
+    {
+        start = strtoul(argv[3], NULL, 0);
+        stop = strtoul(argv[4], NULL, 0);
     }
     else
     {
-        pc = 0;
-        // Printing out first 100 instructions for now
-        while (pc < DISASSY_LIMIT) // file_size)
-        {
-            pc += disassemble_opcode(mem, pc);
-        }
+        stop = DISASSY_LIMIT;
+    }
+
+    // Make sure start and stop are within bounds
+    if (start > fsize)
+        start = fsize;
+
+    if (stop > fsize)
+        stop = fsize;
+
+    // Check for valid range
+    if (stop < start)
+        return;
+
+    pc = start;
+
+    while (pc < stop)
+    {
+        pc += disassemble_opcode(mem, pc);
     }
 }
