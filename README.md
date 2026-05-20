@@ -1,6 +1,25 @@
 # Intel 8080 Emulator
 
-Hi team, just setting up a bare-bones git repository to share so we can start our project collaboration.
+## Table of Contents
+
+- [Building](#building)
+- [Running the Program](#running-the-program)
+  - [Run Normally](#running-the-program-normally)
+  - [Disassembler](#run-the-disassembler)
+  - [Stepthrough Debugger](#run-the-stepthrough-debugger)
+- [Testing](#testing)
+  - [Cleaning](#cleaning)
+  - [Overriding Presets](#overriding-presets)
+- [Formatting](#formatting)
+- [Linting](#linting)
+- [Git Workflows](#git-workflows)
+  - [New Work](#new-work)
+  - [Merging New Work](#merging-new-work)
+  - [Reviewing and Adding Edits](#reviewing-and-adding-edits)
+  - [Merging Dev into Main](#merging-dev-into-main)
+- [Space Invaders](#space-invaders)
+
+
 
 ## Building
 
@@ -51,29 +70,56 @@ In my case, I would use the following command:
 
 `cmake --build build/mac-debug`
 
-I would then run that created executable like running any executable
+## Running the program
+
+Run the executable from the step above like running any executable
 by typing in the path. (Note that you will have to supply the file path to the ROM as an argument.)
+
+There are some optional flags that can be run for debugging or code visualization.
+
+### Run the program normally
+
+To run the program normally, enter the following command (with `mac` replaced by `win` if appropriate.)
+Note: Right now this doesn't really do anything exciting, but eventually this will hopefully run the game!
 
 ```
 ./build/mac-debug/emulator roms/invaders/invaders.rom
 ```
+### Run the disassembler
 
-To run the disassembler:
+The disassembler will translate the opcodes into their mnemonics and do very basic parsing of their arguments. This is useful for seeing what a particular section of code is supposed to be doing, or to compare the translation output with published maps of a particular ROM.
 
 ```
 ./build/mac-debug/emulator roms/invaders/invaders.rom -d <start_opbyte> <stop_opbyte>
 ```
 `start_opbyte` and `stop_opbyte`: optional values which can be entered in decimal (normally as integers) or in hexadecimal (by prefacing them with `0x`), indicating starting opbyte and stopping opbyte, inclusive. `0` is the first opbyte.
 
+If you want to start at `0` and run until at or near a certain opbyte, enter only one argument to the flag.
 
+```
+./build/mac-debug/emulator roms/invaders/invaders.rom -d <stop_opbyte>
+```
 
 NOTE:
 * If your `start_opbyte` value is in the middle of an instruction, the disassembler will not account for this (it will start translating at the start opbyte, which could result in a frameshift). Use the map [here](https://web.archive.org/web/20240119084038/https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html) to find exact starting points, if needed.
 * If your `stop_opbyte` is in the middle of an instruction, it will finish that instruction and then stop.
 * Using the `-d` flag while leaving off the `start_opbyte` and `stop_opbyte` values will print the first 100 opbytes of the ROM, by default.
+* If the `stop_opbyte` is past the end of the ROM ($1FFF for Space Invaders), the disassembler will run to the end of the ROM and then stop.
+
+### Run the Stepthrough Debugger
+
+Running the program with `-s` as a flag will enter Stepthrough mode.
+
+```
+./build/mac-debug/emulator roms/invaders/invaders.rom -s <start_opbyte>
+```
+
+The emulator will run until it reaches the `start_opbyte`. Then it will enter Stepthrough mode, in which the user can press `Enter` to step through the instruction execution. The CPU state will be printed after each instruction is executed. Press `q` to quit. `start_opbyte` defaults to `0` if none is provided.
+
+NOTE: Currently the implementation will not be able to tell that the instruction you asked for was in the middle of a different instruction, so if that is the case, it will never "reach" that instruction. This will be updated at a later time. 
 
 
-### Testing
+## Testing
 
 After building the project, run the following command to automatically run all tests:
 
@@ -83,6 +129,22 @@ ctest --test-dir build/mac-debug -V
 
 The `-V` flag (verbose) will output all tests ran by `RUN_TEST()`
 not just how many files were ran.
+
+#### The `cpudiag.asm` Test
+
+We added a new preset for a build directory for the `cpudiag.asm` test.
+In order to run that test via `ctest`, you need to build that specified preset.
+
+```
+cmake --preset cpudiag-mac
+cmake --build build/cpudiag-mac
+ctest --test-dir build/cpudiag-mac -V
+```
+
+Just know that if you try to run the executable,
+it's not going to work properly since `emulate()`'s
+normal flow has been disrupted.
+This preset exist just to run the `cpudiag` test.
 
 ### Cleaning
 
@@ -245,3 +307,9 @@ Then we're ready for our final deliverable, we can use major version 1.
 ```
 v1.0.0 <- final-deliverable
 ```
+
+## Space Invaders
+
+This emulator will (first?) target the original Space Invaders arcade hardware.
+
+👉 See [full documentation here](./docs/SPACE_INVADERS.md).
