@@ -81,7 +81,14 @@ target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
 # will automatically get the include directory
-target_include_directories(emulator_lib PUBLIC include)
+target_include_directories(emulator_lib PUBLIC 
+    include
+    ${SDL2_INCLUDE_DIRS}
+)
+
+# Link to the actual SDL2 library
+# SDL2::SDL2 is the shared library, SDL2::SDL2-static is the static SDL library
+target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 
 # Main build executable
 add_executable(emulator src/main.c)
@@ -94,11 +101,9 @@ if(TARGET SDL2::SDL2main)
     # It has an implicit dependency on SDL2 functions, so it must be added
     # before SDL2::SDL2
     target_link_libraries(emulator PRIVATE SDL2::SDL2main emulator_lib)
+else()
+    target_link_libraries(emulator PRIVATE emulator_lib)
 endif()
-
-# Link to the actual SDL2 library
-# SDL2::SDL2 is the shared library, SDL2::SDL2-static is the static SDL library
-target_link_libraries(emulator PRIVATE SDL2::SDL2 emulator_lib)
 
 add_correct_compile_flags(emulator)
 
