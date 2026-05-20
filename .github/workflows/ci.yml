@@ -31,9 +31,7 @@ jobs:
 
       - name: Configure CMake
         # Uses our custom preset for our target linux-debug, tell it where to find SDL
-        run: |
-          cmake -S . -B build
-          cmake --preset linux-debug --verbose
+        run: cmake --preset linux-debug -DCMAKE_PREFIX_PATH="${{ steps.sdl.outputs.prefix }}"
 
       - name: Build
         # Our `cmake` file will lint using clang-tidy
