@@ -1,36 +1,14 @@
 #include "disas.h"
+#include "clock.h"
 #include "cpu.h"
 #include "hardware.h"
 #include "mem.h"
 #include "platform.h"
 
-#include <time.h>
-#ifdef _WIN32
-#include <windows.h>
-#endif
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define CPU_FREQUENCY         2000000L // 2 MHz speed of original 8080 processor
-#define INTERRUPTS_PER_SECOND 120L     // 60 Hz screen rate and 2 interrupts per
-#define NS_PER_SEC            1000000000L
-#define CYCLES_PER_INTERRUPT  (CPU_FREQUENCY / INTERRUPTS_PER_SECOND)
-
-double get_time()
-{
-#ifdef _WIN32
-    LARGE_INTEGER freq, counter;
-    QueryPerformanceFrequency(&freq);
-    QueryPerformanceCounter(&counter);
-    return (double)counter.QuadPart / freq.QuadPart;
-#else
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (double)ts.tv_sec + ((double)ts.tv_nsec / (double)NS_PER_SEC);
-#endif
-}
 
 // This function exits the program if the ROM filepath is not supplied
 void error_check_argc(int argc)
@@ -78,24 +56,8 @@ void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
         }
 
         // Timing throttle
-        double expected_time = (double)total_cycles / CPU_FREQUENCY;
-        double actual_time = get_time() - start_time;
-
-        if (expected_time > actual_time)
-        {
-            double sleep_time = expected_time - actual_time;
-            struct timespec ts;
-
-            ts.tv_sec = (time_t)sleep_time;
-            ts.tv_nsec = (long)((sleep_time - (double)ts.tv_sec) * NS_PER_SEC);
-
-#ifdef _WIN32
-            Sleep(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-#else
-            nanosleep(&ts, NULL);
-#endif
-        }
-
+		sleep_8080((double)total_cycles, start_time);
+        
         // Mode 1: stop at target PC
         // Mode 2: step ONE instruction
         if ((mode == 1 && cabinet->cpu.pc == target_pc) || mode == 2)
