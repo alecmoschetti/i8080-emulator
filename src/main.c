@@ -1,5 +1,4 @@
 #include "disas.h"
-#include "clock.h"
 #include "cpu.h"
 #include "hardware.h"
 #include "mem.h"
@@ -24,55 +23,11 @@ void error_check_argc(int argc)
     }
 }
 
-void run_emulation_until(struct Cabinet *cabinet, uint16_t target_pc, int mode)
-{
-    uint64_t interrupt_cycles = 0;
-    uint8_t identify_interrupt = 1;
-    uint64_t total_cycles = 0;
-    double start_time = get_time();
-
-    while (!cabinet->cpu.halted)
-    {
-        uint8_t cycles = emulate(&cabinet->cpu);
-
-        total_cycles += cycles;
-        interrupt_cycles += cycles;
-
-        // Interrupt handling
-        if (interrupt_cycles >= CYCLES_PER_INTERRUPT)
-        {
-            interrupt_cycles -= CYCLES_PER_INTERRUPT;
-
-            if (identify_interrupt == 1)
-            {
-                send_interrupt(&cabinet->cpu, RST_1);
-                identify_interrupt = 2;
-            }
-            else
-            {
-                send_interrupt(&cabinet->cpu, RST_2);
-                identify_interrupt = 1;
-            }
-        }
-
-        // Timing throttle
-		sleep_8080((double)total_cycles, start_time);
-        
-        // Mode 1: stop at target PC
-        // Mode 2: step ONE instruction
-        if ((mode == 1 && cabinet->cpu.pc == target_pc) || mode == 2)
-        {
-            break;
-        }
-    }
-}
-
 int main(int argc, char *argv[])
 {
     error_check_argc(argc);
 
     printf("8080 emulator main driver!\n");
-    // Initialize machine state
     printf("Initializing machine state...\n");
     struct Cabinet cabinet = {0};
     // Initialize the padding bit that is set
@@ -140,65 +95,21 @@ int main(int argc, char *argv[])
         exit(1);
     }
 
-    // Run the disassembler if user requested
-
-    if (argc > 2 && strcmp(argv[2], "-d") == 0)
+    if (argc > 2)
     {
-        disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc, argv);
-
-        mem_free(&cabinet.cpu);
-        return 0;
-    }
-
-    // Run stepthrough debugger if '-s' flag entered.
-    if (argc > 2 && strcmp(argv[2], "-s") == 0)
-    {
-        uint16_t target_pc;
-
-        // Default to 0 if no address provided
-        if (argc < 4)
+        // Run the disassembler if user requested
+        if (strcmp(argv[2], "-d") == 0)
         {
-            target_pc = 0;
-            printf("No start address provided. Defaulting to 0x0000\n");
+            disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc,
+                        argv);
         }
-        else
+        // Run stepthrough debugger if '-s' flag entered.
+        else if (strcmp(argv[2], "-s") == 0)
         {
-            target_pc = (uint16_t)strtol(argv[3], NULL, 0);
-            printf("Starting step mode near 0x%04x\n", target_pc);
+            step_emulate(&cabinet.cpu, argc, argv);
         }
 
-        // Run normally until we reach the target_pc
-        run_emulation_until(&cabinet, target_pc, 1);
-
-        // Enter Step Mode!!
-        printf("\n--- Entering step mode ---\n");
-
-        // Stepping Loop
-
-        while (!cabinet.cpu.halted)
-        {
-            print_CPUState(&cabinet.cpu);
-
-            printf("Press ENTER to step (q to quit)...\n");
-
-            int input = getchar();
-            if (input == 'q')
-            {
-                printf("Exiting step mode\n");
-                break;
-            }
-
-            if (input != '\n')
-            {
-                getchar();
-            }
-
-            // one instruction with full emulator logic
-            run_emulation_until(&cabinet, 0, 2);
-        }
-
-        mem_free(&cabinet.cpu);
-        return 0;
+        goto _cleanup;
     }
 
     // Emulate space invaders instructions from ROM memory
@@ -209,6 +120,7 @@ int main(int argc, char *argv[])
     // Please re-enable when appropriate
     // run_emulation_until(&cabinet, 0, 0);
 
+_cleanup:
     // Free any dynamically allocated memory
     mem_free(&cabinet.cpu);
     cleanup_sdl(&game);
