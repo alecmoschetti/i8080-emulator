@@ -15,23 +15,14 @@ jobs:
         with:
           submodules: true
 
-      # Source: https://github.com/marketplace/actions/setup-sdl
-      - name: Configure SDL
-        uses: libsdl-org/setup-sdl@main
-        id: sdl
-        with:
-          install-linux-dependencies: true
-          version: 2-latest
-          version-sdl-image: 2-latest
-
         # Need to ensure the needed tools are actually installed on this runner instance.
         # Otherwise the build will fail!
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy
+        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy && sudo apt-get install libsdl2-dev
 
       - name: Configure CMake
-        # Uses our custom preset for our target linux-debug, tell it where to find SDL
-        run: cmake --preset linux-debug -DCMAKE_PREFIX_PATH="${{ steps.sdl.outputs.prefix }}"
+        # Uses our custom preset for our target linux-debug
+        run: cmake --preset linux-debug
 
       - name: Build
         # Our `cmake` file will lint using clang-tidy
