@@ -18,7 +18,7 @@ jobs:
         # Need to ensure the needed tools are actually installed on this runner instance.
         # Otherwise the build will fail!
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy && sudo apt-get install libsdl2-dev
+        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy
 
       - name: Configure CMake
         # Uses our custom preset for our target linux-debug
