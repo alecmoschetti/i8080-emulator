@@ -1,9 +1,8 @@
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
+#include "disas.h"
+
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
-
-#include "disas.h"
 
 unsigned disassemble_opcode(uint8_t *opcode_addr, unsigned pc)
 {
@@ -315,3 +314,54 @@ unsigned disassemble_opcode(uint8_t *opcode_addr, unsigned pc)
     return opbytes;
 }
 // NOLINTEND(readability-function-size, readability-magic-numbers)
+
+void disassemble(uint8_t *mem, unsigned long fsize, int argc, char *argv[])
+{
+    printf("Running disassembler...\n\n");
+    unsigned pc = 0;
+
+    unsigned long start = 0;
+    unsigned long stop;
+
+    // Case: -d <stop>
+    if (argc == 4)
+    {
+        start = 0;
+        stop = strtoul(argv[3], NULL, 0);
+    }
+
+    // Case: -d <start> <stop>
+    else if (argc >= 5)
+    {
+        start = strtoul(argv[3], NULL, 0);
+        stop = strtoul(argv[4], NULL, 0);
+    }
+    else // Case: -d only (print first 100 op-bytes)
+    {
+        stop = DISASSY_LIMIT;
+    }
+
+    // Make sure start and stop are within bounds
+    if (start > fsize)
+    {
+        start = fsize;
+    }
+
+    if (stop > fsize)
+    {
+        stop = fsize;
+    }
+
+    // Check for valid range
+    if (stop < start)
+    {
+        return;
+    }
+
+    pc = start;
+
+    while (pc < stop)
+    {
+        pc += disassemble_opcode(mem, pc);
+    }
+}
