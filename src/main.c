@@ -23,36 +23,65 @@ void error_check_argc(int argc)
     }
 }
 
+static void cabinet_init(struct Cabinet *cab)
+{
+    printf("Initializing machine state...\n");
+    // Initialize the padding bit that is set
+    cab->cpu.flags.pad_1 = 1;
+    // Initialize shift register and offset
+    cab->hardware.shift.value = 0;
+    cab->hardware.shift.offset = 0;
+    // Connect hardware to cpu
+    cab->cpu.hardware = &cab->hardware;
+    build_io_tables(&cab->cpu);
+}
+
 int main(int argc, char *argv[])
 {
     error_check_argc(argc);
 
     printf("8080 emulator main driver!\n");
-    printf("Initializing machine state...\n");
+
     struct Cabinet cabinet = {0};
-    // Initialize the padding bit that is set
-    cabinet.cpu.flags.pad_1 = 1;
+    cabinet_init(&cabinet);
 
     if (!mem_init(&cabinet.cpu))
     {
-        exit(EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
-    printf("Initializing hardware...\n");
-    // Initialize shift register and offset
-    cabinet.hardware.shift.value = 0;
-    cabinet.hardware.shift.offset = 0;
+    long file_size = mem_load(&cabinet.cpu, argv[1]);
+    if (file_size == -ERR_ROM_LOAD)
+    {
+        fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
+        free(cabinet.cpu.memory);
+        return EXIT_FAILURE;
+    }
 
-    // Connect hardware to cpu
-    cabinet.cpu.hardware = &cabinet.hardware;
-    build_io_tables(&cabinet.cpu);
+    if (argc > 2)
+    {
+        // Run the disassembler if user requested
+        if (strcmp(argv[2], "-d") == 0)
+        {
+            disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc,
+                        argv);
+        }
+        // Run stepthrough debugger if '-s' flag entered.
+        else if (strcmp(argv[2], "-s") == 0)
+        {
+            step_emulate(&cabinet.cpu, argc, argv);
+        }
+
+        mem_free(&cabinet.cpu);
+        return EXIT_SUCCESS;
+    }
 
     // Create a new game instance
     struct Game game = {0};
     if (!initialize_game(&game))
     {
         fprintf(stderr, "Game initialization failed.\n");
-        exit(EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     // Game loop
@@ -81,48 +110,15 @@ int main(int argc, char *argv[])
         SDL_RenderPresent(game.renderer);
     }
 
-    printf(
-        "Machine state and hardware successfully initialized. Ready to fetch "
-        "instructions!\n\n");
-    printf("Initial machine state:\n\n");
-    print_CPUState(&cabinet.cpu);
-
-    long file_size = mem_load(&cabinet.cpu, argv[1]);
-    if (file_size == -ERR_ROM_LOAD)
-    {
-        fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
-        free(cabinet.cpu.memory);
-        exit(1);
-    }
-
-    if (argc > 2)
-    {
-        // Run the disassembler if user requested
-        if (strcmp(argv[2], "-d") == 0)
-        {
-            disassemble(cabinet.cpu.memory, (unsigned long)file_size, argc,
-                        argv);
-        }
-        // Run stepthrough debugger if '-s' flag entered.
-        else if (strcmp(argv[2], "-s") == 0)
-        {
-            step_emulate(&cabinet.cpu, argc, argv);
-        }
-
-        goto _cleanup;
-    }
-
     // Emulate space invaders instructions from ROM memory
-    printf("\nEntering emulation...\n\n");
+    // printf("\nEntering emulation...\n\n");
 
     // TODO: Disabling emulator until keyboard inputs are implemented to prevent
     // the error prints
     // Please re-enable when appropriate
     // run_emulation_until(&cabinet, 0, 0);
 
-_cleanup:
-    // Free any dynamically allocated memory
     mem_free(&cabinet.cpu);
     cleanup_sdl(&game);
-    exit(EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
