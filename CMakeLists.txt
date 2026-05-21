@@ -76,6 +76,8 @@ add_library(emulator_lib STATIC
     src/hardware.c
     src/platform.c
 )
+target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
+
 target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
 
 # Set the include directory as a public interface for dependencies
