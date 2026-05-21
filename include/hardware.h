@@ -14,7 +14,7 @@ enum RSTVector
 };
 
 void send_interrupt(struct CPUState *cpu, enum RSTVector rst);
-void wire_hardware(struct CPUState *cpu, struct Hardware *hw);
+void wire_cabinet(struct Cabinet *cab);
 void build_io_tables(struct Hardware *hw);
 uint8_t input_test(struct Hardware *hardware);
 void output_test(struct Hardware *hardware, uint8_t val);

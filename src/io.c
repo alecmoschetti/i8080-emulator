@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 // The content of register A is placed on the eight bit
-// bi-directional data bys for transmission to the specified port.
+// bi-directional data bus for transmission to the specified port.
 void op_out(struct CPUState *state)
 {
     uint8_t port = mem_read(state, state->pc++);
