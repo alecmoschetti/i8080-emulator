@@ -14,6 +14,15 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+# Integrate SDL2
+# Based on wiki.libsdl.org/SDL2/README-cmake
+# Look for SDL2 package, look for SDL2 component, fail if none can be found
+find_package(SDL2 REQUIRED CONFIG REQUIRED COMPONENTS SDL2)
+
+# Look for SDL2 package, look for SDL2main component, do not fail when SDL2main
+# is not available
+find_package(SDL2 REQUIRED CONFIG COMPONENTS SDL2main)
+
 # Integrate clang-tidy
 find_program(CLANG_TIDY clang-tidy)
 
@@ -65,18 +74,40 @@ add_library(emulator_lib STATIC
     src/stack.c
     src/io.c
     src/hardware.c
+    src/platform.c
 )
-target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
+target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
+
+target_compile_definitions(emulator_lib PUBLIC
+    UNIT_TEST
+    _POSIX_C_SOURCE=199309L
+)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
 # will automatically get the include directory
-target_include_directories(emulator_lib PUBLIC include)
+target_include_directories(emulator_lib PUBLIC
+    include
+    ${SDL2_INCLUDE_DIRS}
+)
 
 # Main build executable
 add_executable(emulator src/main.c)
 target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
-target_link_libraries(emulator emulator_lib)
+#target_link_libraries(emulator emulator_lib)
+
+# SDL2::SDL2main may or may not be available
+# It is required by Windows GUI applications, for example
+if(TARGET SDL2::SDL2main)
+    # It has an implicit dependency on SDL2 functions, so it must be added
+    # before SDL2::SDL2
+    target_link_libraries(emulator PRIVATE SDL2::SDL2main emulator_lib)
+endif()
+
+# Link to the actual SDL2 library
+# SDL2::SDL2 is the shared library, SDL2::SDL2-static is the static SDL library
+target_link_libraries(emulator PRIVATE SDL2::SDL2 emulator_lib)
+
 add_correct_compile_flags(emulator)
 
 # Enable ctest
