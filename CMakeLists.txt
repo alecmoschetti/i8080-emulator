@@ -78,12 +78,18 @@ add_library(emulator_lib STATIC
 )
 target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 
-target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
+target_compile_definitions(emulator_lib PUBLIC
+    UNIT_TEST
+    _POSIX_C_SOURCE=199309L
+)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
 # will automatically get the include directory
-target_include_directories(emulator_lib PUBLIC include)
+target_include_directories(emulator_lib PUBLIC
+    include
+    ${SDL2_INCLUDE_DIRS}
+)
 
 # Main build executable
 add_executable(emulator src/main.c)
