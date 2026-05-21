@@ -71,7 +71,8 @@
       "generator": "Ninja",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-cl",
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "C:/Users/erinc/OneDrive/Documents/OSU POST-BACC CS/01-CS467/i8080-emulator/vcpkg/scripts/buildsystems/vcpkg.cmake"
       }
     },
     {

@@ -57,6 +57,9 @@ dkms.conf
 
 # ADDITIONAL FILES TO IGNORE, PLEASE ADD HERE AS NEEDED #####################
 
+# VCPKG for SDL2 installation
+vcpkg/
+
 # Emulator executables
 build
 emulator
@@ -81,3 +84,4 @@ compile_commands.json
 
 # ctags
 tags
+

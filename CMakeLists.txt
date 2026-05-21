@@ -77,7 +77,12 @@ add_library(emulator_lib STATIC
     src/platform.c
     src/clock.c
 )
-target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
+target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
+
+target_compile_definitions(emulator_lib PUBLIC
+    UNIT_TEST
+    _POSIX_C_SOURCE=199309L
+)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
@@ -93,7 +98,7 @@ target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 
 # Main build executable
 add_executable(emulator src/main.c)
-target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
+#target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
 #target_link_libraries(emulator emulator_lib)
 
 # SDL2::SDL2main may or may not be available
@@ -120,7 +125,6 @@ add_library(Unity STATIC
 set_target_properties(Unity PROPERTIES
     C_CLANG_TIDY ""
 )
-
 
 target_include_directories(Unity PUBLIC
     third_party/Unity/src
