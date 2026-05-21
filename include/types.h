@@ -22,7 +22,7 @@ typedef void (*output_router)(struct Hardware *, uint8_t value);
 // An IO API 'class' that has functions to read/write from/to any device.
 // A device (our hardware struct) is kept generic here so specific game
 // hardware can be swapped in and out.
-struct IOInterface
+struct IOBus
 {
     uint8_t (*read)(void *device, uint8_t port);
     void (*write)(void *device, uint8_t port, uint8_t value);
@@ -94,7 +94,8 @@ struct CPUState
     // $4000 -      : RAM mirror
     uint8_t *memory;
 
-    struct IOInterface io;
+    // ----- The bus system that connects our cpu <--> hardware -----
+    struct IOBus io;
 
     // ----- Flags -----
     // Note: Accumulator register A and flags together are called PSW (Program
@@ -110,9 +111,10 @@ struct CPUState
 
 struct ShiftRegister
 {
-    uint16_t value; // holds shift register (16-bit value - 8 bits written or
-                    // read at a time)
-    uint8_t offset; // shift offset (range 0-7)
+    // holds shift register (16-bit value - 8 bits written or read at a time
+    uint16_t value;
+    // shift offset (range 0-7)
+    uint8_t offset;
 };
 
 struct Hardware
