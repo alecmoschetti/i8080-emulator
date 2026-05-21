@@ -19,7 +19,7 @@ typedef uint8_t (*input_router)(struct Hardware *);
 // Does not return anything
 typedef void (*output_router)(struct Hardware *, uint8_t value);
 
-// An API 'class' that has functions to read/write from/to any kind of device.
+// An IO API 'class' that has functions to read/write from/to any device.
 // A device (our hardware struct) is kept generic here so specific game
 // hardware can be swapped in and out.
 struct IOInterface
