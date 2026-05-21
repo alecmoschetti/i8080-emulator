@@ -75,6 +75,7 @@ add_library(emulator_lib STATIC
     src/io.c
     src/hardware.c
     src/platform.c
+    src/clock.c
 )
 target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 
@@ -86,14 +87,18 @@ target_compile_definitions(emulator_lib PUBLIC
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
 # will automatically get the include directory
-target_include_directories(emulator_lib PUBLIC
+target_include_directories(emulator_lib PUBLIC 
     include
     ${SDL2_INCLUDE_DIRS}
 )
 
+# Link to the actual SDL2 library
+# SDL2::SDL2 is the shared library, SDL2::SDL2-static is the static SDL library
+target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
+
 # Main build executable
 add_executable(emulator src/main.c)
-target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
+#target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
 #target_link_libraries(emulator emulator_lib)
 
 # SDL2::SDL2main may or may not be available
@@ -102,11 +107,9 @@ if(TARGET SDL2::SDL2main)
     # It has an implicit dependency on SDL2 functions, so it must be added
     # before SDL2::SDL2
     target_link_libraries(emulator PRIVATE SDL2::SDL2main emulator_lib)
+else()
+    target_link_libraries(emulator PRIVATE emulator_lib)
 endif()
-
-# Link to the actual SDL2 library
-# SDL2::SDL2 is the shared library, SDL2::SDL2-static is the static SDL library
-target_link_libraries(emulator PRIVATE SDL2::SDL2 emulator_lib)
 
 add_correct_compile_flags(emulator)
 
@@ -122,7 +125,6 @@ add_library(Unity STATIC
 set_target_properties(Unity PROPERTIES
     C_CLANG_TIDY ""
 )
-
 
 target_include_directories(Unity PUBLIC
     third_party/Unity/src
