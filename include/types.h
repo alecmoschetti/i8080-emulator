@@ -19,10 +19,14 @@ typedef uint8_t (*input_router)(struct Hardware *);
 // Does not return anything
 typedef void (*output_router)(struct Hardware *, uint8_t value);
 
-struct IOInterface {
-	uint8_t (*read)(void *device, uint8_t port);
-	void (*write)(void *device, uint8_t port, uint8_t value);
-	void *device;
+// An API 'class' that has functions to read/write from/to any kind of device.
+// A device (our hardware struct) is kept generic here so specific game
+// hardware can be swapped in and out.
+struct IOInterface
+{
+    uint8_t (*read)(void *device, uint8_t port);
+    void (*write)(void *device, uint8_t port, uint8_t value);
+    void *device;
 };
 
 // Order of bits match the original format of the flags byte
@@ -90,7 +94,7 @@ struct CPUState
     // $4000 -      : RAM mirror
     uint8_t *memory;
 
-	struct IOInterface io;
+    struct IOInterface io;
 
     // ----- Flags -----
     // Note: Accumulator register A and flags together are called PSW (Program
@@ -114,12 +118,12 @@ struct ShiftRegister
 struct Hardware
 {
     struct ShiftRegister shift;
-	// These are dispatch tables for I/O ports to their specific implementation
+    // These are dispatch tables for I/O ports to their specific implementation
     // functions for the hardware (similar to our opcode router table)
     // Indexed by port number
-	input_router input_table[IO_PORT_COUNT];
-	output_router output_table[IO_PORT_COUNT];
-	uint8_t test_val;
+    input_router input_table[IO_PORT_COUNT];
+    output_router output_table[IO_PORT_COUNT];
+    uint8_t test_val;
 };
 
 struct Cabinet

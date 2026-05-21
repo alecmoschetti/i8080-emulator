@@ -27,39 +27,41 @@ void send_interrupt(struct CPUState *cpu, enum RSTVector rst)
     }
 }
 
-// IO callbacks that match the IOInterface function pointers
+// IOInterface methods ///////////////////////////////////////////////////////
 uint8_t io_read(void *device, uint8_t port)
 {
-	struct Hardware *hw = device;
-	if (hw->input_table[port])
-	{
-		return hw->input_table[port](hw);
-	}
-	// Unhandled port function
-	return 0;
+    struct Hardware *hw = device;
+    if (hw->input_table[port])
+    {
+        return hw->input_table[port](hw);
+    }
+    // Unhandled port function. Don't panic, just return nothing
+    return 0;
 }
 
 void io_write(void *device, uint8_t port, uint8_t value)
 {
-	struct Hardware *hw = device;
-	if (hw->output_table[port])
-	{
-		hw->output_table[port](hw, value);
-	}
-	// unhandled port function
+    struct Hardware *hw = device;
+    if (hw->output_table[port])
+    {
+        hw->output_table[port](hw, value);
+    }
+    // unhandled port function does nothing.
 }
 
-void wire_hardware(struct CPUState *cpu, struct Hardware *hw)
+// IOInterface methods ///////////////////////////////////////////////////////
+
+void wire_cabinet(struct Cabinet *cab)
 {
-	// Initialize shift register and offset
-    hw->shift.value = 0;
-    hw->shift.offset = 0;
+    // Initialize shift register and offset
+    cab->hardware.shift.value = 0;
+    cab->hardware.shift.offset = 0;
 
-	build_io_tables(hw);
+    build_io_tables(&cab->hardware);
 
-	cpu->io.read = io_read;
-	cpu->io.write = io_write;
-	cpu->io.device = hw;
+    cab->cpu.io.read = io_read;
+    cab->cpu.io.write = io_write;
+    cab->cpu.io.device = &cab->hardware;
 }
 
 // Install I/O functions into the I/O router tables

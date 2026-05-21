@@ -28,7 +28,7 @@ static void cabinet_init(struct Cabinet *cab)
     printf("Initializing machine state...\n");
     // Initialize the padding bit that is set
     cab->cpu.flags.pad_1 = 1;
-	wire_hardware(&cab->cpu, &cab->hardware);
+    wire_cabinet(cab);
 }
 
 int main(int argc, char *argv[])
