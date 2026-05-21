@@ -6,29 +6,64 @@
 // but rather for the system bus to send the interrupt vector to the CPU.
 // This function should be called at the screen refresh cycle times.
 // This is based on Kevin's (emulator101 author) `GenerateInterrupt` function.
-void send_interrupt(struct CPUState *state, enum RSTVector rst)
+void send_interrupt(struct CPUState *cpu, enum RSTVector rst)
 {
-    if (state && state->enable_interrupt)
+    if (cpu && cpu->enable_interrupt)
     {
         // The interrupt handler should not be interrupted,
         // The handler at rst location will re-enable interrupts via EI
-        state->enable_interrupt = 0;
+        cpu->enable_interrupt = 0;
 
         // Push return address (current PC) onto the stack
-        uint16_t ret_addr = state->pc;
+        uint16_t ret_addr = cpu->pc;
 
-        state->sp -= 1;
-        mem_write(state, state->sp, (ret_addr >> BYTE_SHIFT) & BYTE_MASK);
-        state->sp -= 1;
-        mem_write(state, state->sp, ret_addr & BYTE_MASK);
+        cpu->sp -= 1;
+        mem_write(cpu, cpu->sp, (ret_addr >> BYTE_SHIFT) & BYTE_MASK);
+        cpu->sp -= 1;
+        mem_write(cpu, cpu->sp, ret_addr & BYTE_MASK);
 
         // Set PC to the correct interrupt handler pointed at by rst
-        state->pc = (uint16_t)rst;
+        cpu->pc = (uint16_t)rst;
     }
 }
 
+// IO callbacks that match the IOInterface function pointers
+uint8_t io_read(void *device, uint8_t port)
+{
+	struct Hardware *hw = device;
+	if (hw->input_table[port])
+	{
+		return hw->input_table[port](hw);
+	}
+	// Unhandled port function
+	return 0;
+}
+
+void io_write(void *device, uint8_t port, uint8_t value)
+{
+	struct Hardware *hw = device;
+	if (hw->output_table[port])
+	{
+		hw->output_table[port](hw, value);
+	}
+	// unhandled port function
+}
+
+void wire_hardware(struct CPUState *cpu, struct Hardware *hw)
+{
+	// Initialize shift register and offset
+    hw->shift.value = 0;
+    hw->shift.offset = 0;
+
+	build_io_tables(hw);
+
+	cpu->io.read = io_read;
+	cpu->io.write = io_write;
+	cpu->io.device = hw;
+}
+
 // Install I/O functions into the I/O router tables
-void build_io_tables(struct CPUState *cpu)
+void build_io_tables(struct Hardware *hw)
 {
     // Storing at the end of the table for now, for demonstration purposes
     // For Space Invaders, we will only use input ports 0, 1, 2, and 3 and
@@ -45,17 +80,16 @@ void build_io_tables(struct CPUState *cpu)
     // 05       sound bits
     // 06       watch-dog
     // ------------------------------------------
-    cpu->input_table[3] = shift_read;
-    cpu->output_table[2] = shift_set_offset;
-    cpu->output_table[4] = shift_write;
-    cpu->input_table[255] = input_test;
-    cpu->output_table[255] = output_test;
+    hw->input_table[3] = shift_read;
+    hw->output_table[2] = shift_set_offset;
+    hw->output_table[4] = shift_write;
+    hw->input_table[255] = input_test;
+    hw->output_table[255] = output_test;
 }
 
 // ----------------------------------------
 // Hardware I/O peripheral functions
 // ----------------------------------------
-//
 // For example, add appropriate functions to implement the shift register
 //
 uint8_t input_test(struct Hardware *hardware)
@@ -67,7 +101,6 @@ void output_test(struct Hardware *hardware, uint8_t val)
 {
     hardware->test_val = val;
 }
-
 // OUT 4: An 8-bit value is moved into the 16-bit shift register. The current
 // highest byte of the shift register are moved to the low byte,
 //  while the new 8-bit value is written into the high byte.

@@ -26,9 +26,7 @@ void setUp()
     // allocates memory for cpu and zero's the state.
     memset(cpu.memory, 0, TOTAL_MEM);
     // Connects CPU to a hardware
-    cpu.hardware = &hardware;
-    // Initialize the input output tables
-    build_io_tables(&cpu);
+	wire_hardware(&cpu, &hardware);
 }
 
 void tearDown()
@@ -51,7 +49,7 @@ void test_out()
     emulate(&cpu);
 
     // Should put the value from register A into the port
-    TEST_ASSERT_EQUAL_HEX(cpu.hardware->test_val, 0x55);
+    TEST_ASSERT_EQUAL_HEX(hardware.test_val, 0x55);
 }
 
 void test_in()
