@@ -84,27 +84,15 @@ int main(int argc, char *argv[])
     // Can hit ESC or click the X to exit
     // TODO: This has to be connected to our emulator
     bool running = true;
-    SDL_Event event;
     while (running)
     {
-        // Check if there was any input
-        while (SDL_PollEvent(&event))
-        {
-            if (event.type == SDL_QUIT)
-            {
-                running = false;
-            }
-        }
-
-        // Update game state
-
+        handle_player_input(&cabinet.hardware, &running);
         // Render to window
         SDL_RenderClear(game.renderer);
 
         // Swap buffers
         SDL_RenderPresent(game.renderer);
     }
-
     // Emulate space invaders instructions from ROM memory
     // printf("\nEntering emulation...\n\n");
 

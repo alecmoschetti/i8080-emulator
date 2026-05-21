@@ -1,6 +1,8 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
+#include "types.h"
+
 #include <stdbool.h>
 
 // SDL2 include may be different on different systems
@@ -22,4 +24,5 @@ struct Game
 void cleanup_sdl(struct Game *game);
 bool initialize_sdl(struct Game *game);
 bool initialize_game(struct Game *game);
+void handle_player_input(struct Hardware *hw, bool *running);
 #endif
