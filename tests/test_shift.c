@@ -19,6 +19,7 @@ void tearDown()
 // Tests
 // ----------------------------------------
 
+// NOLINTBEGIN(readability-magic-numbers)
 // Put a value in, take it back out with no offset - should be the same.
 void test_shift_basic(void)
 {
@@ -134,6 +135,7 @@ void test_shift_via_io(void)
 
     TEST_ASSERT_EQUAL_HEX8(0xAA, result);
 }
+// NOLINTEND(readability-magic-numbers)
 
 // ----------------------------------------
 // Main

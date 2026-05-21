@@ -2,11 +2,13 @@
 #include "cpu.h"
 #include "hardware.h"
 #include "mem.h"
+#include "platform.h"
 
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -119,6 +121,7 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
+    printf("Initializing hardware...\n");
     // Initialize shift register and offset
     cabinet.hardware.shift.value = 0;
     cabinet.hardware.shift.offset = 0;
@@ -127,8 +130,43 @@ int main(int argc, char *argv[])
     cabinet.cpu.hardware = &cabinet.hardware;
     build_io_tables(&cabinet.cpu);
 
-    printf("Machine state successfully initialized. Ready to fetch "
-           "instructions!\n\n");
+    // Create a new game instance
+    struct Game game = {0};
+    if (!initialize_game(&game))
+    {
+        fprintf(stderr, "Game initialization failed.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Game loop
+    // Only displays a window for now
+    // Can hit ESC or click the X to exit
+    // TODO: This has to be connected to our emulator
+    bool running = true;
+    SDL_Event event;
+    while (running)
+    {
+        // Check if there was any input
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_QUIT)
+            {
+                running = false;
+            }
+        }
+
+        // Update game state
+
+        // Render to window
+        SDL_RenderClear(game.renderer);
+
+        // Swap buffers
+        SDL_RenderPresent(game.renderer);
+    }
+
+    printf(
+        "Machine state and hardware successfully initialized. Ready to fetch "
+        "instructions!\n\n");
     printf("Initial machine state:\n\n");
     print_CPUState(&cabinet.cpu);
 
@@ -204,9 +242,13 @@ int main(int argc, char *argv[])
     // Emulate space invaders instructions from ROM memory
     printf("\nEntering emulation...\n\n");
 
-    run_emulation_until(&cabinet, 0, 0);
+    // TODO: Disabling emulator until keyboard inputs are implemented to prevent
+    // the error prints
+    // Please re-enable when appropriate
+    // run_emulation_until(&cabinet, 0, 0);
 
     // Free any dynamically allocated memory
     mem_free(&cabinet.cpu);
+    cleanup_sdl(&game);
     exit(EXIT_SUCCESS);
 }
