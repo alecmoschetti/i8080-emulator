@@ -64,3 +64,24 @@ bool initialize_game(struct Game *game)
 
     return true;
 }
+
+void handle_player_input(struct Hardware *hw, bool *running)
+{
+    SDL_Event event;
+    // Check if there was any input
+    while (SDL_PollEvent(&event))
+    {
+        if (event.type == SDL_QUIT ||
+            event.key.keysym.scancode == SDL_SCANCODE_ESCAPE)
+        {
+            *running = false;
+            break;
+        }
+
+        switch (event.type)
+        {
+        default:
+            break;
+        }
+    }
+}
