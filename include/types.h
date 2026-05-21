@@ -119,7 +119,16 @@ struct ShiftRegister
 
 struct Hardware
 {
-    struct ShiftRegister shift;
+    // IN ports
+    uint8_t inp0;
+    uint8_t inp1;
+    uint8_t inp2;
+    // OUT ports
+    uint8_t sound1;   // stretch goal
+    uint8_t sound2;   // stretch goal
+    uint8_t watchdog; // Unused according to Kevin (emulator101.com)
+
+    struct ShiftRegister shift; // Both IN/OUT ports
     // These are dispatch tables for I/O ports to their specific implementation
     // functions for the hardware (similar to our opcode router table)
     // Indexed by port number
