@@ -77,7 +77,10 @@ add_library(emulator_lib STATIC
     src/platform.c
     src/clock.c
 )
-target_compile_definitions(emulator_lib PUBLIC UNIT_TEST)
+target_compile_definitions(emulator_lib PUBLIC
+    UNIT_TEST
+    _POSIX_C_SOURCE=199309L
+)
 
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
