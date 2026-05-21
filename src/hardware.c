@@ -49,7 +49,7 @@ void io_write(void *device, uint8_t port, uint8_t value)
     // unhandled port function does nothing.
 }
 
-// IOInterface methods ///////////////////////////////////////////////////////
+// IOInterface installation ///////////////////////////////////////////////////
 
 void wire_cabinet(struct Cabinet *cab)
 {
