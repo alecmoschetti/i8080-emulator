@@ -28,12 +28,7 @@ static void cabinet_init(struct Cabinet *cab)
     printf("Initializing machine state...\n");
     // Initialize the padding bit that is set
     cab->cpu.flags.pad_1 = 1;
-    // Initialize shift register and offset
-    cab->hardware.shift.value = 0;
-    cab->hardware.shift.offset = 0;
-    // Connect hardware to cpu
-    cab->cpu.hardware = &cab->hardware;
-    build_io_tables(&cab->cpu);
+	wire_hardware(&cab->cpu, &cab->hardware);
 }
 
 int main(int argc, char *argv[])

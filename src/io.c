@@ -12,10 +12,9 @@ void op_out(struct CPUState *state)
 
     // Calls output handler function stored in CPU output_router table at the
     // port #
-    output_router rtr = state->output_table[port];
-    if (rtr)
+    if (state->io.write)
     {
-        rtr(state->hardware, state->a);
+        state->io.write(state->io.device, port, state->a);
     }
     else
     {
@@ -33,10 +32,9 @@ void op_in(struct CPUState *state)
 
     // Calls input handler function stored in CPU input_router table at the port
     // number
-    input_router rtr = state->input_table[port];
-    if (rtr)
+    if (state->io.read)
     {
-        state->a = state->input_table[port](state->hardware);
+        state->a = state->io.read(state->io.device, port);
     }
     else
     {
