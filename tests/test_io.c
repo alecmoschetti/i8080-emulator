@@ -66,6 +66,82 @@ void test_in()
     TEST_ASSERT_EQUAL_HEX(cab.cpu.a, 0x55);
 }
 
+void test_read_port1_left()
+{
+    mem_write(&cab.cpu, RAM_START, IN);
+    // Testing with input port 1
+    mem_write(&cab.cpu, RAM_START + 1, 0x01);
+    cab.cpu.pc = RAM_START;
+    cab.hardware.inp1 |= P1_1P_LEFT;
+
+    emulate(&cab.cpu);
+
+    uint8_t expected = P1_1P_LEFT | P1_BIT3;
+
+    TEST_ASSERT_EQUAL_HEX(expected, cab.cpu.a);
+}
+
+void test_read_port1_right()
+{
+    mem_write(&cab.cpu, RAM_START, IN);
+    // Testing with input port 1
+    mem_write(&cab.cpu, RAM_START + 1, 0x01);
+    cab.cpu.pc = RAM_START;
+    cab.hardware.inp1 |= P1_1P_RIGHT;
+
+    emulate(&cab.cpu);
+
+    uint8_t expected = P1_1P_RIGHT | P1_BIT3;
+
+    TEST_ASSERT_EQUAL_HEX(expected, cab.cpu.a);
+}
+
+void test_read_port1_shoot()
+{
+    mem_write(&cab.cpu, RAM_START, IN);
+    // Testing with input port 1
+    mem_write(&cab.cpu, RAM_START + 1, 0x01);
+    cab.cpu.pc = RAM_START;
+    cab.hardware.inp1 |= P1_1P_SHOOT;
+
+    emulate(&cab.cpu);
+
+    uint8_t expected = P1_1P_SHOOT | P1_BIT3;
+
+    TEST_ASSERT_EQUAL_HEX(expected, cab.cpu.a);
+}
+
+void test_read_port1_coin()
+{
+    mem_write(&cab.cpu, RAM_START, IN);
+    // Testing with input port 1
+    mem_write(&cab.cpu, RAM_START + 1, 0x01);
+    cab.cpu.pc = RAM_START;
+    cab.hardware.inp1 |= P1_CREDIT;
+
+    emulate(&cab.cpu);
+
+    uint8_t expected = P1_CREDIT | P1_BIT3;
+
+    TEST_ASSERT_EQUAL_HEX(expected, cab.cpu.a);
+}
+
+void test_read_port1_start()
+{
+    mem_write(&cab.cpu, RAM_START, IN);
+    // Testing with input port 1
+    mem_write(&cab.cpu, RAM_START + 1, 0x01);
+    cab.cpu.pc = RAM_START;
+    cab.hardware.inp1 |= P1_1P_START;
+
+    emulate(&cab.cpu);
+
+    uint8_t expected = P1_1P_START | P1_BIT3;
+
+    TEST_ASSERT_EQUAL_HEX(expected, cab.cpu.a);
+}
+
+// CPU INSTRUCTION SET UNIT TESTS /////////////////////////////////////////////
 void test_ei(void)
 {
     mem_write(&cab.cpu, RAM_END, EI);
@@ -164,11 +240,17 @@ void test_di_no_side_effects(void)
 int main(void)
 {
     UNITY_BEGIN();
-    // OUT TESTS ///////////////////////////////////////////////////////////////
+
+    // OUT TESTS /////////////////////////////////////////////////////////
     RUN_TEST(test_out);
 
     // IN TESTS ///////////////////////////////////////////////////////////////
     RUN_TEST(test_in);
+    RUN_TEST(test_read_port1_left);
+    RUN_TEST(test_read_port1_right);
+    RUN_TEST(test_read_port1_shoot);
+    RUN_TEST(test_read_port1_coin);
+    RUN_TEST(test_read_port1_start);
 
     // EI TESTS ///////////////////////////////////////////////////////////////
     RUN_TEST(test_ei);
