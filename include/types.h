@@ -7,8 +7,7 @@
 
 #define IO_PORT_COUNT 256
 
-// Need to forward declare the Hardware type so the following typedefs know it
-// exists
+// Forward declare the Hardware type so the following typedefs know it exists
 struct Hardware;
 
 // Input receives a value from a hardware port and stores it in the CPU (in
@@ -18,7 +17,17 @@ typedef uint8_t (*input_router)(struct Hardware *);
 
 // Output sends value from the CPU (from accumulator A) to a hardware port
 // Does not return anything
-typedef void (*output_router)(struct Hardware *, uint8_t);
+typedef void (*output_router)(struct Hardware *, uint8_t value);
+
+// An IO API 'class' that has functions to read/write from/to any device.
+// A device (our hardware struct) is kept generic here so specific game
+// hardware can be swapped in and out.
+struct IOBus
+{
+    uint8_t (*read)(void *device, uint8_t port);
+    void (*write)(void *device, uint8_t port, uint8_t value);
+    void *device;
+};
 
 // Order of bits match the original format of the flags byte
 //   7   6   5   4    3   2   1   0
@@ -85,14 +94,8 @@ struct CPUState
     // $4000 -      : RAM mirror
     uint8_t *memory;
 
-    // CPU needs to be aware of the hardware it is connected to
-    struct Hardware *hardware;
-
-    // These are dispatch tables for I/O ports to their specific implementation
-    // functions for the hardware (similar to our opcode router table)
-    // Indexed by port number
-    input_router input_table[IO_PORT_COUNT];
-    output_router output_table[IO_PORT_COUNT];
+    // ----- The bus system that connects our cpu <--> hardware -----
+    struct IOBus io;
 
     // ----- Flags -----
     // Note: Accumulator register A and flags together are called PSW (Program
@@ -108,15 +111,29 @@ struct CPUState
 
 struct ShiftRegister
 {
-    uint16_t value; // holds shift register (16-bit value - 8 bits written or
-                    // read at a time)
-    uint8_t offset; // shift offset (range 0-7)
+    // holds shift register (16-bit value - 8 bits written or read at a time
+    uint16_t value;
+    // shift offset (range 0-7)
+    uint8_t offset;
 };
 
 struct Hardware
 {
-    struct ShiftRegister shift;
-    // For demonstration purposes -- used in hardware.c functions
+    // IN ports
+    uint8_t inp0;
+    uint8_t inp1;
+    uint8_t inp2;
+    // OUT ports
+    uint8_t sound1;   // stretch goal
+    uint8_t sound2;   // stretch goal
+    uint8_t watchdog; // Unused according to Kevin (emulator101.com)
+
+    struct ShiftRegister shift; // Both IN/OUT ports
+    // These are dispatch tables for I/O ports to their specific implementation
+    // functions for the hardware (similar to our opcode router table)
+    // Indexed by port number
+    input_router input_table[IO_PORT_COUNT];
+    output_router output_table[IO_PORT_COUNT];
     uint8_t test_val;
 };
 

@@ -28,12 +28,7 @@ static void cabinet_init(struct Cabinet *cab)
     printf("Initializing machine state...\n");
     // Initialize the padding bit that is set
     cab->cpu.flags.pad_1 = 1;
-    // Initialize shift register and offset
-    cab->hardware.shift.value = 0;
-    cab->hardware.shift.offset = 0;
-    // Connect hardware to cpu
-    cab->cpu.hardware = &cab->hardware;
-    build_io_tables(&cab->cpu);
+    wire_cabinet(cab);
 }
 
 int main(int argc, char *argv[])
@@ -89,27 +84,18 @@ int main(int argc, char *argv[])
     // Can hit ESC or click the X to exit
     // TODO: This has to be connected to our emulator
     bool running = true;
-    SDL_Event event;
-    while (running)
+    while (running) // Do a frame's worth of emulating and rendering
     {
-        // Check if there was any input
-        while (SDL_PollEvent(&event))
-        {
-            if (event.type == SDL_QUIT)
-            {
-                running = false;
-            }
-        }
-
-        // Update game state
-
+        // Handle player input
+        handle_player_input(&cabinet.hardware, &running);
+        // Emulatet a frame's worth of cycles
+        emulate_frame(&cabinet.cpu);
+        // TODO: Render to VRAM!
         // Render to window
         SDL_RenderClear(game.renderer);
-
         // Swap buffers
         SDL_RenderPresent(game.renderer);
     }
-
     // Emulate space invaders instructions from ROM memory
     // printf("\nEntering emulation...\n\n");
 

@@ -621,14 +621,14 @@ uint8_t emulate(struct CPUState *state)
     return opcode_cycles[opcode];
 }
 
-void run_emulation_until(struct CPUState *state, uint16_t target_pc, int mode)
+void emulate_frame(struct CPUState *state)
 {
     uint64_t interrupt_cycles = 0;
     uint8_t identify_interrupt = 1;
     uint64_t total_cycles = 0;
     double start_time = get_time();
 
-    while (!state->halted)
+    while (total_cycles < CYCLES_PER_FRAME)
     {
         uint8_t cycles = emulate(state);
 
@@ -654,9 +654,14 @@ void run_emulation_until(struct CPUState *state, uint16_t target_pc, int mode)
 
         // Timing throttle
         sleep_8080((double)total_cycles, start_time);
+    }
+}
 
-        // Mode 1: stop at target PC
-        // Mode 2: step ONE instruction
+void run_emulation_until(struct CPUState *state, uint16_t target_pc, int mode)
+{
+    while (!state->halted)
+    {
+        emulate(state);
         if ((mode == 1 && state->pc == target_pc) || mode == 2)
         {
             break;
