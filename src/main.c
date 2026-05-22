@@ -84,12 +84,11 @@ int main(int argc, char *argv[])
     // Can hit ESC or click the X to exit
     // TODO: This has to be connected to our emulator
     bool running = true;
-    while (running)
+    while (running) // Do a frame's worth of emulating and rendering
     {
         handle_player_input(&cabinet.hardware, &running);
         // Render to window
         SDL_RenderClear(game.renderer);
-
         // Swap buffers
         SDL_RenderPresent(game.renderer);
     }
