@@ -122,7 +122,7 @@ void test_shift_via_io(void)
 {
     struct Cabinet cab = {0};
 
-    build_io_tables(&cab.hardware);
+    wire_cabinet(&cab);
 
     // OUT 4 → write data
     cab.hardware.output_table[4](&cab.hardware, 0xAA);
