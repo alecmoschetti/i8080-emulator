@@ -1,5 +1,23 @@
+#include "hardware.h"
 #include "platform.h"
 
+// Helper function to either set or clear bit at port
+static void set_port_bit(uint8_t *byte_at_port, uint8_t pressed, uint8_t value)
+{
+    if (byte_at_port)
+    {
+        if (pressed)
+        {
+            *byte_at_port |= value;
+        }
+        else
+        {
+            *byte_at_port &= ~value;
+        }
+    }
+}
+
+// SDL2 SETUP AND TEARDOWN ////////////////////////////////////////////////////
 // Based on Beginners Guide to SDL2 in C by Programming Rainbow on YouTube
 
 // SDL Cleanup
@@ -63,4 +81,50 @@ bool initialize_game(struct Game *game)
     }
 
     return true;
+}
+
+// This function is based largely on the emulator101.com Keyboard page
+void handle_player_input(struct Hardware *hw, bool *running)
+{
+    SDL_Event event;
+    // Check if there was any input
+    while (SDL_PollEvent(&event))
+    {
+        SDL_Scancode input_key_scancode = event.key.keysym.scancode;
+
+        if (event.type == SDL_QUIT || input_key_scancode == SDL_SCANCODE_ESCAPE)
+        {
+            *running = false;
+            return;
+        }
+
+        if (event.type != SDL_KEYDOWN && event.type != SDL_KEYUP)
+        {
+            // If this isn't a key press event skip this iter!
+            continue;
+        }
+
+        uint8_t pressed = event.type == SDL_KEYDOWN ? 1 : 0;
+
+        switch (input_key_scancode)
+        {
+        case SDL_SCANCODE_C:
+            set_port_bit(&hw->inp1, pressed, P1_CREDIT);
+            break;
+        case SDL_SCANCODE_RETURN:
+            set_port_bit(&hw->inp1, pressed, P1_1P_START);
+            break;
+        case SDL_SCANCODE_RIGHT:
+            set_port_bit(&hw->inp1, pressed, P1_1P_RIGHT);
+            break;
+        case SDL_SCANCODE_LEFT:
+            set_port_bit(&hw->inp1, pressed, P1_1P_LEFT);
+            break;
+        case SDL_SCANCODE_SPACE:
+            set_port_bit(&hw->inp1, pressed, P1_1P_SHOOT);
+            break;
+        default:
+            break;
+        }
+    }
 }
