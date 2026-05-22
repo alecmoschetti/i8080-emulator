@@ -86,7 +86,11 @@ int main(int argc, char *argv[])
     bool running = true;
     while (running) // Do a frame's worth of emulating and rendering
     {
+        // Handle player input
         handle_player_input(&cabinet.hardware, &running);
+        // Emulatet a frame's worth of cycles
+        emulate_frame(&cabinet.cpu);
+        // TODO: Render to VRAM!
         // Render to window
         SDL_RenderClear(game.renderer);
         // Swap buffers
