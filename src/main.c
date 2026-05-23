@@ -26,7 +26,7 @@ void error_check_argc(int argc)
 
 static void cabinet_init(struct Cabinet *cab)
 {
-    printf("Initializing machine state...\n");
+    printf("\nInitializing machine state...\n");
     // Initialize the padding bit that is set
     cab->cpu.flags.pad_1 = 1;
     wire_cabinet(cab);
@@ -87,10 +87,8 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    // Game loop
-    // Only displays a window for now
-    // Can hit ESC or click the X to exit
-    // TODO: This has to be connected to our emulator
+    printf("\nEntering emulation...\n\n");
+
     bool running = true;
     while (running) // Do a frame's worth of emulating and rendering
     {
@@ -98,22 +96,17 @@ int main(int argc, char *argv[])
         handle_player_input(&cabinet.hardware, &running);
         // Emulatet a frame's worth of cycles
         emulate_frame(&cabinet.cpu);
-        // TODO: Render to VRAM!
+        // Render to VRAM
         render_frame(&game, &cabinet.cpu);
-        // Render to window
-        // SDL_RenderClear(game.renderer);
-        // Swap buffers
+        // Render VRAM to window
         SDL_RenderPresent(game.renderer);
     }
-    // Emulate space invaders instructions from ROM memory
-    // printf("\nEntering emulation...\n\n");
 
-    // TODO: Disabling emulator until keyboard inputs are implemented to prevent
-    // the error prints
-    // Please re-enable when appropriate
-    // run_emulation_until(&cabinet, 0, 0);
-
+    printf("\nEnding emulation and cleaning up!\n\n⋅˚₊‧ ୨୧ ‧₊˚ ⋅\n\n");
     mem_free(&cabinet.cpu);
     cleanup_sdl(&game);
+
+    printf("Exiting gracefully! Bye bye! (˶ᵔᗜᵔ˶)ﾉﾞ\n");
+
     return EXIT_SUCCESS;
 }
