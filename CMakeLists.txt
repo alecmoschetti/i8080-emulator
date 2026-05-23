@@ -76,6 +76,7 @@ add_library(emulator_lib STATIC
     src/hardware.c
     src/platform.c
     src/clock.c
+    src/renderer.c
 )
 target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 

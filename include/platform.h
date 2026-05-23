@@ -9,16 +9,22 @@
 #include <SDL2/SDL.h>
 
 // SDL2 Window constants
-// TODO: Width and height will have to be scaled to work for Space Invaders
 #define WINDOW_TITLE   "Space Invaders"
 #define DISPLAY_WIDTH  800
 #define DISPLAY_HEIGHT 600
 #define SDL_DELAY      5000
+#define WIDTH          224
+#define HEIGHT         256
+#define WHITE          0xFFFFFFFF
+#define BLACK          0xFF000000
 
 struct Game
 {
     SDL_Window *window;
     SDL_Renderer *renderer;
+
+    SDL_Texture *texture;
+    uint32_t *pixels;
 };
 
 void cleanup_sdl(struct Game *game);
