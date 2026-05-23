@@ -5,7 +5,7 @@
 #define WIDTH  224
 #define HEIGHT 256
 #define WHITE  0xFFFFFFFF
-#define BLACK  0x000000FF
+#define BLACK  0xFF000000
 
 void render_frame(struct Game *game, struct CPUState *cpu)
 {
@@ -15,7 +15,7 @@ void render_frame(struct Game *game, struct CPUState *cpu)
     // Clear pixel buffer first
     for (int i = 0; i < WIDTH * HEIGHT; i++)
     {
-        game->pixels[i] = 0x000000FF; // black
+        game->pixels[i] = BLACK;
     }
 
     for (int i = 0; i < vram_size; i++)
