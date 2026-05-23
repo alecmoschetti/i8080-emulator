@@ -60,7 +60,7 @@ bool initialize_sdl(struct Game *game)
         return false;
     }
 
-    printf("Renderer pointer: %p\n", (void*)game->renderer);
+    printf("Renderer pointer: %p\n", (void *)game->renderer);
 
     // Passing in -1 for index to initialize first renderer, 0 for flags
     // On success, returns a pointer to the new renderer
@@ -82,13 +82,8 @@ bool initialize_game(struct Game *game)
 
     game->pixels = malloc(sizeof(uint32_t) * 224 * 256);
 
-    game->texture = SDL_CreateTexture(
-        game->renderer,
-        SDL_PIXELFORMAT_ARGB8888,
-        SDL_TEXTUREACCESS_STREAMING,
-        224,
-        256
-    );
+    game->texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_ARGB8888,
+                                      SDL_TEXTUREACCESS_STREAMING, 224, 256);
 
     if (!game->renderer)
     {
