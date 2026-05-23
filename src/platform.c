@@ -24,6 +24,10 @@ static void set_port_bit(uint8_t *byte_at_port, uint8_t pressed, uint8_t value)
 // Uses SDL library functions to clean up any allocated resources
 void cleanup_sdl(struct Game *game)
 {
+    // Remove the Texturing
+    free(game->pixels);
+    SDL_DestroyTexture(game->texture);
+
     // These check for NULL ptrs internally
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
@@ -56,6 +60,8 @@ bool initialize_sdl(struct Game *game)
         return false;
     }
 
+    printf("Renderer pointer: %p\n", (void*)game->renderer);
+
     // Passing in -1 for index to initialize first renderer, 0 for flags
     // On success, returns a pointer to the new renderer
     game->renderer = SDL_CreateRenderer(game->window, -1, 0);
@@ -73,10 +79,26 @@ bool initialize_game(struct Game *game)
 {
     // Create a Game instance and initialize SDL2
     printf("Initializing SDL2 platform...\n");
-    if (!initialize_sdl(game))
+
+    game->pixels = malloc(sizeof(uint32_t) * 224 * 256);
+
+    game->texture = SDL_CreateTexture(
+        game->renderer,
+        SDL_PIXELFORMAT_ARGB8888,
+        SDL_TEXTUREACCESS_STREAMING,
+        224,
+        256
+    );
+
+    if (!game->renderer)
     {
-        printf("SDL initialization failed. Cleaning up SDL...\n");
-        cleanup_sdl(game);
+        fprintf(stderr, "Renderer is NULL before texture creation!\n");
+        return false;
+    }
+
+    if (!game->texture)
+    {
+        fprintf(stderr, "Texture error: %s\n", SDL_GetError());
         return false;
     }
 
