@@ -60,8 +60,6 @@ bool initialize_sdl(struct Game *game)
         return false;
     }
 
-    printf("Renderer pointer: %p\n", (void *)game->renderer);
-
     // Passing in -1 for index to initialize first renderer, 0 for flags
     // On success, returns a pointer to the new renderer
     game->renderer = SDL_CreateRenderer(game->window, -1, 0);
