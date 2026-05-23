@@ -2,11 +2,6 @@
 #include "mem.h"
 #include <SDL2/SDL.h>
 
-#define WIDTH  224
-#define HEIGHT 256
-#define WHITE  0xFFFFFFFF
-#define BLACK  0xFF000000
-
 void render_frame(struct Game *game, struct CPUState *cpu)
 {
     uint8_t *vram = &cpu->memory[VRAM_START];

@@ -76,12 +76,13 @@ bool initialize_sdl(struct Game *game)
 bool initialize_game(struct Game *game)
 {
     // Create a Game instance and initialize SDL2
-    printf("Initializing SDL2 platform...\n");
+    printf("\nInitializing SDL2 platform...\n");
 
-    game->pixels = malloc(sizeof(uint32_t) * 224 * 256);
+    game->pixels = malloc(sizeof(uint32_t) * WIDTH * HEIGHT);
 
-    game->texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_ARGB8888,
-                                      SDL_TEXTUREACCESS_STREAMING, 224, 256);
+    game->texture =
+        SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_ARGB8888,
+                          SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
 
     if (!game->renderer)
     {
