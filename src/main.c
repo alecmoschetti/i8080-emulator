@@ -3,6 +3,7 @@
 #include "hardware.h"
 #include "mem.h"
 #include "platform.h"
+#include "renderer.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -73,6 +74,13 @@ int main(int argc, char *argv[])
 
     // Create a new game instance
     struct Game game = {0};
+
+    if (!initialize_sdl(&game))
+    {
+        fprintf(stderr, "SDL initialization failed.\n");
+        return EXIT_FAILURE;
+    }
+
     if (!initialize_game(&game))
     {
         fprintf(stderr, "Game initialization failed.\n");
@@ -91,8 +99,9 @@ int main(int argc, char *argv[])
         // Emulatet a frame's worth of cycles
         emulate_frame(&cabinet.cpu);
         // TODO: Render to VRAM!
+        render_frame(&game, &cabinet.cpu);
         // Render to window
-        SDL_RenderClear(game.renderer);
+        // SDL_RenderClear(game.renderer);
         // Swap buffers
         SDL_RenderPresent(game.renderer);
     }

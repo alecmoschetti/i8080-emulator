@@ -19,6 +19,9 @@ struct Game
 {
     SDL_Window *window;
     SDL_Renderer *renderer;
+
+    SDL_Texture *texture;
+    uint32_t *pixels;
 };
 
 void cleanup_sdl(struct Game *game);
