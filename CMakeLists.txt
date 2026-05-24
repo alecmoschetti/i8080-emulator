@@ -113,7 +113,7 @@ add_executable(emulator src/main.c)
 if(TARGET SDL2::SDL2main)
     # It has an implicit dependency on SDL2 functions, so it must be added
     # before SDL2::SDL2
-    target_link_libraries(emulator PRIVATE SDL2::SDL2main emulator_lib)
+    target_link_libraries(emulator PRIVATE SDL2::SDL2main SDL2_mixer::SDL2_mixer emulator_lib)
 else()
     target_link_libraries(emulator PRIVATE emulator_lib)
 endif()
