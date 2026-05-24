@@ -75,7 +75,10 @@ static void build_io_tables(struct Hardware *hw)
     hw->input_table[3] = shift_read;
 
     hw->output_table[2] = shift_set_offset;
+    hw->output_table[3] = out3_write;
     hw->output_table[4] = shift_write;
+    hw->output_table[5] = out5_write;
+
     hw->input_table[255] = input_test;
     hw->output_table[255] = output_test;
 }
@@ -85,6 +88,10 @@ static void hardware_ports_init(struct Hardware *hw)
     hw->inp0 = P0_VALUE;
     hw->inp1 |= P1_BIT3; // always set
     hw->inp2 |= P2_COIN; // show coin message after demo game
+
+    // Output ports are initialized to have no bits set
+    hw->out3 = OUT_INIT;
+    hw->out5 = OUT_INIT;
 
     build_io_tables(hw);
 }
@@ -150,4 +157,16 @@ void shift_set_offset(struct Hardware *hardware, uint8_t val)
 uint8_t shift_read(struct Hardware *hardware)
 {
     return (hardware->shift.value >> (8 - hardware->shift.offset)) & 0xFF;
+}
+
+// Writes the specified value to output port 3
+void out3_write(struct Hardware *hardware, uint8_t val)
+{
+    hardware->out3 = val;
+}
+
+// Writes the specified value to output port 5
+void out5_write(struct Hardware *hardware, uint8_t val)
+{
+    hardware->out5 = val;
 }
