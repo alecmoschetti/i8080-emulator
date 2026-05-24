@@ -240,8 +240,19 @@ void play_sounds(struct Hardware *hw, struct Game *game)
     // Check if output port 3 changed
     if (curr_out3 != last_out3)
     {
-        // TODO: Implement UFO sound loop
+        bool last_ufo = last_out3 & OUT_P3_UFO;
+        bool curr_ufo = curr_out3 & OUT_P3_UFO;
+
         // UFO sounds - repeats while UFO is on the screen
+        if (curr_ufo && !last_ufo)
+        {
+            // Third argument for loop value: -1 tells chunk to loop infinitely
+            Mix_PlayChannel(-1, game->sound_ufo, -1);
+        }
+        else if (!curr_ufo && last_ufo)
+        {
+            Mix_HaltChannel(-1);
+        }
 
         // Player shot
         if ((curr_out3 & OUT_P3_SHOT) && !(last_out3 & OUT_P3_SHOT))
