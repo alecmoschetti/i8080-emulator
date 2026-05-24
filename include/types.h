@@ -124,8 +124,8 @@ struct Hardware
     uint8_t inp1;
     uint8_t inp2;
     // OUT ports
-    uint8_t sound1;   // stretch goal
-    uint8_t sound2;   // stretch goal
+    uint8_t out3;
+    uint8_t out5;
     uint8_t watchdog; // Unused according to Kevin (emulator101.com)
 
     struct ShiftRegister shift; // Both IN/OUT ports

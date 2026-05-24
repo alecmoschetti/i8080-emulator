@@ -94,12 +94,14 @@ int main(int argc, char *argv[])
     {
         // Handle player input
         handle_player_input(&cabinet.hardware, &running);
-        // Emulatet a frame's worth of cycles
+        //  Emulate a frame's worth of cycles
         emulate_frame(&cabinet.cpu);
         // Render to VRAM
         render_frame(&game, &cabinet.cpu);
         // Render VRAM to window
         SDL_RenderPresent(game.renderer);
+        // Play sounds
+        play_sounds(&cabinet.hardware, &game);
     }
 
     printf("\nEnding emulation and cleaning up!\n\n⋅˚₊‧ ୨୧ ‧₊˚ ⋅\n\n");

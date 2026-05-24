@@ -23,6 +23,9 @@ find_package(SDL2 REQUIRED CONFIG REQUIRED COMPONENTS SDL2)
 # is not available
 find_package(SDL2 REQUIRED CONFIG COMPONENTS SDL2main)
 
+# Look for SDL2 Mixer component
+find_package(SDL2_MIXER REQUIRED CONFIG COMPONENTS SDL2_mixer)
+
 # Integrate clang-tidy
 find_program(CLANG_TIDY clang-tidy)
 
@@ -78,7 +81,10 @@ add_library(emulator_lib STATIC
     src/clock.c
     src/renderer.c
 )
-target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
+target_link_libraries(emulator_lib PUBLIC
+    SDL2::SDL2
+    SDL2_mixer::SDL2_mixer
+)
 
 target_compile_definitions(emulator_lib PUBLIC
     UNIT_TEST
@@ -88,7 +94,7 @@ target_compile_definitions(emulator_lib PUBLIC
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
 # will automatically get the include directory
-target_include_directories(emulator_lib PUBLIC 
+target_include_directories(emulator_lib PUBLIC
     include
     ${SDL2_INCLUDE_DIRS}
 )
