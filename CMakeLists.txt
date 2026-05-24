@@ -24,7 +24,7 @@ find_package(SDL2 REQUIRED CONFIG REQUIRED COMPONENTS SDL2)
 find_package(SDL2 REQUIRED CONFIG COMPONENTS SDL2main)
 
 # Look for SDL2 Mixer component
-find_package(SDL2_MIXER REQUIRED CONFIG COMPONENTS SDL2_mixer)
+find_package(SDL2_mixer REQUIRED CONFIG COMPONENTS SDL2_mixer)
 
 # Integrate clang-tidy
 find_program(CLANG_TIDY clang-tidy)
@@ -106,17 +106,19 @@ target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 # Main build executable
 add_executable(emulator src/main.c)
 #target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
-#target_link_libraries(emulator emulator_lib)
 
 # SDL2::SDL2main may or may not be available
 # It is required by Windows GUI applications, for example
 if(TARGET SDL2::SDL2main)
     # It has an implicit dependency on SDL2 functions, so it must be added
     # before SDL2::SDL2
-    target_link_libraries(emulator PRIVATE SDL2::SDL2main SDL2_mixer::SDL2_mixer emulator_lib)
-else()
-    target_link_libraries(emulator PRIVATE emulator_lib)
+    target_link_libraries(emulator PRIVATE SDL2::SDL2main)
 endif()
+
+target_link_libraries(emulator PRIVATE
+    emulator_lib
+    SDL2_mixer::SDL2_mixer
+)
 
 add_correct_compile_flags(emulator)
 
