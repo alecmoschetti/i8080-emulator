@@ -14,6 +14,24 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+# ==========================================
+# macOS-specific search path adjustments
+# ==========================================
+if(APPLE)
+    # Force CMake to prioritize standard UNIX paths (Homebrew) over Apple Frameworks
+    set(CMAKE_FIND_FRAMEWORK LAST)
+    
+    # Explicitly add Homebrew directories to the prefix path and include paths
+    if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "arm64")
+        list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew") # Apple Silicon
+        include_directories("/opt/homebrew/include")   # Fix for <SDL2/SDL_mixer.h>
+    else()
+        list(APPEND CMAKE_PREFIX_PATH "/usr/local")    # Intel Mac
+        include_directories("/usr/local/include")      # Fix for <SDL2/SDL_mixer.h>
+    endif()
+endif()
+# ==========================================
+
 # Integrate SDL2
 # Based on wiki.libsdl.org/SDL2/README-cmake
 # Look for SDL2 package, look for SDL2 component, fail if none can be found
