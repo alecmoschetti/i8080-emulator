@@ -21,7 +21,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang-format clang-tidy
-          sudo apt-get install cmake ninja-build libsdl2-dev
+          sudo apt-get install cmake ninja-build libsdl2-dev libsdl2-mixer-dev
 
       - name: Configure CMake
         # Uses our custom preset for our target linux-debug
