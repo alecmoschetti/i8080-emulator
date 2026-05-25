@@ -1,0 +1,93 @@
+#include "hardware.h"
+#include "mem.h"
+
+// This function is similar to the opcode handler `op_rst`
+// except that it's not a CPU instruction to be called by a program
+// but rather for the system bus to send the interrupt vector to the CPU.
+// This function should be called at the screen refresh cycle times.
+// This is based on Kevin's (emulator101 author) `GenerateInterrupt` function.
+void send_interrupt(struct CPUState *state, enum RSTVector rst)
+{
+    if (state && state->enable_interrupt)
+    {
+        // The interrupt handler should not be interrupted,
+        // The handler at rst location will re-enable interrupts via EI
+        state->enable_interrupt = 0;
+
+        // Push return address (current PC) onto the stack
+        uint16_t ret_addr = state->pc;
+
+        state->sp -= 1;
+        mem_write(state, state->sp, (ret_addr >> BYTE_SHIFT) & BYTE_MASK);
+        state->sp -= 1;
+        mem_write(state, state->sp, ret_addr & BYTE_MASK);
+
+        // Set PC to the correct interrupt handler pointed at by rst
+        state->pc = (uint16_t)rst;
+    }
+}
+
+// Install I/O functions into the I/O router tables
+void build_io_tables(struct CPUState *cpu)
+{
+    // Storing at the end of the table for now, for demonstration purposes
+    // For Space Invaders, we will only use input ports 0, 1, 2, and 3 and
+    // output ports 2, 3, 4, 5, and 6 as described by Computer Archeology:
+    // Read
+    // 00       INPUTS
+    // 01       INPUTS
+    // 02       INPUTS
+    // 03       bit shift register read
+    // Write
+    // 02       shift amount (3bits)
+    // 03       sounds bits
+    // 04       shift data
+    // 05       sound bits
+    // 06       watch-dog
+    // ------------------------------------------
+    cpu->input_table[3] = shift_read;
+    cpu->output_table[2] = shift_set_offset;
+    cpu->output_table[4] = shift_write;
+    cpu->input_table[255] = input_test;
+    cpu->output_table[255] = output_test;
+}
+
+// ----------------------------------------
+// Hardware I/O peripheral functions
+// ----------------------------------------
+//
+// For example, add appropriate functions to implement the shift register
+//
+uint8_t input_test(struct Hardware *hardware)
+{
+    return hardware->test_val;
+}
+
+void output_test(struct Hardware *hardware, uint8_t val)
+{
+    hardware->test_val = val;
+}
+
+// OUT 4: An 8-bit value is moved into the 16-bit shift register. The current
+// highest byte of the shift register are moved to the low byte,
+//  while the new 8-bit value is written into the high byte.
+void shift_write(struct Hardware *hw, uint8_t val)
+{
+    hw->shift.value = (hw->shift.value >> 8) | (val << 8);
+}
+
+// OUT 2: An 8-bit value is taken in by the function, and the lowest three bits
+// are stored in shift.offset.
+void shift_set_offset(struct Hardware *hw, uint8_t val)
+{
+    hw->shift.offset = val & 0x07;
+}
+
+// IN 3: 8 bits of the 16-bit shift register are returned. These 8 bits will be
+// the high byte, offset by the number of bits stored in shift.offset.
+//  An offset of 0 returns the high byte. An offset of 4 returns the low nibble
+//  of the high byte and the high nibble of the low byte.
+uint8_t shift_read(struct Hardware *hw)
+{
+    return (hw->shift.value >> (8 - hw->shift.offset)) & 0xFF;
+}
