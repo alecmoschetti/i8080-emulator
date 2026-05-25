@@ -12,6 +12,47 @@
 
 #include <stdio.h>
 
+#define OPCODE_COUNT 256
+
+#ifdef CPUDIAG
+
+#include <string.h>
+
+static bool is_cpudiag_passed = false;
+
+bool get_is_cpudiag_passed(void)
+{
+    return is_cpudiag_passed;
+}
+#endif
+
+// clang-format off
+static const uint8_t opcode_cycles[OPCODE_COUNT] = {
+	/*			0,	1,	2,	3,	4,	5,	6,	7,	8,	9,	A,	B,	C,	D,	E,	F */
+	/* 0x0 */	4, 10,  7,  5,  5,  5,  7,  4,  4, 10,  7,  5,  5,  5, 	7, 	4,
+	/* 0x1 */	4, 10,  7,  5,  5,  5,  7,  4,  4, 10,  7,  5,  5,  5,  7,  4,
+	/* 0x2 */	4, 10,  16, 5,  5,  5,  7,  4,  4, 10,  16, 5,  5,  5,  7,  4,
+	/* 0x3 */	4, 10,	13, 5, 10, 10, 10,  4,  4, 10,  13, 5,  5,  5,  7,  4,
+	/* 0x4 */	5,  5,   5, 5,  5,  5,  7,  5,  5,  5,   5, 5,  5,  5,  7,  5,
+	/* 0x5 */	5,	5,	 5, 5,  5,  5,  7,  5,  5,  5,   5, 5,  5,  5,  7,  5,
+	/* 0x6 */	5,	5,	 5, 5,  5,  5,  7,  5,  5,  5,   5, 5,  5,  5,  7,  5,
+	/* 0x7 */	7,	7,	 7, 7,	7,	7,	7,	7,	5,	5,	 5,	5,	5,	5,	7,	5,
+	/* 0x8 */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0x9 */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0xA */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0xB */	4,	4,	 4,	4,	4,	4,	7,	4,	4,	4,	 4,	4,	4,	4,	7,	4,
+	/* 0xC */	5, 10,	10,10, 11, 11,  7, 11,  5, 10,  10,10, 11, 17,  7, 11,
+	/* 0xD */	5, 10,	10,10, 11, 11,  7, 11,  5, 10,  10,10, 11, 17,  7, 11,
+	/* 0xE */	5, 10,  10,18, 11, 11,  7, 11,  5,  5,  10, 5, 11, 17,  7, 11,
+	/* 0xF */	5, 10,  10, 4, 11, 11,  7, 11,  5,  5,  10, 4, 11, 17,  7, 11,
+};
+
+uint8_t get_opcode_cycles(uint8_t opcode)
+{
+    return opcode_cycles[opcode];
+}
+// clang-format on
+
 static void build_opcode_table(void);
 
 /* These helper functions for getting register contents
@@ -58,7 +99,7 @@ void set_pseudoreg_m_val(struct CPUState *cpu, uint8_t val)
 }
 
 typedef void (*opcode_router)(struct CPUState *state);
-static opcode_router opcode_table[256];
+static opcode_router opcode_table[OPCODE_COUNT];
 
 void cpu_init(void)
 {
@@ -206,6 +247,12 @@ static void build_opcode_table(void)
     opcode_table[0xFD] = op_call;
     opcode_table[0xC4] = op_call;
     opcode_table[0xCC] = op_call;
+    opcode_table[0xD4] = op_call;
+    opcode_table[0xE4] = op_call;
+    opcode_table[0xF4] = op_call;
+    opcode_table[0xDC] = op_call;
+    opcode_table[0xEC] = op_call;
+    opcode_table[0xFC] = op_call;
     // Immedidate Arithmitic and Logic Functions
     opcode_table[0xC6] = op_adi;
     opcode_table[0xD6] = op_sui;
@@ -257,13 +304,6 @@ static void build_opcode_table(void)
     opcode_table[0x32] = op_sta;
     opcode_table[0x2A] = op_lhld;
     opcode_table[0x3A] = op_lda;
-    // More Call Functions
-    opcode_table[0xD4] = op_call;
-    opcode_table[0xE4] = op_call;
-    opcode_table[0xF4] = op_call;
-    opcode_table[0xDC] = op_call;
-    opcode_table[0xEC] = op_call;
-    opcode_table[0xFC] = op_call;
     // Onesey Twosey Functions
     opcode_table[0xE3] = op_xthl;
     opcode_table[0xEB] = op_xchg;
@@ -526,7 +566,7 @@ void unimplemented_instruction(struct CPUState *state)
     op_hlt(state);
 }
 
-void emulate(struct CPUState *state)
+uint8_t emulate(struct CPUState *state)
 {
     static int init = 0;
 
@@ -536,10 +576,45 @@ void emulate(struct CPUState *state)
         init = 1;
     }
 
+#ifdef CPUDIAG
+    // Needed for cpudiag printing routine
+    // Taken from Kevin's (emulator101 author) full emulation page
+    if (state->pc == PRINT_ADDR)
+    {
+        if (state->c == 9)
+        {
+            unsigned char msg_buffer[0x100] = {0};
+            unsigned idx = 0;
+            uint16_t offset = get_de(state) + 3; // skip prefix bytes
+            while (mem_read(state, offset) != '$')
+            {
+                printf("%c", mem_read(state, offset));
+                msg_buffer[idx++] = mem_read(state, offset++);
+            }
+            printf("\n");
+
+            if (strstr((const char *)msg_buffer, "CPU IS OPERATIONAL"))
+            {
+                is_cpudiag_passed = true;
+            }
+        }
+
+        // Essentially the op_return function here!
+        // Pop the return address off of the stack
+        uint8_t low = mem_read(state, state->sp++);
+        uint8_t high = mem_read(state, state->sp++);
+
+        // Set PC to that return address
+        state->pc = ((uint16_t)high << 8) | low;
+        return 0;
+    }
+#endif
+
     // state->pc++ increments PC after it's value is passed in
     uint8_t opcode = mem_read(state, state->pc++);
-    printf("Fetched opcode: %02x\n", opcode);
 
     // Dispatch Table to route op-codes to execution functions.
     opcode_table[opcode](state);
+
+    return opcode_cycles[opcode];
 }
