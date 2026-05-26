@@ -14,6 +14,24 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+# ==========================================
+# macOS-specific search path adjustments
+# ==========================================
+if(APPLE)
+    # Force CMake to prioritize standard UNIX paths (Homebrew) over Apple Frameworks
+    set(CMAKE_FIND_FRAMEWORK LAST)
+    
+    # Explicitly add Homebrew directories to the prefix path and include paths
+    if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "arm64")
+        list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew") # Apple Silicon
+        include_directories("/opt/homebrew/include")   # Fix for <SDL2/SDL_mixer.h>
+    else()
+        list(APPEND CMAKE_PREFIX_PATH "/usr/local")    # Intel Mac
+        include_directories("/usr/local/include")      # Fix for <SDL2/SDL_mixer.h>
+    endif()
+endif()
+# ==========================================
+
 # Integrate SDL2
 # Based on wiki.libsdl.org/SDL2/README-cmake
 # Look for SDL2 package, look for SDL2 component, fail if none can be found
@@ -22,6 +40,9 @@ find_package(SDL2 REQUIRED CONFIG REQUIRED COMPONENTS SDL2)
 # Look for SDL2 package, look for SDL2main component, do not fail when SDL2main
 # is not available
 find_package(SDL2 REQUIRED CONFIG COMPONENTS SDL2main)
+
+# Look for SDL2 Mixer component
+find_package(SDL2_mixer REQUIRED CONFIG COMPONENTS SDL2_mixer)
 
 # Integrate clang-tidy
 find_program(CLANG_TIDY clang-tidy)
@@ -78,7 +99,10 @@ add_library(emulator_lib STATIC
     src/clock.c
     src/renderer.c
 )
-target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
+target_link_libraries(emulator_lib PUBLIC
+    SDL2::SDL2
+    SDL2_mixer::SDL2_mixer
+)
 
 target_compile_definitions(emulator_lib PUBLIC
     UNIT_TEST
@@ -88,7 +112,7 @@ target_compile_definitions(emulator_lib PUBLIC
 # Set the include directory as a public interface for dependencies
 # Dependencies that link to emulator_lib
 # will automatically get the include directory
-target_include_directories(emulator_lib PUBLIC 
+target_include_directories(emulator_lib PUBLIC
     include
     ${SDL2_INCLUDE_DIRS}
 )
@@ -100,17 +124,19 @@ target_link_libraries(emulator_lib PUBLIC SDL2::SDL2)
 # Main build executable
 add_executable(emulator src/main.c)
 #target_compile_definitions(emulator PRIVATE _POSIX_C_SOURCE=199309L)
-#target_link_libraries(emulator emulator_lib)
 
 # SDL2::SDL2main may or may not be available
 # It is required by Windows GUI applications, for example
 if(TARGET SDL2::SDL2main)
     # It has an implicit dependency on SDL2 functions, so it must be added
     # before SDL2::SDL2
-    target_link_libraries(emulator PRIVATE SDL2::SDL2main emulator_lib)
-else()
-    target_link_libraries(emulator PRIVATE emulator_lib)
+    target_link_libraries(emulator PRIVATE SDL2::SDL2main)
 endif()
+
+target_link_libraries(emulator PRIVATE
+    emulator_lib
+    SDL2_mixer::SDL2_mixer
+)
 
 add_correct_compile_flags(emulator)
 
