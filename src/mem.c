@@ -108,8 +108,6 @@ void mem_write(struct CPUState *cpu, uint16_t addr, uint8_t value)
 
     if (addr < RAM_START) // NO WRITING TO READ ONLY MEM
     {
-        fprintf(stderr, "MEM_WRITE ERR: ATTEMPTED TO WRITE TO ROM AT 0x%04x\n",
-                addr);
         return;
     }
 #endif
