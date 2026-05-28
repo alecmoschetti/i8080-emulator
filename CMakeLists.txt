@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.31...4.1)
+cmake_minimum_required(VERSION 3.23...4.1)
 
 # An example of how to create a variable for our CMake file
 set(PROJECT_DESC
