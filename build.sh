@@ -11,7 +11,7 @@
 #   ./build.sh [OPTIONS]
 #
 # Options:
-#   --release       Build with the release preset (default: debug)
+#   --debug         Build with the debug preset (default: release)
 #   --run           Run the emulator after a successful build
 #   --test          Run the CTest suite after a successful build
 #   --rom PATH      Path to the Space Invaders ROM directory (required for --run)
@@ -19,7 +19,7 @@
 #
 # Examples:
 #   ./build.sh
-#   ./build.sh --release --test
+#   ./build.sh --debug --test
 #   ./build.sh --run --rom ./roms
 # =============================================================================
 
@@ -28,15 +28,15 @@ set -euo pipefail
 # -----------------------------------------------------------------------------
 # Argument parsing
 # -----------------------------------------------------------------------------
-BUILD_TYPE="debug"
+BUILD_TYPE="release"
 RUN_AFTER=false
 RUN_TESTS=false
 ROM_PATH=""
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-	--release)
-		BUILD_TYPE="release"
+	--debug)
+		BUILD_TYPE="debug"
 		shift
 		;;
 	--run)
@@ -66,10 +66,13 @@ done
 # -----------------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------------
-info()    { printf '\033[1;34m[INFO]\033[0m  %s\n' "$*"; }
+info() { printf '\033[1;34m[INFO]\033[0m  %s\n' "$*"; }
 success() { printf '\033[1;32m[OK]\033[0m    %s\n' "$*"; }
-warn()    { printf '\033[1;33m[WARN]\033[0m  %s\n' "$*"; }
-die()     { printf '\033[1;31m[ERROR]\033[0m %s\n' "$*" >&2; exit 1; }
+warn() { printf '\033[1;33m[WARN]\033[0m  %s\n' "$*"; }
+die() {
+	printf '\033[1;31m[ERROR]\033[0m %s\n' "$*" >&2
+	exit 1
+}
 
 require_cmd() {
 	command -v "$1" &>/dev/null || die "'$1' not found. $2"
@@ -80,7 +83,7 @@ require_cmd() {
 # -----------------------------------------------------------------------------
 detect_platform() {
 	case "$(uname -s)" in
-	Linux*)  echo "linux" ;;
+	Linux*) echo "linux" ;;
 	Darwin*) echo "mac" ;;
 	MINGW* | MSYS* | CYGWIN*) echo "windows" ;;
 	*) die "Unsupported platform: $(uname -s)" ;;
@@ -106,7 +109,8 @@ install_deps_linux() {
 			cmake \
 			gcc \
 			libsdl2-dev \
-			libsdl2-mixer-dev
+			libsdl2-mixer-dev \
+			clang-tidy
 	else
 		success "Dependencies already installed."
 	fi
@@ -118,7 +122,7 @@ install_deps_mac() {
 
 	info "Installing dependencies via Homebrew..."
 	# brew install is idempotent — safe to run if already installed
-	brew install cmake sdl2 sdl2_mixer
+	brew install llvm cmake sdl2 sdl2_mixer
 	success "Homebrew dependencies installed."
 }
 
@@ -131,16 +135,26 @@ install_deps_windows() {
 		mingw-w64-x86_64-cmake \
 		mingw-w64-x86_64-ninja \
 		mingw-w64-x86_64-clang \
+		mingw-w64-x86_64-clang-tools-extra \
 		mingw-w64-x86_64-SDL2 \
 		mingw-w64-x86_64-SDL2_mixer
 	success "MSYS2 dependencies installed."
 }
 
 case "${PLATFORM}" in
-linux)   install_deps_linux ;;
-mac)     install_deps_mac ;;
+linux) install_deps_linux ;;
+mac) install_deps_mac ;;
 windows) install_deps_windows ;;
 esac
+
+# -----------------------------------------------------------------------------
+# Git submodules
+# -----------------------------------------------------------------------------
+require_cmd git "Git is required to initialize submodules"
+
+info "Initializing git submodules..."
+git submodule update --init --recursive
+success "submodules initialized"
 
 # -----------------------------------------------------------------------------
 # CMake configure + build
@@ -193,7 +207,7 @@ fi
 # -----------------------------------------------------------------------------
 if [[ "${RUN_AFTER}" == true ]]; then
 	[[ -z "${ROM_PATH}" ]] && die "--run requires --rom <path> to the ROM directory."
-	[[ -d "${ROM_PATH}" ]] || die "ROM directory not found: ${ROM_PATH}"
+	[[ -f "${ROM_PATH}" ]] || die "ROM directory not found: ${ROM_PATH}"
 
 	BINARY="${BUILD_DIR}/emulator"
 	[[ "${PLATFORM}" == "windows" ]] && BINARY="${BINARY}.exe"
