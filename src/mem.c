@@ -85,7 +85,7 @@ void mem_free(struct CPUState *cpu)
 // pointed at by PC. This function should also be used inside the opcode
 // handlers to get the argument(s) following the opcode.
 // The addr argument is the index into our memory array.
-// mem_read cannot fail, it can only be failed. ( •̀ ᴖ •́ )
+// mem_read cannot fail, it can only be failed.
 uint8_t mem_read(struct CPUState *cpu, uint16_t addr)
 {
 #ifndef CPUDIAG

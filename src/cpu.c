@@ -317,7 +317,6 @@ static void build_opcode_table(void)
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
-    printf("(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
     printf("------- Printing current CPU state -------\n\n");
     printf("---------- 8-bit Registers -----------\n");
     printf("Reg A:\t\t\t%02x\n", state->a);
@@ -359,7 +358,7 @@ void print_CPUState(struct CPUState *state)
     {
         printf("Halted:\t\t\tNO\n");
     }
-    printf("\n(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
+    printf("\n----------- End CPU Inspection -------\n");
 }
 
 // This function counts the set bits in result
