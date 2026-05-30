@@ -1,4 +1,6 @@
+#include "clock.h"
 #include "cpu.h"
+#include "hardware.h"
 #include "mem.h"
 
 // Include instruction group implementations
@@ -315,7 +317,6 @@ static void build_opcode_table(void)
 void print_CPUState(struct CPUState *state)
 {
     // Helper function to print all current members of a given CPUState instance
-    printf("(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
     printf("------- Printing current CPU state -------\n\n");
     printf("---------- 8-bit Registers -----------\n");
     printf("Reg A:\t\t\t%02x\n", state->a);
@@ -357,7 +358,6 @@ void print_CPUState(struct CPUState *state)
     {
         printf("Halted:\t\t\tNO\n");
     }
-    printf("\n(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)(╭ರ_•́)\n");
 }
 
 // This function counts the set bits in result
@@ -617,4 +617,105 @@ uint8_t emulate(struct CPUState *state)
     opcode_table[opcode](state);
 
     return opcode_cycles[opcode];
+}
+
+void emulate_frame(struct CPUState *state)
+{
+    uint64_t interrupt_cycles = 0;
+    uint8_t identify_interrupt = 1;
+    uint64_t total_cycles = 0;
+    double start_time = get_time();
+
+    while (total_cycles < CYCLES_PER_FRAME)
+    {
+        uint8_t cycles = emulate(state);
+
+        total_cycles += cycles;
+        interrupt_cycles += cycles;
+
+        // Interrupt handling
+        if (interrupt_cycles >= CYCLES_PER_INTERRUPT)
+        {
+            interrupt_cycles -= CYCLES_PER_INTERRUPT;
+
+            if (identify_interrupt == 1)
+            {
+                send_interrupt(state, RST_1);
+                identify_interrupt = 2;
+            }
+            else
+            {
+                send_interrupt(state, RST_2);
+                identify_interrupt = 1;
+            }
+        }
+
+        // Timing throttle
+        sleep_8080((double)total_cycles, start_time);
+    }
+}
+
+void run_emulation_until(struct CPUState *state, uint16_t target_pc, int mode)
+{
+    while (!state->halted)
+    {
+        if ((mode == 1 && state->pc == target_pc))
+        {
+            break;
+        }
+
+        emulate(state);
+
+        if (mode == 2)
+        {
+            break;
+        }
+    }
+}
+
+void step_emulate(struct CPUState *state, int argc, char *argv[])
+{
+    uint16_t target_pc;
+
+    // Default to 0 if no address provided
+    if (argc < 4)
+    {
+        target_pc = 0;
+        printf("No start address provided. Defaulting to 0x0000\n");
+    }
+    else
+    {
+        target_pc = (uint16_t)strtol(argv[3], NULL, 0);
+        printf("Starting step mode near 0x%04x\n", target_pc);
+    }
+
+    // Run normally until we reach the target_pc
+    run_emulation_until(state, target_pc, 1);
+
+    // Enter Step Mode!!
+    printf("\n--- Entering step mode ---\n");
+
+    // Stepping Loop
+
+    while (!state->halted)
+    {
+        print_CPUState(state);
+
+        printf("Press ENTER to step (q to quit)...\n");
+
+        int input = getchar();
+        if (input == 'q')
+        {
+            printf("Exiting step mode\n");
+            break;
+        }
+
+        if (input != '\n')
+        {
+            getchar();
+        }
+
+        // one instruction with full emulator logic
+        run_emulation_until(state, 0, 2);
+    }
 }

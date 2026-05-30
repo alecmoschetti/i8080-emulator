@@ -18,7 +18,10 @@ jobs:
         # Need to ensure the needed tools are actually installed on this runner instance.
         # Otherwise the build will fail!
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format clang-tidy
+          sudo apt-get install cmake ninja-build libsdl2-dev libsdl2-mixer-dev
 
       - name: Configure CMake
         # Uses our custom preset for our target linux-debug

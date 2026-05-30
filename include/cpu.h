@@ -66,8 +66,10 @@ void set_flags_add(struct CPUState *state, uint16_t result, bool aux_carry);
 void set_flags_sub(struct CPUState *state, uint16_t result, bool aux_carry);
 void unimplemented_instruction(struct CPUState *state);
 uint8_t emulate(struct CPUState *state);
+void emulate_frame(struct CPUState *state);
+void run_emulation_until(struct CPUState *state, uint16_t target_pc, int mode);
+void step_emulate(struct CPUState *state, int argc, char *argv[]);
 void cpu_init(void);
-
 uint8_t get_opcode_cycles(uint8_t opcode);
 
 #endif
