@@ -16,12 +16,6 @@ void op_out(struct CPUState *state)
     {
         state->io.write(state->io.device, port, state->a);
     }
-    else
-    {
-        fprintf(stderr,
-                "op_out: Attempted to output to unimplemented port # %02x\n",
-                port);
-    }
 }
 
 // The data placed on the eight bit bi-directional data bus
@@ -35,12 +29,6 @@ void op_in(struct CPUState *state)
     if (state->io.read)
     {
         state->a = state->io.read(state->io.device, port);
-    }
-    else
-    {
-        fprintf(stderr,
-                "op_in: Attempted to input from unimplemented port # %02x\n",
-                port);
     }
 }
 

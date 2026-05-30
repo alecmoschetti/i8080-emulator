@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
     long file_size = mem_load(&cabinet.cpu, argv[1]);
     if (file_size == -ERR_ROM_LOAD)
     {
-        fprintf(stderr, "Failed to load ROM into memory! ( ˶°ㅁ°)!! ABORT!!!");
+        fprintf(stderr, "Failed to load ROM into memory! ABORT!!!");
         free(cabinet.cpu.memory);
         return EXIT_FAILURE;
     }
@@ -104,11 +104,11 @@ int main(int argc, char *argv[])
         play_sounds(&cabinet.hardware, &game);
     }
 
-    printf("\nEnding emulation and cleaning up!\n\n⋅˚₊‧ ୨୧ ‧₊˚ ⋅\n\n");
+    printf("\nEnding emulation and cleaning up!\n");
     mem_free(&cabinet.cpu);
     cleanup_sdl(&game);
 
-    printf("Exiting gracefully! Bye bye! (˶ᵔᗜᵔ˶)ﾉﾞ\n");
+    printf("Exiting gracefully! Bye bye!\n");
 
     return EXIT_SUCCESS;
 }
