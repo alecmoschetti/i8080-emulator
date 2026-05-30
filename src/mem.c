@@ -85,7 +85,7 @@ void mem_free(struct CPUState *cpu)
 // pointed at by PC. This function should also be used inside the opcode
 // handlers to get the argument(s) following the opcode.
 // The addr argument is the index into our memory array.
-// mem_read cannot fail, it can only be failed. ( •̀ ᴖ •́ )
+// mem_read cannot fail, it can only be failed.
 uint8_t mem_read(struct CPUState *cpu, uint16_t addr)
 {
 #ifndef CPUDIAG
@@ -108,8 +108,6 @@ void mem_write(struct CPUState *cpu, uint16_t addr, uint8_t value)
 
     if (addr < RAM_START) // NO WRITING TO READ ONLY MEM
     {
-        fprintf(stderr, "MEM_WRITE ERR: ATTEMPTED TO WRITE TO ROM AT 0x%04x\n",
-                addr);
         return;
     }
 #endif

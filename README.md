@@ -3,6 +3,8 @@
 ## Table of Contents
 
 - [Building](#building)
+  - [Building by Script](#building-by-script)
+  - [Building by Hand](#building-by-hand)
 - [Running the Program](#running-the-program)
   - [Run Normally](#running-the-program-normally)
   - [Keyboard Controls](#-gameplay-controls)
@@ -20,9 +22,48 @@
   - [Merging Dev into Main](#merging-dev-into-main)
 - [Space Invaders](#space-invaders)
 
-
-
 ## Building
+
+### Building by Script
+
+Build and run Space Invaders with one command at the command line
+by using the shell script located at the root of the directory.
+Make sure that the file is executable on *nix-like systems
+or if using Git Bash or WSL on Windows via
+`chmod +x build.sh`.
+
+Afterwards, building and running the program is as simple as:
+
+```bash
+./build.sh --run --rom roms/invaders/invaders.rom
+```
+
+That command will install all the necessary dependencies
+and run the program passing in the file path to the
+space invaders ROM.
+
+If you are using another shell, like `zsh`, you may need to prepend
+the command with your installed shell. E.g.
+
+```bash
+zsh ./build.sh --run --rom roms/invaders/invaders.rom
+```
+
+#### Options
+
+The flag options you can pass to the build script are:
+
+- `--debug`: Build with the debug preset
+- `--run`: Run the emulator after successful build
+- `--test`: Run the CTest suite after a successful build
+- `--rom <PATH>`: Run the emulator with the path to the specified ROM file
+- `--help`: Show these options
+
+After using this script to install the dependencies and build 
+the program executable. You may run it by hand from now on 
+like shown in the section [Running the Program Normally](#running-the-program-normally).
+
+### Building by Hand
 
 Before building, initialize git sub modules by running the following command after cloning the repo:
 
