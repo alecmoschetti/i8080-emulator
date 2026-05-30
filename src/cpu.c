@@ -358,7 +358,6 @@ void print_CPUState(struct CPUState *state)
     {
         printf("Halted:\t\t\tNO\n");
     }
-    printf("\n----------- End CPU Inspection -------\n");
 }
 
 // This function counts the set bits in result
@@ -660,8 +659,14 @@ void run_emulation_until(struct CPUState *state, uint16_t target_pc, int mode)
 {
     while (!state->halted)
     {
+        if ((mode == 1 && state->pc == target_pc))
+        {
+            break;
+        }
+
         emulate(state);
-        if ((mode == 1 && state->pc == target_pc) || mode == 2)
+
+        if (mode == 2)
         {
             break;
         }
