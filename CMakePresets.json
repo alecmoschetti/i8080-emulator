@@ -1,11 +1,5 @@
 {
-  "version": 10,
-  "$comment": [
-    "Version 10 is supported by our minimum CMake version (3.31)",
-    "This preset .json file is loosely based off of this example:",
-    "https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html#format",
-    "also get a load of this long comment, broken up into array elements."
-  ],
+  "version": 6,
   "cmakeMinimumRequired": {
     "major": 3,
     "minor": 20,
@@ -15,10 +9,6 @@
     {
       "name": "default",
       "hidden": true,
-      "$comment": [
-        "this preset will be inherited by each build environment",
-        "so that each preset exports the CMake cache vars and compile commands"
-      ],
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -71,7 +61,8 @@
       "generator": "Ninja",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-cl",
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "C:/Users/erinc/OneDrive/Documents/OSU POST-BACC CS/01-CS467/i8080-emulator/vcpkg/scripts/buildsystems/vcpkg.cmake"
       }
     },
     {

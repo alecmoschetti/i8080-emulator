@@ -19,6 +19,7 @@ void tearDown()
 // Tests
 // ----------------------------------------
 
+// NOLINTBEGIN(readability-magic-numbers)
 // Put a value in, take it back out with no offset - should be the same.
 void test_shift_basic(void)
 {
@@ -121,19 +122,20 @@ void test_shift_via_io(void)
 {
     struct Cabinet cab = {0};
 
-    build_io_tables(&cab.cpu);
+    wire_cabinet(&cab);
 
     // OUT 4 → write data
-    cab.cpu.output_table[4](&cab.hardware, 0xAA);
+    cab.hardware.output_table[4](&cab.hardware, 0xAA);
 
     // OUT 2 → set offset
-    cab.cpu.output_table[2](&cab.hardware, 0);
+    cab.hardware.output_table[2](&cab.hardware, 0);
 
     // IN 3 → read data
-    uint8_t result = cab.cpu.input_table[3](&cab.hardware);
+    uint8_t result = cab.hardware.input_table[3](&cab.hardware);
 
     TEST_ASSERT_EQUAL_HEX8(0xAA, result);
 }
+// NOLINTEND(readability-magic-numbers)
 
 // ----------------------------------------
 // Main
