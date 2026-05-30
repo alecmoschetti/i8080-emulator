@@ -60,7 +60,7 @@ The flag options you can pass to the build script are:
 - `--help`: Show these options
 
 After using this script to install the dependencies and build 
-the program executable. You may run it by hand from now on 
+the program executable, you may run it by hand from now on 
 like shown in the section [Running the Program Normally](#running-the-program-normally).
 
 ### Building by Hand
