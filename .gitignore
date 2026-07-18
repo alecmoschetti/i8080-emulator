@@ -85,3 +85,5 @@ compile_commands.json
 # ctags
 tags
 
+# No ROMs please!
+roms/
