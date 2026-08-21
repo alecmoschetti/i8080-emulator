@@ -3,38 +3,38 @@
 
 #include "types.h"
 
-#define BYTE_MASK          0xFF
-#define BYTE_SHIFT         0x08
+#define BYTE_MASK   0xFF
+#define BYTE_SHIFT  0x08
 
 // IN port 0 is unused but bits 1, 2, and 3 are always set
-#define P0_VALUE           0x0E
+#define P0_VALUE    0x0E
 
-#define P1_CREDIT          (1 << 0)
-#define P1_2P_START        (1 << 1)
-#define P1_1P_START        (1 << 2)
-#define P1_BIT3            (1 << 3) // always set
-#define P1_1P_SHOOT        (1 << 4)
-#define P1_1P_LEFT         (1 << 5)
-#define P1_1P_RIGHT        (1 << 6)
+#define P1_CREDIT   (1 << 0)
+#define P1_2P_START (1 << 1)
+#define P1_1P_START (1 << 2)
+#define P1_BIT3     (1 << 3) // always set
+#define P1_1P_SHOOT (1 << 4)
+#define P1_1P_LEFT  (1 << 5)
+#define P1_1P_RIGHT (1 << 6)
 // IN port 1 bit 7 is not used, so skip this mask
 
 // IN port 2 first two bits are used together to set ship count
 // 00 = 3 ships, 01 = 4 ships, 10 = 5 ships, 11 = 6 ships
-#define P2_DIP3            (1 << 0)
-#define P2_DIP5            (1 << 1)
-#define P2_TILT            (1 << 2)
-#define P2_DIP6            (1 << 3) // Extra ship at a location based on set/clear
-#define P2_SHOOT           (1 << 4)
-#define P2_LEFT            (1 << 5)
-#define P2_RIGHT           (1 << 6)
-#define P2_COIN            (1 << 7) // Clear bit displays coin info on demo screen
+#define P2_DIP3     (1 << 0)
+#define P2_DIP5     (1 << 1)
+#define P2_TILT     (1 << 2)
+#define P2_DIP6     (1 << 3) // Extra ship at a location based on set/clear
+#define P2_SHOOT    (1 << 4)
+#define P2_LEFT     (1 << 5)
+#define P2_RIGHT    (1 << 6)
+#define P2_COIN     (1 << 7) // Clear bit displays coin info on demo screen
 
 // OUT ports are initialized to 0
-#define OUT_INIT           0
+#define OUT_INIT    0
 
 // OUT port 3 - discrete sounds
-#define OUT_P3_UFO         (1 << 0)
-#define OUT_P3_SHOT        (1 << 1)
+#define OUT_P3_UFO  (1 << 0)
+#define OUT_P3_SHOT (1 << 1)
 #define OUT_P3_PLAYER_DIE  (1 << 2)
 #define OUT_P3_ALIEN_DIE   (1 << 3)
 #define OUT_P3_EXT_PLAY    (1 << 4) // Extended play

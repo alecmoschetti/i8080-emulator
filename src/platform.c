@@ -206,8 +206,11 @@ void handle_player_input(struct Hardware *hw, bool *running)
         case SDL_SCANCODE_C:
             set_port_bit(&hw->inp1, pressed, P1_CREDIT);
             break;
-        case SDL_SCANCODE_RETURN:
+        case SDL_SCANCODE_1:
             set_port_bit(&hw->inp1, pressed, P1_1P_START);
+            break;
+        case SDL_SCANCODE_2:
+            set_port_bit(&hw->inp1, pressed, P1_2P_START);
             break;
         case SDL_SCANCODE_RIGHT:
             set_port_bit(&hw->inp1, pressed, P1_1P_RIGHT);
@@ -217,6 +220,15 @@ void handle_player_input(struct Hardware *hw, bool *running)
             break;
         case SDL_SCANCODE_SPACE:
             set_port_bit(&hw->inp1, pressed, P1_1P_SHOOT);
+            break;
+        case SDL_SCANCODE_D:
+            set_port_bit(&hw->inp2, pressed, P2_RIGHT);
+            break;
+        case SDL_SCANCODE_A:
+            set_port_bit(&hw->inp2, pressed, P2_LEFT);
+            break;
+        case SDL_SCANCODE_P:
+            set_port_bit(&hw->inp2, pressed, P2_SHOOT);
             break;
         default:
             break;

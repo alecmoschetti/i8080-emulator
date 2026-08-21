@@ -130,12 +130,20 @@ Note: Right now this doesn't really do anything exciting, but eventually this wi
 
 ### 🎮 Gameplay Controls
 
-| Key            | Action                |
-|----------------|----------------------|
-| `C`            | Insert coin          |
-| `Enter`        | Start 1-player game  |
-| `←` / `→`      | Move left / right    |
-| `Space`        | Fire                 |
+Insert at least 2 coins to start a 2-player game by pressing `c` more than once.
+The current coin count will be shown as credits in the bottom right corner of the screen.
+In a 2-player game, the players take turns, starting with player 1. The players'
+scores are updated at the top of the screen.
+
+| Key            | Action                               |
+|----------------|--------------------------------------|
+| `c`            | Insert coin                          |
+| `1`            | Start 1-player game                  |
+| `2`            | Start 2-player game                  |
+| `←` / `→`      | Player 1 move left / right           |
+| `Space`        | Player 1 fire                        |
+| `a` / `d`      | Player 2 move left / right           |
+| `p`            | Player 2 fire                        |
 
 ### Run the disassembler
 
